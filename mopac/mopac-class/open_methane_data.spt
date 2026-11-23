@@ -1,0 +1,2 @@
+set defaultLoadFilter ';';
+load "C:/Users/DS/mopac-class/Jmol-classroom/methane-mo.mgf";

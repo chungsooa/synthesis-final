@@ -1,0 +1,8 @@
+set defaultLoadFilter ';';
+load "C:/Users/DS/mopac-class/Jmol-classroom/methane-mo.mgf";
+mo HOMO;
+mo fill;
+mo nomesh;
+mo translucent 0.35;
+rotate y 45;
+rotate x 20;
