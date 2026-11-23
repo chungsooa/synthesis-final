@@ -1,0 +1,7 @@
+Molecule,Site,pKa,Result_Type,Method_or_Source,Interpretation
+Aspirin,Carboxylic_OH_atom_21,3.752,MOPAC_calculated,PM6_PKA_BONDS_CHARGE=0,Direct MOPAC hydroxyl pKa output
+Acetaminophen,Phenolic_OH_atom_20,9.416,MOPAC_calculated,PM6_PKA_BONDS_CHARGE=0,Direct MOPAC hydroxyl pKa output
+Benzocaine,Conjugate_acid_of_amine,0.133,Exploratory_estimate,PM6_EPS78.4_relative_enthalpy_cycle_vs_aniline_pKa4.60,Not reliable; differs from PubChem aqueous value 2.51 and omits vibrational entropy and conformer ensemble
+Benzocaine,Conjugate_acid_of_amine,2.51,Reference_value_not_calculated,PubChem_CRC/Perrin,Experimental/database reference; not a MOPAC result
+Caffeine,Conjugate_acid,0.7,Reference_value_not_calculated,PubChem,Experimental/database reference; MOPAC PKA hydroxyl method does not apply
+Caffeine,Weak_acid_dissociation,14.0,Reference_value_not_calculated,PubChem,Alternative acid dissociation; not calculated by MOPAC PKA hydroxyl method

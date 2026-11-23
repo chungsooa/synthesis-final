@@ -1,0 +1,39 @@
+﻿# 1. Large files (>50MB)
+aizynthfinder-course-assets.zip
+Jmol-16.4.23-binary.zip
+
+# 2. Model weights & Large serialized binaries
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.joblib
+*.hdf5
+
+# 3. Installation archives & binary bundles
+*.tar
+*.tar.gz
+*.jar
+
+# 4. Cache, Jupyter & Virtual environments
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+envs/
+.venv/
+venv/
+
+# 5. OS & Office temporary lock files
+~$*
+Thumbs.db
+desktop.ini
+
+# 6. Sensitive keys & credentials
+.env
+.env.*
+*.key
+opencode.json
+auth.json
+*credentials*
+*secret*

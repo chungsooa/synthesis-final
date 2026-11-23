@@ -1,0 +1,27 @@
+total 125420
+drwxr-x--- 16 ds   ds        4096 Nov 23 15:56 .
+drwxr-xr-x  3 root root      4096 Nov  9 14:19 ..
+-rw-------  1 ds   ds       22817 Nov 11 14:26 .bash_history
+-rw-r--r--  1 ds   ds         220 Nov  9 14:19 .bash_logout
+-rw-r--r--  1 ds   ds        4264 Nov  9 15:43 .bashrc
+drwxr-x---  9 ds   ds        4096 Nov 11 14:18 .cache
+drwxr-xr-x  2 ds   ds        4096 Nov  9 14:38 .conda
+drwxr-x---  7 ds   ds        4096 Nov  9 16:06 .config
+drwxr-xr-x  2 ds   ds        4096 Nov  9 16:19 .keras
+drwxr-xr-x  4 ds   ds        4096 Nov  9 15:43 .local
+-rw-rw-r--  1 ds   ds           0 Nov 23 15:52 .motd_shown
+drwx------  3 ds   ds        4096 Nov  9 14:38 .nv
+-rw-r--r--  1 ds   ds         833 Nov  9 15:43 .profile
+-rw-r--r--  1 ds   ds         328 Nov  9 16:17 .wget-hsts
+-rw-r--r--  1 ds   ds          26 Nov  9 15:43 .zshrc
+-rw-r--r--  1 ds   ds   128272241 Nov  9 14:29 Miniforge3-Linux-x86_64.sh
+drwxr-xr-x 13 ds   ds        4096 Nov  9 15:51 Parrot
+drwxr-xr-x  2 ds   ds        4096 Nov  9 15:47 aizynth_data
+drwxr-xr-x  6 ds   ds        4096 Nov  9 16:19 context_recommender
+drwxr-xr-x  3 ds   ds        4096 Nov 11 14:24 course-results
+drwxr-xr-x 16 ds   ds        4096 Nov  9 14:30 miniforge3
+drwxr-xr-x 13 ds   ds        4096 Nov  9 16:08 rxn_yields
+drwxr-xr-x  2 ds   ds        4096 Nov 23 15:56 setup-backup
+drwxr-xr-x 13 ds   ds        4096 Nov  9 15:43 synthex
+-rw-r--r--  1 ds   ds        1266 Nov 11 14:06 test_all.sh
+-rw-r--r--  1 ds   ds       33999 Nov 11 14:06 trees.json

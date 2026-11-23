@@ -1,0 +1,542 @@
+cd ~
+curl -L -O https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+bash Miniforge3-Linux-x86_64.sh -b
+~/miniforge3/bin/conda init bash && source ~/.bashrc
+conda --version
+sudo apt update && sudo apt install -y git build-essential curl
+git --version
+conda create -n aizynth-env "python>=3.10,<3.13" -y
+conda activate aizynth-env
+python -m pip install "aizynthfinder[all]"
+pip install drfp
+conda activate aizynth-env
+pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install "aizynthfinder[all]"
+pip install drfp
+conda activate aizynth-env
+pip uninstall -y drfp
+pip install "numpy==1.26.4" "rdkit==2023.9.6"
+pip check
+aizynthcli --help | head -5
+conda create -n drfp-env python=3.12 -y
+conda activate drfp-env
+pip install drfp
+python -c "from drfp import DrfpEncoder; print(DrfpEncoder.encode(['CCO>>CC=O'])[0][:5])"
+conda activate aizynth-env
+download_public_data ~/aizynth_data
+conda activate aizynth-env
+pip install "pyarrow<19"
+aizynthcli --help | head -5
+mkdir -p ~/aizynth_data
+download_public_data ~/aizynth_data
+ls ~/aizynth_data
+conda activate aizynth-env
+aizynthcli --config ~/aizynth_data/config.yml --smiles "CC(=O)Oc1ccccc1C(=O)O"
+cd ~/Parrot
+python preprocess_script/download_data.py
+ls ~/Parrot
+cd ~
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source ~/.bashrc
+git clone --branch submission https://github.com/schwallergroup/synthex.git
+cd synthex
+uv sync --python 3.11 --frozen
+uv run python demo/run_demo.py
+cd ~
+git clone https://github.com/wangxr0526/Parrot.git
+cd Parrot
+ls *.yaml
+head -30 envs_cpu.yaml
+conda env create -f envs_cpu.yaml
+conda activate parrot_cpu_env
+pip install gdown wtforms flask flask_bootstrap
+cd ~/Parrot
+python preprocess_script/download_data.py
+sudo apt install -y unzip
+ls ~/Parrot/outputs ~/Parrot/dataset
+cd ~/Parrot
+unzip -oq dataset/source_dataset/USPTO_condition_final.zip -d dataset/source_dataset
+unzip -oq dataset/pretrain_data.zip -d dataset
+unzip -oq outputs/Parrot_train_in_USPTO_Condition_enhance.zip -d outputs
+unzip -oq outputs/best_rcm_model_pretrain.zip -d outputs
+unzip -oq outputs/best_mlm_model_pretrain.zip -d outputs
+ls outputs dataset dataset/source_dataset
+cd ~/Parrot
+grep -n -i -A8 "inference" README.md | head -40
+cd ~/Parrot
+cat test_files/input_demo.txt | head -3
+python inference.py --config_path configs/config_inference_use_uspto.yaml                     --input_path test_files/input_demo.txt                     --output_path test_files/predicted_conditions.csv                     --num_workers 2                     --inference_batch_size 8                     --gpu -1
+head -5 test_files/predicted_conditions.csv
+cd ~/rxn_yields
+ls trained_models trained_models/*
+ls data training_scripts
+python - <<'EOF'
+import json, glob
+for f in ["nbs/03_results_evaluation_of_buchwald_hartwig_yields_prediction.ipynb", "nbs/07_testtime_augmentation.ipynb"]:
+    nb = json.load(open(f))
+    print("=====", f)
+    for c in nb["cells"]:
+        if c["cell_type"] == "code":
+            s = "".join(c["source"])
+            if "predict" in s or "from_pretrained" in s or "YieldBertRegression" in s or "SmilesClassificationModel" in s:
+                print(s); print("-----")
+EOF
+
+conda activate yields
+cd ~/rxn_yields
+cat > ~/rxn_yields/predict_demo.py <<'EOF'
+import os, numpy as np, pandas as pd
+from rxnfp.models import SmilesClassificationModel
+from rxn_yields.data import generate_buchwald_hartwig_rxns
+
+name, split = "FullCV_01", 2768
+df = pd.read_excel("data/Buchwald-Hartwig/Dreher_and_Doyle_input_data.xlsx", sheet_name=name)
+df["rxn"] = generate_buchwald_hartwig_rxns(df)
+train = df.iloc[:split-1][["rxn", "Output"]]
+test = df.iloc[split-1:][["rxn", "Output"]]
+mean, std = train["Output"].mean(), train["Output"].std()
+
+folder = f"trained_models/buchwald_hartwig/{name}_split_{split}"
+path = [os.path.join(folder, o) for o in os.listdir(folder) if o.endswith("epoch-10")][0]
+model = SmilesClassificationModel("bert", path, num_labels=1, args={"regression": True}, use_cuda=False)
+
+sample = test.head(5)
+pred = np.clip(model.predict(sample["rxn"].values)[0] * std + mean, 0, 100)
+for rxn, y, p in zip(sample["rxn"], sample["Output"], pred):
+    print(f"실제 {y:5.1f}% | 예측 {p:5.1f}% | {rxn[:70]}...")
+EOF
+
+python predict_demo.py
+conda list | grep -i -E "boost|rdkit|zlib|tmap|ogdf|libgcc|libstdcxx"
+python -c "from rdkit import Chem" 2>&1 | tail -2
+conda remove rdkit --force -y
+pip install rdkit-pypi==2021.9.4
+python -c "from rdkit import Chem; print('rdkit', __import__('rdkit').__version__); print(Chem.MolToSmiles(Chem.MolFromSmiles('OCC')))"
+python -c "import tmap; print('tmap OK')"
+cd ~/rxn_yields
+python predict_demo.py
+conda deactivate
+cd ~
+git clone https://gitlab.com/mlpds_mit/askcosv2/context_recommender.git
+cd context_recommender
+ls
+cat README.md
+grep -n -i -E "install|conda|pip|docker|python|requirements|download|predict|usage|api|model" README.md | head -50
+ls *.yml *.yaml *.txt *.toml Dockerfile 2>/dev/null
+cd ~/context_recommender
+which docker singularity apptainer; docker --version 2>&1 | head -1
+echo "===== Dockerfile"; cat Dockerfile
+echo "===== pyproject"; cat pyproject.toml
+echo "===== scripts"; ls scripts; cat scripts/download_trained_models.sh; cat scripts/serve_cpu_in_docker.sh
+echo "===== app"; ls app; ls data
+conda create -n context-env python=3.8 -y
+conda activate context-env
+conda install -c conda-forge rdkit=2020.09.5 -y
+python -c "from rdkit import Chem; print('rdkit OK')"
+pip install fastapi==0.95.1 pillow==10.1.0 protobuf==3.19.0 pydantic==1.10.12 rdchiral==1.1.0 requests==2.31.0 scikit-learn==1.0.2 scipy==1.7.3 tensorflow-cpu==2.7.4 urllib3==1.26.16 uvicorn==0.21.1 zipp==3.20.2
+cd ~/context_recommender
+sh scripts/download_trained_models.sh
+ls app/resources/models/context
+nohup uvicorn app.main:app --host 0.0.0.0 --port 9901 > server.log 2>&1 &
+sleep 30
+curl -X GET 0.0.0.0:9901/health
+tail -5 server.log
+curl http://0.0.0.0:9901/api/v2/condition/FP   --header "Content-Type: application/json"   --request POST   --data '{"smiles": "CC(=O)O.Fc1ccccc1Nc1cccc2ccccc12>>Cc1c2cccc(F)c2nc2c1ccc1ccccc12", "reagents": ["CC(=O)O"], "n_conditions": 3}'
+conda activate aizynth-env
+pip show aizynthfinder | head -2
+python --version
+cd ~
+conda create -n yields python=3.6 -y
+conda activate yields
+conda install -c rdkit rdkit=2020.03.3.0 -y
+conda install -c tmap tmap -y
+git clone https://github.com/rxn4chemistry/rxn_yields.git
+cd rxn_yields
+pip install -e .
+python -c "import rdkit, tmap, rxn_yields, rxnfp; print('rdkit', rdkit.__version__); print('imports OK')"
+ls ~/rxn_yields
+grep -n -i -B1 -A6 "predict\|inference\|pretrained\|download" ~/rxn_yields/README.md | head -60
+cd ~/rxn_yields
+python -c "import rdkit, tmap, rxn_yields, rxnfp; print('rdkit', rdkit.__version__); print('imports OK')"
+ls
+ls nbs | head -30
+find . -iname "*.pt" -o -iname "*.bin" -o -iname "*pretrain*" -o -iname "*checkpoint*" | head -20
+du -sh .git nbs
+cat > ~/test_all.sh <<'EOF'
+source "$(conda info --base)/etc/profile.d/conda.sh"
+RXN="CC(=O)OC(C)=O.O=C(O)c1ccccc1O>>CC(=O)Oc1ccccc1C(=O)O"
+
+echo "===== 1) AiZynthFinder"
+conda activate aizynth-env
+cd ~ && aizynthcli --config ~/aizynth_data/config.yml --smiles "CC(=O)Oc1ccccc1C(=O)O" 2>&1 | grep -E "is solved|precursors in stock"
+
+echo "===== 2) Parrot"
+conda activate parrot_cpu_env
+cd ~/Parrot && python inference.py --config_path configs/config_inference_use_uspto.yaml --input_path test_files/input_demo.txt --output_path test_files/predicted_conditions.csv --num_workers 2 --inference_batch_size 8 --gpu -1 > /dev/null 2>&1
+head -3 test_files/predicted_conditions.csv | cut -c1-120
+
+echo "===== 3) context_recommender (서버가 꺼져 있으면 아래에 안내가 나와요)"
+curl -s -m 5 0.0.0.0:9901/health || echo "서버 꺼짐 → conda activate context-env; cd ~/context_recommender; nohup uvicorn app.main:app --host 0.0.0.0 --port 9901 > server.log 2>&1 &"
+echo
+
+echo "===== 4) rxn_yields"
+conda activate yields
+cd ~/rxn_yields && python predict_demo.py 2>&1 | grep -E "실제"
+
+echo "===== 5) DRFP"
+conda activate drfp-env
+python -c "from drfp import DrfpEncoder; fp=DrfpEncoder.encode('$RXN')[0]; print('DRFP 지문 길이:', len(fp), '| 켜진 비트 수:', int(fp.sum()))"
+EOF
+
+bash ~/test_all.sh
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate aizynth-env
+mkdir -p ~/course-results && cd ~/course-results
+printf "CC(=O)Oc1ccccc1C(=O)O\n" > target.smi
+CMD="aizynthcli --config ~/aizynth_data/config.yml --smiles target.smi --policy uspto --filter uspto --stocks zinc --output aspirin_routes.json"
+$CMD > run.log 2>&1
+grep -E "Compounds in stock|is solved" run.log
+CMD="$CMD" python - <<'EOF'
+import json, os
+from importlib.metadata import version
+from pathlib import Path
+
+row = json.loads(Path("aspirin_routes.json").read_text(encoding="utf-8"))["data"][0]
+assert row["is_solved"] is True and row["number_of_solved_routes"] > 0
+solved = [t for t in row["trees"] if t.get("metadata", {}).get("is_solved") is True]
+assert solved, "저장된 solved 경로가 없습니다."
+Path("aspirin_top_route.json").write_text(json.dumps(solved[0], ensure_ascii=False, indent=2), encoding="utf-8")
+
+steps = []
+def walk(node):
+    for c in node.get("children", []):
+        if c["type"] == "reaction":
+            precs = [(m["smiles"], m.get("in_stock")) for m in c.get("children", [])]
+            steps.append((node["smiles"], precs, c.get("metadata", {})))
+        walk(c)
+walk(solved[0])
+
+lines = ["# 아스피린 합성경로 실행 결과", "",
+         "- 대상: `CC(=O)Oc1ccccc1C(=O)O` (아스피린)",
+         f"- AiZynthFinder 버전: {version('aizynthfinder')}",
+         f"- 검색 시간: {row['search_time']:.2f} s",
+         f"- is_solved: {row['is_solved']}",
+         f"- solved 경로 수: {row['number_of_solved_routes']} / 생성 후보 {row['number_of_routes']}",
+         f"- 실행 명령: `{os.environ['CMD']}`", "", "## 선택한 경로"]
+for i, (prod, precs, meta) in enumerate(steps, 1):
+    lines.append(f"### 단계 {i}")
+    lines.append(f"- 생성물: `{prod}`")
+    for smi, stock in precs:
+        lines.append(f"- 전구체: `{smi}` (in_stock={stock})")
+    lines.append(f"- 템플릿 확률 p={meta.get('policy_probability')}, 유형: {meta.get('classification')}")
+lines += ["", "## 해석 주의",
+          "- solved는 설정한 ZINC 목록 기준으로 탐색이 끝났다는 뜻이며, 실험 수율이나 반응 조건이 검증된 것은 아닙니다."]
+Path("결과요약.md").write_text("\n".join(lines), encoding="utf-8")
+EOF
+
+cat 결과요약.md
+ls
+explorer.exe .
+cat run.log | tail -5
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate aizynth-env
+mkdir -p ~/course-results && cd ~/course-results
+printf "CC(=O)Oc1ccccc1C(=O)O\n" > target.smi
+export CMD="aizynthcli --config $HOME/aizynth_data/config.yml --smiles target.smi --policy uspto --filter uspto --stocks zinc --output aspirin_routes.json"
+$CMD > run.log 2>&1
+grep -E "Compounds in stock|is solved" run.log
+python - <<'EOF'
+import json, os
+from importlib.metadata import version
+from pathlib import Path
+
+row = json.loads(Path("aspirin_routes.json").read_text(encoding="utf-8"))["data"][0]
+assert row["is_solved"] is True and row["number_of_solved_routes"] > 0
+solved = [t for t in row["trees"] if t.get("metadata", {}).get("is_solved") is True]
+assert solved, "저장된 solved 경로가 없습니다."
+Path("aspirin_top_route.json").write_text(json.dumps(solved[0], ensure_ascii=False, indent=2), encoding="utf-8")
+
+steps = []
+def walk(node):
+    for c in node.get("children", []):
+        if c["type"] == "reaction":
+            precs = [(m["smiles"], m.get("in_stock")) for m in c.get("children", [])]
+            steps.append((node["smiles"], precs, c.get("metadata", {})))
+        walk(c)
+walk(solved[0])
+
+lines = ["# 아스피린 합성경로 실행 결과", "",
+         "- 대상: `CC(=O)Oc1ccccc1C(=O)O` (아스피린)",
+         f"- AiZynthFinder 버전: {version('aizynthfinder')}",
+         f"- 검색 시간: {row['search_time']:.2f} s",
+         f"- is_solved: {row['is_solved']}",
+         f"- solved 경로 수: {row['number_of_solved_routes']} / 생성 후보 {row['number_of_routes']}",
+         f"- 실행 명령: `{os.environ['CMD']}`", "", "## 선택한 경로"]
+for i, (prod, precs, meta) in enumerate(steps, 1):
+    lines.append(f"### 단계 {i}")
+    lines.append(f"- 생성물: `{prod}`")
+    for smi, stock in precs:
+        lines.append(f"- 전구체: `{smi}` (in_stock={stock})")
+    lines.append(f"- 템플릿 확률 p={meta.get('policy_probability')}, 유형: {meta.get('classification')}")
+lines += ["", "## 해석 주의",
+          "- solved는 설정한 ZINC 목록 기준으로 탐색이 끝났다는 뜻이며, 실험 수율이나 반응 조건이 검증된 것은 아닙니다."]
+Path("결과요약.md").write_text("\n".join(lines), encoding="utf-8")
+EOF
+
+cat 결과요약.md
+ls
+explorer.exe .
+conda activate context-env && cd ~/context_recommender
+nohup uvicorn app.main:app --host 0.0.0.0 --port 9901 > server.log 2>&1 &
+sleep 40; curl -s 0.0.0.0:9901/health
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate aizynth-env
+sudo apt install -y fonts-nanum
+pip install -q matplotlib
+rm -rf ~/.cache/matplotlib
+cd ~/course-results
+cat > rxn_figure.py <<'EOF'
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
+from rdkit import Chem
+from rdkit.Chem import Draw
+
+for name in ["NanumGothic", "Malgun Gothic", "Noto Sans CJK KR", "DejaVu Sans"]:
+    if any(name == f.name for f in font_manager.fontManager.ttflist):
+        plt.rcParams["font.family"] = name
+        break
+plt.rcParams["axes.unicode_minus"] = False
+
+
+def mol_image(smi, hl_smarts=""):
+    mol = Chem.MolFromSmiles(smi)
+    atoms = []
+    if hl_smarts:
+        patt = Chem.MolFromSmarts(hl_smarts)
+        for match in mol.GetSubstructMatches(patt):
+            atoms += list(match)
+    return Draw.MolToImage(mol, size=(500, 380), highlightAtoms=atoms)
+
+
+def make_figure(rxn_smiles, reactant_names, product_name, out_png, highlights=None):
+    reactants, product = rxn_smiles.split(">>")
+    r_smis = reactants.split(".")
+    n = len(r_smis)
+    highlights = highlights or [""] * (n + 1)
+    cols = []
+    for i, smi in enumerate(r_smis):
+        cols.append(("mol", smi, reactant_names[i], highlights[i]))
+        if i < n - 1:
+            cols.append(("text", "+", "", ""))
+    cols.append(("text", "\u2192", "", ""))
+    cols.append(("mol", product, product_name, highlights[n]))
+    ratios = [3 if c[0] == "mol" else 0.7 for c in cols]
+    fig, axes = plt.subplots(1, len(cols), figsize=(sum(ratios) * 1.6, 3.2),
+                             gridspec_kw={"width_ratios": ratios})
+    for ax, (kind, content, label, hl) in zip(axes, cols):
+        ax.axis("off")
+        if kind == "mol":
+            ax.imshow(mol_image(content, hl))
+            ax.set_title(label, y=-0.12, fontsize=14, fontweight="bold")
+        else:
+            ax.text(0.5, 0.5, content, ha="center", va="center", fontsize=30, color="#0b6e6e")
+    fig.savefig(out_png, dpi=200, bbox_inches="tight", facecolor="white")
+    print("saved:", out_png)
+EOF
+
+python - <<'EOF'
+import json
+from rxn_figure import make_figure
+
+tree = json.load(open("aspirin_top_route.json", encoding="utf-8"))
+rxn = tree["children"][0]
+precs = [m["smiles"] for m in rxn["children"]]
+product = tree["smiles"]
+
+names = {"CC(=O)OC(C)=O": "아세트산 무수물", "O=C(O)c1ccccc1O": "살리실산", "CC(=O)Oc1ccccc1C(=O)O": "아스피린"}
+hl = {"CC(=O)OC(C)=O": "C(=O)OC(=O)", "O=C(O)c1ccccc1O": "[OH]c", "CC(=O)Oc1ccccc1C(=O)O": "CC(=O)Oc"}
+
+make_figure(".".join(precs) + ">>" + product,
+            [names.get(s, s) for s in precs], names.get(product, product),
+            "aspirin_route.png",
+            [hl.get(s, "") for s in precs + [product]])
+EOF
+
+ls
+explorer.exe .
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate aizynth-env
+cd ~/course-results
+cat > rxn_route.py <<'EOF'
+import os
+import tempfile
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.image as mpimg
+from rxn_figure import make_figure
+
+
+def steps_from_tree(tree):
+    """AiZynthFinder 경로 트리(JSON) -> 정방향 단계 목록 (선형 경로 기준)"""
+    steps = []
+    def walk(node):
+        for c in node.get("children", []):
+            if c["type"] == "reaction":
+                steps.append(([m["smiles"] for m in c["children"]], node["smiles"]))
+                for m in c["children"]:
+                    walk(m)
+    walk(tree)
+    return steps[::-1]
+
+
+def make_route_figure(steps, names, hl, out_png):
+    tmp = tempfile.mkdtemp()
+    imgs = []
+    for i, (reactants, product) in enumerate(steps, 1):
+        path = os.path.join(tmp, f"step{i}.png")
+        make_figure(".".join(reactants) + ">>" + product,
+                    [names.get(s, "") for s in reactants], names.get(product, ""), path,
+                    [(hl[i - 1] if isinstance(hl, list) else hl).get(s, "")
+                     for s in reactants + [product]])
+        imgs.append(mpimg.imread(path))
+    heights = [im.shape[0] for im in imgs]
+    fig, axes = plt.subplots(len(imgs), 1, figsize=(12, 3.6 * len(imgs)),
+                             gridspec_kw={"height_ratios": heights})
+    if len(imgs) == 1:
+        axes = [axes]
+    for i, (ax, im) in enumerate(zip(axes, imgs), 1):
+        ax.imshow(im)
+        ax.axis("off")
+        ax.set_title(f"단계 {i}", loc="left", fontsize=16, fontweight="bold", color="#0b6e6e")
+    fig.savefig(out_png, dpi=200, bbox_inches="tight", facecolor="white")
+    print("saved:", out_png)
+EOF
+
+python - <<'EOF'
+from rxn_route import make_route_figure
+NAPH = "Oc1cccc2ccccc12"; EPI = "ClCC1CO1"; ETHER = "C(C1CO1)Oc1cccc2ccccc12"
+AMINE = "CC(C)N"; PROP = "CC(C)NCC(O)COc1cccc2ccccc12"
+steps = [([NAPH, EPI], ETHER), ([ETHER, AMINE], PROP)]
+names = {NAPH: "1-나프톨", EPI: "에피클로로히드린", ETHER: "나프틸 글리시딜 에터",
+         AMINE: "아이소프로필아민", PROP: "프로프라놀롤"}
+hl = [{NAPH: "[OH]c", EPI: "Cl[CH2]", ETHER: "c[O][CH2]"},
+      {ETHER: "C1OC1", AMINE: "[NH2]", PROP: "[CH](O)C[NH]"}]
+make_route_figure(steps, names, hl, "propranolol_route.png")
+EOF
+
+explorer.exe .
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate aizynth-env
+cd ~/course-results
+cat > rxn_tree.py <<'EOF'
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
+from matplotlib.patches import FancyBboxPatch
+from rdkit import Chem
+from rdkit.Chem import Draw
+
+for _name in ["NanumGothic", "Malgun Gothic", "Noto Sans CJK KR", "DejaVu Sans"]:
+    if any(_name == f.name for f in font_manager.fontManager.ttflist):
+        plt.rcParams["font.family"] = _name
+        break
+plt.rcParams["axes.unicode_minus"] = False
+
+
+def simplify(node):
+    """AiZynthFinder 경로 트리(mol -> reaction -> mol) -> 단순 트리"""
+    kids = []
+    for rxn in node.get("children", []):
+        for m in rxn.get("children", []):
+            kids.append(simplify(m))
+    return {"smiles": node["smiles"], "children": kids, "in_stock": node.get("in_stock")}
+
+
+def _layout(node, depth, state, pos):
+    if not node["children"]:
+        y = state["next"]
+        state["next"] += 1
+    else:
+        ys = [_layout(c, depth + 1, state, pos) for c in node["children"]]
+        y = sum(ys) / len(ys)
+    pos[id(node)] = (depth, y)
+    return y
+
+
+def _mol_img(smi, hl=""):
+    mol = Chem.MolFromSmiles(smi)
+    atoms = []
+    if hl:
+        patt = Chem.MolFromSmarts(hl)
+        for m in mol.GetSubstructMatches(patt):
+            atoms += list(m)
+    return Draw.MolToImage(mol, size=(420, 300), highlightAtoms=atoms)
+
+
+def make_tree_figure(tree, names, out_png, hl=None, edge_labels=None, mark_stock=True):
+    hl = hl or {}
+    edge_labels = edge_labels or {}
+    pos = {}
+    _layout(tree, 0, {"next": 0}, pos)
+    max_depth = max(d for d, _ in pos.values())
+    n_leaves = int(max(y for _, y in pos.values())) + 1
+    DX, DY = 4.6, 2.6
+    hw, hh = 1.4, 1.0
+    fig, ax = plt.subplots(figsize=(DX * (max_depth + 1) * 0.95, DY * n_leaves * 0.95 + 0.6))
+
+    def draw(node):
+        d, y = pos[id(node)]
+        x, yy = d * DX, y * DY
+        img = _mol_img(node["smiles"], hl.get(node["smiles"], ""))
+        ax.imshow(img, extent=(x - hw, x + hw, yy + hh, yy - hh), zorder=2, interpolation="lanczos")
+        label = names.get(node["smiles"], "")
+        if d > 0 and mark_stock and node.get("in_stock"):
+            label += " (ZINC)" if label else "(ZINC)"
+        ax.text(x, yy + hh + 0.08, label, ha="center", va="top", fontsize=13, fontweight="bold")
+        if d == 0:
+            ax.add_patch(FancyBboxPatch((x - hw - 0.15, yy - hh - 0.1), 2 * hw + 0.3, 2 * hh + 0.65,
+                                        boxstyle="round,pad=0.02,rounding_size=0.35",
+                                        fill=False, edgecolor="#0b6e6e", linewidth=2.5, zorder=3))
+        if node["children"]:
+            xm = x + DX / 2
+            cys = [pos[id(c)][1] * DY for c in node["children"]]
+            ax.plot([x + hw + 0.15, xm], [yy, yy], color="#333", lw=2, zorder=1)
+            ax.plot([xm, xm], [min(cys + [yy]), max(cys + [yy])], color="#333", lw=2, zorder=1)
+            for c, cy in zip(node["children"], cys):
+                ax.plot([xm, x + DX - hw - 0.15], [cy, cy], color="#333", lw=2, zorder=1)
+            lab = edge_labels.get(node["smiles"])
+            if lab:
+                ax.text(xm, min(cys + [yy]) - 0.12, lab, ha="center", va="bottom",
+                        fontsize=11, color="#0b6e6e")
+            for c in node["children"]:
+                draw(c)
+
+    draw(tree)
+    ax.set_xlim(-hw - 0.5, DX * max_depth + hw + 0.5)
+    ax.set_ylim(DY * (n_leaves - 1) + hh + 0.8, -hh - 0.5)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.savefig(out_png, dpi=200, bbox_inches="tight", facecolor="white")
+    print("saved:", out_png)
+EOF
+
+python - <<'EOF'
+from rxn_tree import make_tree_figure
+NAPH = "Oc1cccc2ccccc12"; EPI = "ClCC1CO1"; ETHER = "C(C1CO1)Oc1cccc2ccccc12"
+AMINE = "CC(C)N"; PROP = "CC(C)NCC(O)COc1cccc2ccccc12"
+tree = {"smiles": PROP, "in_stock": False, "children": [
+    {"smiles": AMINE, "in_stock": True, "children": []},
+    {"smiles": ETHER, "in_stock": False, "children": [
+        {"smiles": NAPH, "in_stock": True, "children": []},
+        {"smiles": EPI, "in_stock": False, "children": []}]}]}
+names = {PROP: "프로프라놀롤", AMINE: "아이소프로필아민", ETHER: "나프틸 글리시딜 에터",
+         NAPH: "1-나프톨", EPI: "에피클로로히드린"}
+make_tree_figure(tree, names, "propranolol_tree.png",
+                 edge_labels={PROP: "에폭사이드 개환", ETHER: "O-알킬화"})
+EOF
+
+explorer.exe .

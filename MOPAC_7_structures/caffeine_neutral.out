@@ -1,0 +1,113 @@
+ *******************************************************************************
+ **                                                                           **
+ **                              MOPAC v23.2.5                                **
+ **                                                                           **
+ *******************************************************************************
+ ** MOPAC's Digital Object Identifier: https://doi.org/10.5281/zenodo.6511958 **
+ **                                                                           **
+ ** Please cite the open-source release paper for use of this MOPAC version:  **
+ ** J. E. Moussa and J. J. P. Stewart (2026)                                  **
+ ** MOPAC: An open-source semiempirical molecular orbital program             **
+ ** J. Open Source Softw., 11(119), 8025, https://doi.org/10.21105/joss.08025 **
+ *******************************************************************************
+
+                              PM7 CALCULATION RESULTS
+
+ *******************************************************************************
+ *  CALCULATION DONE: (MAX THREADS = 28)             Wed Sep 30 14:05:11 2026  *
+ *  PM7        - The PM7 Hamiltonian to be used
+ *  CHARGES    - IDENTIFY AND PRINT CHARGED ATOMS
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY 7200.0 SECONDS REQUESTED
+ *******************************************************************************
+PM7 CHARGES
+ caffeine_neutral PM7 CHARGES ion identification
+ 3D conformer from RDKit; explicit hydrogens
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       C          3.14959479  *  -0.69713480  *  -0.93415798  *
+     2       N          2.06246053  *   0.21879374  *  -0.69913144  *
+     3       C          2.11224544  *   1.58226433  *  -0.82221994  *
+     4       N          0.95146547  *   2.13882074  *  -0.53758815  *
+     5       C          0.14068972  *   1.09012166  *  -0.22389574  *
+     6       C          0.79264747  *  -0.10210727  *  -0.31345783  *
+     7       C          0.17335405  *  -1.35118841  *  -0.03804156  *
+     8       O          0.77013355  *  -2.42047096  *  -0.12178326  *
+     9       N         -1.16838742  *  -1.21992012  *   0.33188551  *
+    10       C         -1.87802255  *  -0.00495534  *   0.43598679  *
+    11       O         -3.06615280  *   0.00862709  *   0.77177131  *
+    12       N         -1.18049914  *   1.16777156  *   0.14449265  *
+    13       C         -1.83755214  *   2.45931123  *   0.22756395  *
+    14       C         -1.91344814  *  -2.42497343  *   0.63944167  *
+    15       H          2.86079857  *  -1.38194448  *  -1.73533448  *
+    16       H          4.04013994  *  -0.13736718  *  -1.23138801  *
+    17       H          3.35011283  *  -1.24401197  *  -0.00951242  *
+    18       H          3.00775260  *   2.11411881  *  -1.11862841  *
+    19       H         -1.31436182  *   3.07982577  *   0.96203589  *
+    20       H         -1.80087137  *   2.94268658  *  -0.75387351  *
+    21       H         -2.88340934  *   2.36617437  *   0.53153721  *
+    22       H         -1.30925613  *  -3.33009287  *   0.54045445  *
+    23       H         -2.28817840  *  -2.35910152  *   1.66620623  *
+    24       H         -2.77125573  *  -2.49524753  *  -0.03748785  *
+
+
+
+          CARTESIAN COORDINATES 
+
+    NO.       ATOM           X           Y           Z
+
+     1         C          3.1496     -0.6971     -0.9342
+     2         N          2.0625      0.2188     -0.6991
+     3         C          2.1122      1.5823     -0.8222
+     4         N          0.9515      2.1388     -0.5376
+     5         C          0.1407      1.0901     -0.2239
+     6         C          0.7926     -0.1021     -0.3135
+     7         C          0.1734     -1.3512     -0.0380
+     8         O          0.7701     -2.4205     -0.1218
+     9         N         -1.1684     -1.2199      0.3319
+    10         C         -1.8780     -0.0050      0.4360
+    11         O         -3.0662      0.0086      0.7718
+    12         N         -1.1805      1.1678      0.1445
+    13         C         -1.8376      2.4593      0.2276
+    14         C         -1.9134     -2.4250      0.6394
+    15         H          2.8608     -1.3819     -1.7353
+    16         H          4.0401     -0.1374     -1.2314
+    17         H          3.3501     -1.2440     -0.0095
+    18         H          3.0078      2.1141     -1.1186
+    19         H         -1.3144      3.0798      0.9620
+    20         H         -1.8009      2.9427     -0.7539
+    21         H         -2.8834      2.3662      0.5315
+    22         H         -1.3093     -3.3301      0.5405
+    23         H         -2.2882     -2.3591      1.6662
+    24         H         -2.7713     -2.4952     -0.0375
+
+ General Reference for PM7:
+ "Optimization of Parameters for Semiempirical Methods VI: More Modifications to the 
+ NDDO Approximations and Re-optimization of Parameters", J. J. P. Stewart, J. Mol. Mod., 1:32, 19 (2013)
+ https://link.springer.com/article/10.1007/s00894-012-1667-x
+
+           Empirical Formula: C8 H10 N4 O2  =    24 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   Cs  
+
+          NO CHARGES FOUND.
+
+          JOB STOPPED HERE BECAUSE KEYWORD "CHARGES" WAS USED
+
+ ******************************************************************************
+ *                                                                            *
+ *     Error and normal termination messages reported in this calculation     *
+ *                                                                            *
+ * JOB STOPPED HERE BECAUSE KEYWORD "CHARGES" WAS USED                        *
+ * JOB ENDED NORMALLY                                                         *
+ *                                                                            *
+ ******************************************************************************
+
+
+
+ TOTAL JOB TIME:             0.00 SECONDS
+
+ == MOPAC DONE ==

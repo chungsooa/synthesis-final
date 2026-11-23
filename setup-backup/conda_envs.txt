@@ -1,0 +1,12 @@
+
+# conda environments:
+#
+# * -> active
+# + -> frozen
+base                 *   /home/ds/miniforge3
+aizynth-env              /home/ds/miniforge3/envs/aizynth-env
+context-env              /home/ds/miniforge3/envs/context-env
+drfp-env                 /home/ds/miniforge3/envs/drfp-env
+parrot_cpu_env           /home/ds/miniforge3/envs/parrot_cpu_env
+yields                   /home/ds/miniforge3/envs/yields
+

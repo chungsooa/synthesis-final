@@ -1,0 +1,12 @@
+Loading template-based expansion policy model from /home/ds/aizynth_data/uspto_model.onnx to uspto
+Loading templates from /home/ds/aizynth_data/uspto_templates.csv.gz to uspto
+Loading template-based expansion policy model from /home/ds/aizynth_data/uspto_ringbreaker_model.onnx to ringbreaker
+Loading templates from /home/ds/aizynth_data/uspto_ringbreaker_templates.csv.gz to ringbreaker
+Loading filter policy model from /home/ds/aizynth_data/uspto_filter_model.onnx to uspto
+Loading stock from InMemoryInchiKeyQuery to zinc
+Selected as stock: zinc
+Compounds in stock: 17422831
+Selected as expansion policy: uspto
+Selected as filter policy: uspto
+Done with CC(=O)Oc1ccccc1C(=O)O in 3.05 s and is solved
+Output saved to aspirin_routes.json
