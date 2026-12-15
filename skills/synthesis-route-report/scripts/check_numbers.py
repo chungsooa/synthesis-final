@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Check that every number in the report can be traced to a result file.
+
+The brief is strict about two things, and both are checkable mechanically:
+
+1. **Every number has a source.**  A percentage, a temperature or an equivalent
+   that appears in the report but in none of the run's artefacts is either a
+   transcription slip or something the writing model made up.  Either way it
+   has to go.
+2. **Every performance figure carries its dataset.**  This project holds an
+   R-squared of 0.95 and an R-squared of 0.23 that come from different
+   datasets.  A sentence that gives one of them without naming the dataset and
+   the split invites exactly the misreading the brief warns about.
+
+The checker is deliberately noisy in one direction only: it reports numbers it
+cannot account for, and never rewrites anything.  Clearing a finding is a
+judgement call -- some numbers legitimately come from a cited paper rather than
+from a run -- so it prints the line and lets a person decide.
+
+Usage:
+
+    python3 check_numbers.py --report report/x-보고서.md --results runs/x/results.json
+
+Exit status is 1 when anything is unaccounted for, so it can gate a build.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import glob
+import json
+import os
+import re
+import sys
+
+# A number in prose: 1,187 / 0.9492 / 6.2 / 85 / 493.62
+# The trailing guard rejects only more digits, not any word character: Korean
+# text runs straight into its numbers ("33,521자"), and \w matches Hangul, so a
+# \w guard would make the regex backtrack and read "33" instead of "33,521".
+NUM_RE = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![0-9.])")
+
+# Lines that are structure, not claims.
+SKIP_LINE_RE = re.compile(r"^\s*(#{1,6}\s|!\[|\[|>|```|\|?\s*-{3,})")
+
+# The generator's own prose slots: instructions to the writing model, not
+# claims in the finished report.
+SLOT_RE = re.compile(r"<!--\s*WRITE:|\*\*\[작성 필요\]\*\*")
+
+# Inline code spans.
+CODE_SPAN_RE = re.compile(r"`[^`]*`")
+
+# Markers that a line is making a performance claim.
+METRIC_RE = re.compile(r"R²|R\^?2\b|RMSE|MAE|정확도|결정계수")
+
+# Words that count as naming the dataset a metric came from.
+DATASET_WORDS = [
+    "HTE", "Buchwald", "Dreher", "Doyle", "FullCV", "held-out", "holdout",
+    "ELN", "AstraZeneca", "AZ ", "USPTO", "학습 자료", "자료", "split", "데이터셋",
+]
+
+# Numbers that are never claims about chemistry or performance.
+STRUCTURAL_CONTEXT = re.compile(
+    r"(그림|표|장|절|부록|쪽|페이지|단계\s*\d|경로\s*\d|^\s*\d+\.)")
+
+
+def _norm(x) -> str | None:
+    """A number as a comparable string, so 85, 85.0 and '85' all match."""
+    if x is None:
+        return None
+    try:
+        v = float(str(x).replace(",", "").replace("%", "").strip())
+    except (TypeError, ValueError):
+        return None
+    return f"{v:.6g}"
+
+
+def _walk(obj, out: set[str]) -> None:
+    """Every number anywhere in a JSON artefact counts as sourced."""
+    if isinstance(obj, dict):
+        for v in obj.values():
+            _walk(v, out)
+    elif isinstance(obj, (list, tuple)):
+        for v in obj:
+            _walk(v, out)
+    elif isinstance(obj, bool):
+        return
+    elif isinstance(obj, (int, float)):
+        n = _norm(obj)
+        if n:
+            out.add(n)
+    elif isinstance(obj, str):
+        for m in NUM_RE.finditer(obj):
+            n = _norm(m.group(1))
+            if n:
+                out.add(n)
+
+
+def collect_known(paths: list[str]) -> tuple[set[str], list[str]]:
+    """Numbers from the run's artefacts, plus the files they came from."""
+    known: set[str] = set()
+    used: list[str] = []
+    for path in paths:
+        if not os.path.exists(path):
+            continue
+        used.append(path)
+        if path.endswith(".json"):
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    _walk(json.load(fh), known)
+            except (OSError, json.JSONDecodeError) as exc:
+                print(f"  (읽지 못함: {path} — {exc})", file=sys.stderr)
+        else:
+            try:
+                with open(path, encoding="utf-8", newline="") as fh:
+                    for row in csv.reader(fh):
+                        for cell in row:
+                            _walk(cell, known)
+            except OSError as exc:
+                print(f"  (읽지 못함: {path} — {exc})", file=sys.stderr)
+    return known, used
+
+
+def artefact_paths(results: str, models: str | None, extra: list[str]) -> list[str]:
+    run_dir = os.path.dirname(os.path.abspath(results))
+    paths = [results]
+    for sub in ("episuite", "mopac", "geometry", "figures"):
+        paths += sorted(glob.glob(os.path.join(run_dir, sub, "*.json")))
+        paths += sorted(glob.glob(os.path.join(run_dir, sub, "*.csv")))
+    if models:
+        paths += sorted(glob.glob(os.path.join(models, "*.json")))
+    ref_dir = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                            "..", "references"))
+    paths += sorted(glob.glob(os.path.join(ref_dir, "*.json")))
+    # Measurements recorded by hand but still auditable: the determinism check,
+    # harness runs, anything else the repository documents as a number.
+    repo_docs = os.path.normpath(os.path.join(ref_dir, "..", "..", "..", "docs"))
+    paths += sorted(glob.glob(os.path.join(repo_docs, "*.json")))
+    paths += extra
+    return paths
+
+
+def check(report: str, known: set[str]) -> tuple[list[str], list[str]]:
+    unsourced: list[str] = []
+    undocumented_metrics: list[str] = []
+    in_fence = False
+
+    lines = open(report, encoding="utf-8").read().split("\n")
+    # The dataset that qualifies a metric often sits a line away, because Korean
+    # prose wraps mid-sentence.  So the metric rule reads the whole paragraph.
+    paragraphs = _paragraph_of_line(lines)
+
+    with open(report, encoding="utf-8") as fh:
+        for lineno, raw in enumerate(fh, 1):
+            line = raw.rstrip("\n")
+            if line.strip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if in_fence or not line.strip() or SLOT_RE.search(line):
+                continue
+
+            para = paragraphs.get(lineno, line)
+            if METRIC_RE.search(line) and not any(w in para for w in DATASET_WORDS):
+                undocumented_metrics.append(f"{lineno}: {line.strip()}")
+
+            if SKIP_LINE_RE.match(line):
+                continue
+            # `...` spans hold paths, commands and copied error text.  The
+            # numbers in them are quotations, not claims about chemistry.
+            line = CODE_SPAN_RE.sub(lambda m: " " * len(m.group(0)), line)
+
+            for m in NUM_RE.finditer(line):
+                token = m.group(1)
+                n = _norm(token)
+                if n is None or n in known:
+                    continue
+                # Small whole numbers are almost always counts, ordinals or
+                # section references, and flagging them drowns the real finds.
+                try:
+                    if float(n) < 10 and float(n) == int(float(n)):
+                        continue
+                except ValueError:
+                    continue
+                window = line[max(0, m.start() - 14): m.end() + 8]
+                if STRUCTURAL_CONTEXT.search(window):
+                    continue
+                unsourced.append(f"{lineno}: …{window.strip()}…  (값 {token})")
+
+    return unsourced, undocumented_metrics
+
+
+def _paragraph_of_line(lines: list[str]) -> dict[int, str]:
+    """Map each 1-based line number to the blank-line-delimited block it sits in."""
+    out: dict[int, str] = {}
+    start = 0
+    for i, line in enumerate(lines):
+        if line.strip():
+            continue
+        block = "\n".join(lines[start:i])
+        for n in range(start + 1, i + 1):
+            out[n] = block
+        start = i + 1
+    block = "\n".join(lines[start:])
+    for n in range(start + 1, len(lines) + 1):
+        out[n] = block
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--report", required=True, help="the report Markdown file")
+    ap.add_argument("--results", required=True, help="the run's results.json")
+    ap.add_argument("--models", help="directory holding the trained yield models")
+    ap.add_argument("--also", nargs="*", default=[],
+                    help="further JSON or CSV files whose numbers count as sourced")
+    args = ap.parse_args()
+
+    models = args.models
+    if models is None:
+        guess = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                              "..", "..", "..", "models"))
+        models = guess if os.path.isdir(guess) else None
+
+    known, used = collect_known(artefact_paths(args.results, models, args.also))
+    print(f"근거 파일 {len(used)}개에서 숫자 {len(known)}개를 읽었다.")
+    for p in used:
+        print(f"  - {p}")
+    print()
+
+    unsourced, metrics = check(args.report, known)
+
+    if metrics:
+        print(f"[자료 미표기] 성능 숫자를 자료 이름 없이 쓴 줄 {len(metrics)}개:")
+        for item in metrics:
+            print(f"  {item}")
+        print("  → 자료와 split을 같은 문장에 적을 것. 예: "
+              "'B-H HTE (Dreher & Doyle) FullCV_01 held-out 기준'")
+        print()
+
+    if unsourced:
+        print(f"[출처 없음] 근거 파일에 없는 숫자 {len(unsourced)}개:")
+        for item in unsourced:
+            print(f"  {item}")
+        print("  → 문헌값이면 출처를 함께 적고 --also 로 그 파일을 넘길 것. "
+              "아니면 문장에서 뺄 것.")
+        print()
+
+    if not unsourced and not metrics:
+        print("통과. 보고서의 모든 숫자가 근거 파일에서 확인된다.")
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

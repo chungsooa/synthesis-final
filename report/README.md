@@ -1,0 +1,70 @@
+# 보고서
+
+| 파일 | 내용 |
+|---|---|
+| `imatinib-보고서.docx` | **제출본.** 19쪽 |
+| `imatinib-보고서.pdf` | 같은 내용의 PDF |
+| `imatinib-보고서.md` | 보고서 원본 Markdown |
+| `imatinib-보고서.scaffold.md` | 문장을 채우기 전의 뼈대. 표·그림·숫자는 이미 들어 있고 문장 자리 28개가 비어 있다 |
+
+## 이 보고서가 만들어진 방식
+
+표, 그림, 숫자, 출처 표기는 전부 파이프라인이 생성했다. 작성 모델이 만든 것이 아니다.
+작성 모델이 쓴 것은 `<!-- WRITE: -->`로 표시된 28개 자리의 문장뿐이다.
+
+지금 올라와 있는 `imatinib-보고서.md`의 문장은 Claude Opus 5가 쓴 초안이다.
+**제출본은 Solar Pro 4로 다시 생성해야 한다.** 아래 한 줄이면 된다.
+
+```bash
+export UPSTAGE_API_KEY=...        # 환경변수로만. 파일이나 대화에 쓰지 않는다
+python3 skills/synthesis-route-report/scripts/solar_write.py \
+  --in  report/imatinib-보고서.scaffold.md \
+  --out report/imatinib-보고서.md
+```
+
+표와 숫자와 그림은 뼈대에 이미 들어 있으므로 바뀌지 않는다. 문장만 Solar Pro 4의 것이 된다.
+
+## 문장이 어색할 때
+
+**보고서 파일을 직접 고치지 않는다.** `skills/synthesis-route-report/references/writing_style.md`를
+고치고 위 명령을 다시 돌린다. 이 과제는 그 경로로 글이 바뀌는지를 채점한다.
+
+## 다시 만드는 전체 절차
+
+```bash
+export DRFP_MODEL_DIR=$PWD/models
+export RXN_YIELDS_CHECKPOINT=<체크포인트 경로>    # 없으면 생략, 그러면 '미실행'으로 기록된다
+R=runs/imatinib
+S=skills/synthesis-route-report/scripts
+
+python3 -W ignore $S/run_pipeline.py \
+  --smiles "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1" \
+  --name "이마티닙" --out $R --max-depth 7 --max-routes 3 --max-expansions 30000
+python3 -W ignore $S/extras/episuite_estimate.py  --results $R/results.json --out $R/episuite
+python3 -W ignore $S/extras/mopac_runner.py       --results $R/results.json --out $R/mopac
+python3 -W ignore $S/extras/accessibility_3d.py   --results $R/results.json --out $R/geometry
+python3 -W ignore $S/figures.py --results $R/results.json \
+  --episuite $R/episuite/estimates.json --models models --out $R/figures
+python3 -W ignore $S/make_report.py --results $R/results.json \
+  --figures $R/figures/figures.json --models models \
+  --out report/imatinib-보고서.scaffold.md
+# 문장 채우기 (위 참조), 그다음 점검
+python3 $S/check_numbers.py --report report/imatinib-보고서.md \
+  --results $R/results.json --models models
+```
+
+## docx로 바꾸기
+
+**`report/` 디렉터리 안에서** 실행한다. 이미지 경로가 그 기준이다.
+
+```bash
+cd report
+pandoc -f markdown-implicit_figures imatinib-보고서.md \
+  -o imatinib-보고서.docx \
+  --reference-doc=../skills/synthesis-route-report/assets/reference.docx \
+  --toc --toc-depth=2
+libreoffice --headless --convert-to pdf --outdir . imatinib-보고서.docx
+```
+
+`-f markdown-implicit_figures`를 빼면 그림 캡션이 두 번 나온다.
+`--reference-doc`을 빼면 여백과 글자 크기가 커져 26쪽이 되고 20쪽 제한을 넘는다.

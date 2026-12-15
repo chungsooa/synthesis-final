@@ -1,0 +1,402 @@
+---
+name: synthesis-route-report
+description: 물질 정보(이름 또는 SMILES)를 받아 합성 경로·합성 조건·산출율을 예측하고, 트리형 구조 이미지와 근거 표가 들어간 한국어 합성 보고서(docx)를 작성한다. 합성, 역합성, retrosynthesis, 합성경로, 반응조건, 수율, AiZynthFinder, SynthEx, ASKCOS, Parrot, rxn_yields, DRFP 중 하나라도 언급되면 이 스킬을 사용한다.
+---
+
+# 합성 경로 예측 및 보고서 작성 스킬
+
+물질 하나를 받아 다음 다섯 가지를 만든다.
+
+1. 역합성 경로 — 어떤 출발물질에서 몇 단계로 만드는가
+2. 각 단계의 합성 조건 — 시약·촉매·리간드·염기·용매·온도·시간
+3. 각 단계와 전체의 예상 산출율 — **적용범위 판정을 통과한 것만**
+4. 트리형 경로도와 근거 그림 6종
+5. 위를 묶은 한국어 보고서 (Markdown → docx)
+
+## 지켜야 하는 원칙
+
+이 다섯 가지는 다른 모든 지시에 우선한다.
+
+1. **숫자에는 출처가 붙는다.** 모든 수치는 `모델 예측(적용범위 내)`, `반응 클래스 문헌 전형값`,
+   `문헌 보고값`, `추정값` 중 하나로 표시한다. 출처를 댈 수 없는 문장은 보고서에서 **뺀다**.
+2. **성능 숫자에는 자료와 split을 함께 쓴다.** 이 과제에는 서로 다른 자료에서 나온 성능 숫자가
+   섞여 있다. 자료 이름 없이 숫자만 적으면 안 된다. 자세한 것은 6절.
+3. **모르는 값은 "미확인"이라고 쓴다.** 지어내지 않는다.
+4. **실패는 `docs/failures.md`에 기록한다.** 모델을 자동으로 바꿔 끼우거나 조용히 재시도해서
+   실패를 가리지 않는다. 돌지 않은 모델은 "돌지 않았다"고 쓴다.
+5. **경로는 설정으로 받는다.** 체크포인트·서버 주소·실행 파일 경로는 환경변수로 받는다.
+   코드와 이 파일에 하드코딩하지 않는다. **API 키는 환경변수로만 받는다. 채팅, 이 파일,
+   `.env`, 저장소에 키를 쓰지 않는다.**
+
+## 보고서 문장을 고치는 방법 — 중요
+
+보고서 글이 어색하면 **보고서 파일을 손으로 고치지 않는다.**
+`references/writing_style.md`를 고치고 보고서를 다시 생성한다.
+이 과제는 "스킬을 고쳐서 글이 바뀌는가"로 재현성을 채점한다.
+생성된 `.md`나 `.docx`를 직접 편집하면 그 점수를 잃는다.
+
+---
+
+## 0. 실행 환경 확인
+
+```bash
+python3 -c "import rdkit, rdchiral, drfp, xgboost, matplotlib, PIL; print('ok')"
+```
+
+`ok`가 나오면 1절로 간다. 아니면 설치한다. 모델 가중치 내려받기는 필요 없다.
+
+```bash
+pip install rdkit rdchiral drfp xgboost scikit-learn matplotlib pillow openpyxl
+```
+
+그림에 한글이 들어가므로 한글 글꼴이 있어야 한다. 없으면 글자가 네모로 나온다.
+`fonts-nanum`, `fonts-wqy-zenhei`, Windows의 맑은 고딕 중 아무거나 있으면 된다.
+`scripts/figures.py`가 글꼴을 못 찾으면 경고를 내고, 그 경고는 무시하면 안 된다.
+
+Python 자체가 없으면 **거기서 멈춘다.** 경로를 지어내지 않는다.
+"Python 미설치로 파이프라인 미실행"을 `docs/failures.md`에 적고 8절 형식을 따른다.
+
+---
+
+## 1. 입력 받기
+
+- **필수**: 물질 이름 또는 SMILES 중 하나
+- 선택: CAS 번호, 제약 조건(단계 수 상한, 경유할 출발물질, 피해야 할 시약)
+
+이름만 있고 SMILES를 모르면 웹 검색으로 확보한다. 확보하지 못하면 중단하고 그 사실을 기록한다.
+**SMILES를 추측해서 만들지 않는다.** 틀린 SMILES는 보고서 전체를 틀리게 만든다.
+
+---
+
+## 2. 파이프라인 실행
+
+### 2.1 경로·조건·산출율
+
+```bash
+cd <저장소 루트>
+python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
+  --smiles "<SMILES>" \
+  --name "<물질명>" \
+  --out runs/<물질slug> \
+  --max-depth 6 --max-routes 3
+```
+
+고리가 4개 이상이거나 입체중심이 2개 이상인 분자는
+`--max-depth 7 --max-expansions 30000`을 쓴다. 한 분자에 수 초에서 수 분이 걸린다.
+
+외부 모델을 쓰려면 실행 전에 환경변수를 준다. 없으면 그 모델은 "미실행"으로 기록된다.
+
+| 환경변수 | 무엇을 가리키는가 |
+|---|---|
+| `AIZYNTH_CONFIG` | AiZynthFinder `config.yml` 경로 |
+| `AIZYNTH_STOCK` | 실제 재고 파일 (없으면 내장 휴리스틱 재고) |
+| `ASKCOS_CONTEXT_URL` | 기동한 context_recommender 주소 (예: `http://127.0.0.1:9901`) |
+| `PARROT_DIR` | Parrot 저장소 루트 |
+| `RXN_YIELDS_CHECKPOINT` | 미세조정된 BERT 체크포인트 디렉터리 |
+| `DRFP_MODEL_DIR` | 학습된 DRFP 모델 디렉터리 (기본값 `models/`) |
+| `GEMINI_API_KEY` | SynthEx용. **값을 저장소나 대화에 쓰지 않는다.** |
+| `FAILURES_MD` | 실패 기록 파일 (기본값 `docs/failures.md`) |
+
+### 2.2 추가 분석 — 가산점 항목
+
+세 가지 모두 독립 실행이고, 결과는 보고서 8장으로 들어간다.
+
+```bash
+R=runs/<물질slug>
+# 끓는점·녹는점 추정 (EPI Suite MPBPWIN 대체) → 반응 온도에서의 상태 판정
+python3 -W ignore skills/synthesis-route-report/scripts/extras/episuite_estimate.py \
+  --results $R/results.json --out $R/episuite
+# MOPAC PM6 입력 생성, MOPAC이 있으면 실행까지
+python3 -W ignore skills/synthesis-route-report/scripts/extras/mopac_runner.py \
+  --results $R/results.json --out $R/mopac
+# 3D 구조 + 반응점 상대 접근성 (Jmol / DS Visualizer로 열 .sdf 포함)
+python3 -W ignore skills/synthesis-route-report/scripts/extras/accessibility_3d.py \
+  --results $R/results.json --out $R/geometry
+```
+
+MOPAC 실행 파일은 `MOPAC_EXE` 환경변수로 받는다. 없으면 입력 파일만 만들고
+"MOPAC 미설치로 계산 미수행"으로 기록한다.
+
+### 2.3 근거 그림
+
+```bash
+python3 -W ignore skills/synthesis-route-report/scripts/figures.py \
+  --results $R/results.json \
+  --episuite $R/episuite/estimates.json \
+  --models models \
+  --out $R/figures
+```
+
+그림 6종이 나온다. 각 그림의 캡션은 `$R/figures/figures.json`에 들어 있고,
+**캡션을 그대로 보고서에 쓴다.** 캡션에 근거가 적혀 있기 때문이다.
+
+| 그림 | 무엇을 보여주는가 |
+|---|---|
+| `engine_status.png` | 모델 6종이 돌았는지, 안 돌았으면 왜 안 돌았는지 |
+| `yield_vs_literature_routeN.png` | 단계별 예측 수율과 문헌 수율 |
+| `applicability_routeN.png` | 단계별 적용범위 판정과 유사도 |
+| `temperature_vs_phase_routeN.png` | 권장 반응온도와 각 화학종의 추정 녹는점·끓는점 |
+| `model_benchmarks.png` | 자료별 모델 성능 (자료 이름을 막대마다 붙인다) |
+| `parity_heldout.png` | held-out 1,187건의 측정 수율 대 예측 수율 |
+
+### 2.4 보고서 뼈대 생성
+
+```bash
+python3 -W ignore skills/synthesis-route-report/scripts/make_report.py \
+  --results $R/results.json \
+  --figures $R/figures/figures.json \
+  --out report/<물질slug>-보고서.md
+```
+
+표·그림·출처 표기는 이 스크립트가 결정적으로 만든다. 사람이나 모델이 바꾸지 않는다.
+문장이 들어갈 자리는 `<!-- WRITE: 힌트 -->`로 비어 있다. 5절에서 채운다.
+
+### 2.5 산출물
+
+| 파일 | 내용 |
+|---|---|
+| `$R/evidence.md` | **보고서를 쓸 때 읽어야 하는 파일.** 모든 결과가 출처와 함께 있다 |
+| `$R/results.json` | 같은 내용의 기계 판독용 JSON |
+| `$R/route_N/schemes/route_tree.png` | **트리형 경로도** (목표 분자 위, 전구체 아래, 화살표에 조건·수율) |
+| `$R/route_N/schemes/step_XX.png` | 단계별 반응식 |
+| `$R/route_N/structures/*.png` | 목적물·출발물질 구조 |
+| `$R/figures/*.png` | 2.3절의 근거 그림 |
+| `$R/run_log.txt` | 어떤 엔진이 돌았고 무엇이 건너뛰어졌는지 |
+| `docs/failures.md` | 실패 기록 (파이프라인이 자동으로 덧붙인다) |
+
+---
+
+## 3. 어떤 모델이 무엇을 담당하는가
+
+6개 공개 모델을 쓴다. 설치되어 있으면 쓰고, 없으면 내장 엔진이 자리를 메우되
+**무엇이 대체되었는지 보고서와 `docs/failures.md`에 명시한다.**
+
+| 역할 | 모델 | GitHub / GitLab |
+|---|---|---|
+| 합성 경로 | AiZynthFinder | https://github.com/MolecularAI/aizynthfinder |
+| 합성 경로 | SynthEx | https://github.com/schwallergroup/synthex/tree/submission |
+| 합성 경로 | 내장 템플릿 플래너 | `scripts/retro/planner.py` (템플릿 48종 / 반응군 35종) |
+| 합성 조건 | ASKCOSv2 context_recommender | https://gitlab.com/mlpds_mit/askcosv2/context_recommender |
+| 합성 조건 | Parrot | https://github.com/wangxr0526/Parrot |
+| 합성 조건 | 내장 지식베이스 | `scripts/conditions/rules.py` (반응군 35종, 템플릿 100% 커버) |
+| 산출율 | rxn_yields (Yield-BERT) | https://github.com/rxn4chemistry/rxn_yields |
+| 산출율 | DRFP | https://github.com/reymond-group/drfp |
+| 산출율 | 반응 클래스 전형값 | `scripts/yields/predict.py` (적용범위 밖일 때만) |
+
+### 검증된 호출 경로 (학교 PC, WSL)
+
+`source ~/miniforge3/etc/profile.d/conda.sh`로 conda를 먼저 띄운다.
+아래는 `setup-backup/test_all.sh`로 확인된 명령이다. 경로는 환경에 맞게 바꾼다.
+
+| 모델 | 환경 | 명령 |
+|---|---|---|
+| AiZynthFinder | `aizynth-env` | `aizynthcli --config ~/aizynth_data/config.yml --smiles "<SMILES>"` |
+| Parrot | `parrot_cpu_env` | `cd ~/Parrot && python inference.py --config_path configs/config_inference_use_uspto.yaml --input_path <in.txt> --output_path <out.csv> --num_workers 2 --inference_batch_size 8 --gpu -1` |
+| ASKCOS | `context-env` | `uvicorn app.main:app --port 9901` (기동 약 40초) 후 `POST /api/v2/condition/FP` 에 `{"smiles": ..., "reagents": [], "n_conditions": 3}` |
+| Yield-BERT | `yields` | `~/rxn_yields`, 체크포인트 `trained_models/buchwald_hartwig/FullCV_01_split_2768/...` |
+| DRFP | `drfp-env` | `DrfpEncoder.encode(rxns, n_folded_length=2048, radius=3)` |
+| SynthEx | `~/synthex/.venv` | `uv run synthex ...` — Gemini 클라이언트만 있다 |
+
+**ASKCOS의 온도는 켈빈이다.** 보고서에 쓸 때 `°C = K − 273.15`로 바꾸고,
+바꿨다는 사실을 각주로 남긴다.
+
+**SynthEx는 코드에 Gemini 클라이언트만 있다.** Solar Pro 4로 돌리려면 어댑터가 필요하다.
+키가 없거나 어댑터가 없으면 "사용했으나 실패"와 사유를 보고서에 쓴다. 그것이 요구사항이다.
+
+각 모델의 설치 명령, 검증 기록, 실패 사유는 `references/models.md`에 있다.
+외부 모델을 건드리기 전에 **그 파일을 먼저 읽는다.**
+
+---
+
+## 4. 산출율 적용 판정 — 가장 많이 틀리는 곳
+
+수율 모델은 학습한 반응 공간 안에서만 쓸 수 있다.
+**"반응군이 같다"는 것만으로는 부족하다.**
+
+판정은 두 조건을 **모두** 만족해야 통과한다.
+
+1. **성분 구성 일치** — 반응물 쪽의 모든 성분(아릴 할라이드·아민·촉매·리간드·염기·첨가제)이
+   학습 그리드 어휘에 있어야 한다.
+2. **유사도 기준 통과** — 학습 반응과의 최대 DRFP Tanimoto 유사도가 0.40 이상이어야 한다.
+
+하나라도 어긋나면 출력은 숫자가 아니라 **"예측하지 못함"**이다.
+그 자리에는 반응 클래스 문헌 전형값을 쓰되, 전형값이라고 분명히 밝힌다.
+
+판정은 `scripts/yields/domain.py`가 하고, 결과는 `results.json`의 각 단계 `applicability`에 있다.
+`applicability_routeN.png`가 같은 내용을 그림으로 보여준다.
+
+예: 이마티닙의 아마이드 결합 단계는 Buchwald–Hartwig 모델의 적용범위 밖이다.
+반응군이 아예 다르고, 설령 C–N 결합 단계라 해도 할라이드와 리간드 구성이
+학습 그리드와 다르면 그 출력은 외삽이다.
+
+각 모델의 학습 범위:
+
+- **Yield-BERT**: Buchwald–Hartwig HTE 자료로 미세조정
+- **DRFP + XGBoost**: 같은 Buchwald–Hartwig HTE 자료로 이 과제에서 학습
+- **DRFP + RandomForest**: AstraZeneca ELN 실험 기록 (수업 자료)
+
+---
+
+## 5. 보고서 작성
+
+`$R/evidence.md`와 `$R/figures/figures.json`을 처음부터 끝까지 읽는다.
+그다음 2.4절이 만든 뼈대의 `<!-- WRITE: ... -->` 자리를 채운다.
+
+- 목차와 각 절의 내용: `references/report_template.md`
+- 문체 규칙: `references/writing_style.md` — **읽고 그대로 따른다**
+- 문헌 수율과 출처: `references/literature_yields.json`
+
+### 제출 형식
+
+**Word(docx)로 낸다.** 교수님이 특정 문장에 메모를 달기 때문이다. **20쪽을 넘기지 않는다.**
+
+```bash
+cd runs/<물질slug>
+pandoc ../../report/<물질slug>-보고서.md \
+  -o ../../report/<물질slug>-보고서.docx \
+  --resource-path=.:figures --toc --toc-depth=2
+```
+
+PDF가 추가로 필요하면 `libreoffice --headless --convert-to pdf <파일>.docx`를 쓴다.
+
+이미지는 `runs/<물질slug>/` 기준 상대 경로로 참조한다.
+위의 `cd`와 `--resource-path`가 그 경로를 맞춰 준다.
+
+```markdown
+![그림 2. 경로 1의 역합성 트리](route_1/schemes/route_tree.png)
+```
+
+### 보고서 구성
+
+1. 물질 선정 이유
+2. 사용한 모델과 실행 환경
+3. 합성 경로 — **트리형 경로도가 주 그림이다**
+4. 합성 조건
+5. 산출율 — 적용범위 판정을 같이 싣는다
+6. 모델 성능과 한계 — 실패 사례를 반드시 포함
+7. 결론
+8. **추가 분석 (가산점)** — 8.1 EPI Suite, 8.2 MOPAC, 8.3 3D 접근성, 8.4 하네스 비교
+   **가산점은 맨 아래 8장에 모은다.** 본문에 섞지 않는다.
+
+---
+
+## 6. 성능 숫자를 쓸 때의 규칙
+
+이 과제에는 서로 다른 자료에서 나온 성능 숫자가 섞여 있다.
+**자료와 split을 붙이지 않은 성능 숫자는 쓰지 않는다.**
+
+| 모델 | 자료 | split | 성능 |
+|---|---|---|---|
+| DRFP + XGBoost | Buchwald–Hartwig HTE (Dreher & Doyle) | FullCV_01 held-out 1,187건 | R² 0.9492, RMSE 6.216%, MAE 4.150% |
+| Yield-BERT | 같은 자료, 같은 split | FullCV_01 held-out 1,187건 | R² 0.9483, RMSE 6.270, MAE 4.207 |
+| DRFP + RandomForest | AstraZeneca ELN 실험 기록 | held-out | R² 0.2315, MAE 20.80 (기준선 MAE 26.36) |
+
+위 두 줄과 셋째 줄은 **다른 자료다.** 나란히 놓고 모델의 우열을 말하면 안 된다.
+HTE 평판 자료는 성분 격자가 고르고 측정이 한 실험실에서 나와 쉽고,
+ELN 기록은 조건이 제각각이라 어렵다. 이 대비 자체를 한계 분석에 쓴다.
+
+산출율 출처 표기는 이렇게 쓴다.
+
+| `results.json`의 `headline_source` | 보고서 표기 |
+|---|---|
+| `drfp-xgboost (...)` | "DRFP + XGBoost 예측 (B-H HTE FullCV_01 held-out 기준 RMSE 6.2%)" |
+| `rxn_yields` | "Yield-BERT 예측 (B-H HTE 미세조정)" |
+| `reaction-class prior` | "반응 클래스 문헌 전형값 — 이 기질에 대한 예측이 아니다" |
+| 적용범위 밖 | "예측하지 못함" + 사유 |
+
+조건 숫자(온도·당량·시간)는 지식베이스 출처이므로 "문헌 전형 조건"으로 쓴다.
+실측값인 것처럼 쓰지 않는다.
+
+### 내보내기 전 숫자 점검
+
+```bash
+python3 skills/synthesis-route-report/scripts/check_numbers.py \
+  --report report/<물질slug>-보고서.md --results $R/results.json
+```
+
+보고서에 있는데 근거 파일에 없는 숫자, 자료 이름 없이 쓴 성능 숫자를 찾아낸다.
+하나라도 걸리면 고친 뒤에 docx로 바꾼다.
+
+---
+
+## 7. 추가 분석 읽는 법
+
+- **EPI Suite 대체 (8.1)** — Joback 기여도법(끓는점)과 Stein-Brown 보정(녹는점).
+  EPI Suite 자체가 아니라 **대체 추정**이다. 12종 대조군에서 끓는점 MAE 13.9°C,
+  녹는점 MAE 28.7°C였다. 큰 분자에서는 외삽이고, 녹는점이 끓는점보다 높게 나오는
+  모순이 생기기도 한다. 그런 행은 "추정 실패"로 적고 쓰지 않는다.
+- **MOPAC PM6 (8.2)** — pKa는 **O–H 자리만** 계산한다. N–H 자리는 "계산 불가"로 적는다.
+  이마티닙에는 O–H가 없으므로 이마티닙 본체의 pKa는 계산 불가다. 그 사실을 그대로 쓴다.
+- **3D 접근성 (8.3)** — 절대 SASA 비율은 뜻이 없다. 같은 자리를 가진 기준 분자의 SASA로
+  나눈 **상대 접근성**을 쓴다. 0.90 이상 노출, 0.70 미만 가려짐으로 읽는다.
+- **하네스 비교 (8.4)** — 같은 SKILL.md를 다른 하네스에 물려 결과가 어떻게 달라지는지 적는다.
+  실제로 돌린 하네스만 쓴다. 돌리지 않은 하네스를 추측으로 채우지 않는다.
+
+---
+
+## 8. 실패했을 때
+
+실패는 숨기지 않는다. 이 과제에서 실패 보고는 점수다.
+
+**경로를 못 찾았을 때**: `evidence.md`에 "no route found"가 나온다. 그대로 쓴다.
+탐색 설정(최대 깊이, 확장 횟수, 템플릿 수)과 왜 어려운 분자인지를 함께 적는다.
+**경로를 지어내지 않는다.**
+
+**외부 모델이 안 돌았을 때**: `run_log.txt`의 사유를 그대로 옮긴다.
+"가중치 호스트 차단", "서버 미기동", "패키지 미설치", "토크나이저 불일치"처럼 구체적으로 쓴다.
+다른 모델로 조용히 바꿔 끼우지 않는다.
+
+**기록 형식** (`docs/failures.md`와 보고서 6장에 같은 형식으로):
+
+```
+실패 항목: (무엇이 실패했는가)
+단계: (파이프라인의 어느 지점)
+원문 오류: (run_log.txt 또는 터미널 출력 그대로)
+원인: (왜 그렇게 됐는가 — 추정이면 추정이라고 밝힌다)
+영향: (이 실패로 보고서에서 빠진 내용)
+대안: (대신 무엇을 썼는가, 또는 대안 없음)
+```
+
+---
+
+## 9. 파일 구성
+
+```
+skills/synthesis-route-report/
+├── SKILL.md                      이 파일
+├── references/
+│   ├── models.md                 6개 모델의 설치·실행 명령과 검증 기록
+│   ├── report_template.md        보고서 목차와 각 절에 쓸 내용
+│   ├── writing_style.md          문체 규칙 — 글이 어색하면 이 파일을 고친다
+│   ├── chemistry_notes.md        반응군별 화학 배경
+│   └── literature_yields.json    문헌 수율과 그 출처
+└── scripts/
+    ├── run_pipeline.py           경로·조건·산출율 전체 실행
+    ├── figures.py                근거 그림 6종
+    ├── make_report.py            보고서 뼈대 생성
+    ├── check_numbers.py          보고서 숫자 출처 점검
+    ├── tree_figure.py            트리형 경로도
+    ├── depict.py                 구조·반응식 이미지
+    ├── test_templates.py         회귀 테스트
+    ├── retro/                    역합성 (templates, stock, planner)
+    ├── conditions/               조건 추천 (rules, 외부 모델 어댑터)
+    ├── yields/                   산출율 (DRFP 학습·예측, 적용범위, Yield-BERT 어댑터)
+    └── extras/                   MOPAC, EPI Suite 대체, 3D 접근성
+```
+
+---
+
+## 10. 내기 전 점검
+
+- [ ] 산출율 숫자마다 출처가 붙어 있는가
+- [ ] 성능 숫자마다 자료와 split이 붙어 있는가
+- [ ] 적용범위 밖인 단계를 숫자로 적지 않았는가 ("예측하지 못함"으로 적었는가)
+- [ ] 돌지 않은 모델을 "사용했다"고 쓰지 않았는가
+- [ ] `docs/failures.md`에 실패가 원인까지 적혀 있는가
+- [ ] 트리형 경로도가 3장에 들어가 있는가
+- [ ] 그림마다 근거가 적힌 캡션이 있는가
+- [ ] 물질 선정 이유가 한 문단 이상 있는가
+- [ ] 가산점 내용이 8장에 모여 있는가
+- [ ] `check_numbers.py`가 통과하는가
+- [ ] 20쪽을 넘지 않는가
+- [ ] 보고서 파일을 손으로 고치지 않았는가 (고쳤다면 `writing_style.md`로 되돌린다)

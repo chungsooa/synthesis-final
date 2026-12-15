@@ -1,0 +1,12 @@
+{
+  "checkpoint": "/home/claude/models-src/rxn_yields/trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
+  "sheet": "FullCV_01",
+  "n_test": 1187,
+  "r2": 0.9483,
+  "rmse": 6.27,
+  "mae": 4.207,
+  "published_r2_in_eval_results_txt": 0.9485,
+  "seconds": 68.9,
+  "label_mean": 32.7115,
+  "label_std": 27.1529
+}

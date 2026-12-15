@@ -1,0 +1,61 @@
+{
+  "_about": "accessibility_3d.py의 상대 노출도 지표가 입체 장애를 실제로 구분하는지 확인한 대조군. 아닐린을 기준 분자로 두고 ortho 치환기를 키우며 값이 떨어지는지 보았다. 절대 SASA 비율(absolute_fraction)은 가장 노출된 암모니아 질소조차 낮게 나오므로 지표로 쓸 수 없다.",
+  "method": "ETKDGv3 임베딩(고정 시드) + MMFF 최적화, 단일 입체배좌, rdFreeSASA",
+  "thresholds": {
+    "exposed_at_or_above": 0.9,
+    "buried_below": 0.7
+  },
+  "reading": "ortho 치환기가 메틸이나 아이소프로필일 때는 상대 노출도가 1 근처에 머물고, tert-뷰틸에서야 0.673으로 떨어진다. 이 지표는 매우 큰 입체 장애만 잡아낸다.",
+  "panel": [
+    {
+      "molecule": "암모니아",
+      "smiles": "N",
+      "pattern": "(기준 분자 아님)",
+      "sasa_A2": 5.07,
+      "absolute_fraction": 0.206,
+      "reference_sasa_A2": null,
+      "relative_accessibility": null,
+      "note": "가장 노출된 질소인데도 절대 비율이 낮다. 절대 비율을 지표로 쓸 수 없다는 근거다."
+    },
+    {
+      "molecule": "아닐린",
+      "smiles": "Nc1ccccc1",
+      "pattern": "[NX3;H2][cX3]",
+      "sasa_A2": 4.56,
+      "absolute_fraction": 0.185,
+      "reference_sasa_A2": 4.56,
+      "relative_accessibility": 1.0,
+      "note": "기준 분자"
+    },
+    {
+      "molecule": "2,6-다이메틸아닐린",
+      "smiles": "Cc1cccc(C)c1N",
+      "pattern": "[NX3;H2][cX3]",
+      "sasa_A2": 4.63,
+      "absolute_fraction": 0.188,
+      "reference_sasa_A2": 4.56,
+      "relative_accessibility": 1.015,
+      "note": "ortho 메틸 두 개"
+    },
+    {
+      "molecule": "2,6-다이아이소프로필아닐린",
+      "smiles": "CC(C)c1cccc(C(C)C)c1N",
+      "pattern": "[NX3;H2][cX3]",
+      "sasa_A2": 4.58,
+      "absolute_fraction": 0.186,
+      "reference_sasa_A2": 4.56,
+      "relative_accessibility": 1.004,
+      "note": "ortho 아이소프로필 두 개"
+    },
+    {
+      "molecule": "2,6-다이-tert-뷰틸아닐린",
+      "smiles": "CC(C)(C)c1cccc(C(C)(C)C)c1N",
+      "pattern": "[NX3;H2][cX3]",
+      "sasa_A2": 3.07,
+      "absolute_fraction": 0.125,
+      "reference_sasa_A2": 4.56,
+      "relative_accessibility": 0.673,
+      "note": "ortho tert-뷰틸 두 개"
+    }
+  ]
+}

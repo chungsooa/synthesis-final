@@ -1,0 +1,11 @@
+target: 이마티닙  Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1
+  engine AiZynthFinder                    SKIPPED: package not installed (pip install aizynthfinder[all])
+  engine SynthEx                          SKIPPED: package not installed (see references/models.md)
+  engine ASKCOSv2 context_recommender     SKIPPED: ASKCOS_CONTEXT_URL not set; start the context_recommender container
+  engine Parrot                           SKIPPED: PARROT_DIR not set; clone wangxr0526/Parrot and download its checkpoints
+  engine rxn_yields                       available: /home/claude/models-src/rxn_yields/trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10
+  engine DRFP                             available: Buchwald-Hartwig HTE (Dreher & Doyle) / FullCV_01 held-out: R2=0.9492 RMSE=6.216%
+planning routes with the offline template planner
+  2 route(s), 6408 expansions, solved=True
+  route 1: 3 steps, estimating yields
+  route 2: 4 steps, estimating yields

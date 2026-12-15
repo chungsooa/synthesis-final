@@ -1,0 +1,15 @@
+{
+  "dataset": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+  "sheet": "FullCV_01",
+  "n_total": 3955,
+  "n_train": 2768,
+  "n_test": 1187,
+  "fingerprint": "DRFP 2048 bits, radius 3",
+  "model": "XGBRegressor(n_estimators=999, max_depth=12, lr=0.0129)",
+  "r2": 0.9492,
+  "rmse": 6.216,
+  "mae": 4.15,
+  "train_seconds": 87.4,
+  "reference_r2_drfp_paper": 0.954,
+  "reference_source": "Probst, Schwaller & Reymond, Digital Discovery 2022, 1, 91 (Table 1, FullCV average)"
+}
