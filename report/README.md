@@ -2,7 +2,7 @@
 
 | 파일 | 내용 |
 |---|---|
-| `imatinib-보고서.docx` | **제출본.** 20쪽 |
+| `imatinib-보고서.docx` | **제출본 후보.** 20쪽. 문장은 아직 Claude 초안이다 |
 | `imatinib-보고서.pdf` | 같은 내용의 PDF |
 | `imatinib-보고서.md` | 보고서 원본 Markdown |
 | `imatinib-보고서.scaffold.md` | 문장을 채우기 전의 뼈대. 표·그림·숫자는 이미 들어 있고 문장 자리 29개가 비어 있다 |
@@ -18,7 +18,7 @@
 ## 이 보고서가 만들어진 방식
 
 표, 그림, 숫자, 출처 표기는 전부 파이프라인이 생성했다. 작성 모델이 만든 것이 아니다.
-작성 모델이 쓴 것은 `<!-- WRITE: -->`로 표시된 29개 자리의 문장뿐이다.
+작성 모델이 쓴 것은 `<!-- WRITE: -->`로 표시된 29개 자리의 문장뿐이다. 첫 쪽의 '문장 작성' 줄은 누가 썼는지를 그대로 적는다.
 
 지금 올라와 있는 `imatinib-보고서.md`의 문장은 Claude Opus 5가 쓴 초안이다.
 **제출본은 Solar Pro 4로 다시 생성해야 한다.** 아래 한 줄이면 된다.
@@ -49,7 +49,8 @@ python3 -W ignore $S/run_pipeline.py \
   --smiles "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1" \
   --name "이마티닙" --out $R --max-depth 7 --max-routes 3 --max-expansions 30000 \
   --measured imatinib      # ← 집 노트북에서 실제로 돌린 출력. 이게 경로 1이 된다
-python3 -W ignore $S/extras/episuite_estimate.py  --results $R/results.json --out $R/episuite
+python3 -W ignore $S/extras/episuite_estimate.py  --results $R/results.json --out $R/episuite \
+  --episuite-lookup extra/episuite_lookup.json   # 있으면 실제 EPI Suite 조회값을 쓴다
 python3 -W ignore $S/extras/mopac_runner.py       --results $R/results.json --out $R/mopac
 python3 -W ignore $S/extras/accessibility_3d.py   --results $R/results.json --out $R/geometry
 python3 -W ignore $S/figures.py --results $R/results.json \
@@ -70,10 +71,22 @@ python3 $S/check_numbers.py --report report/imatinib-보고서.md \
 cd report
 pandoc -f markdown-implicit_figures imatinib-보고서.md \
   -o imatinib-보고서.docx \
-  --reference-doc=../skills/synthesis-route-report/assets/reference.docx \
-  --toc --toc-depth=2
+  --reference-doc=../skills/synthesis-route-report/assets/reference.docx
 libreoffice --headless --convert-to pdf --outdir . imatinib-보고서.docx
 ```
 
 `-f markdown-implicit_figures`를 빼면 그림 캡션이 두 번 나온다.
-`--reference-doc`을 빼면 여백과 글자 크기가 커져 26쪽이 되고 20쪽 제한을 넘는다.
+`--reference-doc`을 빼면 여백과 글자 크기가 커져 20쪽 제한을 넘는다.
+`--toc`는 쓰지 않는다. pandoc이 넣는 목차는 Word가 열 때만 채워지고 PDF로는 빈 제목만 남는다.
+
+## EPI Suite 값을 직접 넣으려면
+
+`extra/episuite_lookup.template.json`을 `extra/episuite_lookup.json`으로 복사해 값을 채우고,
+위 명령에 `--episuite-lookup extra/episuite_lookup.json`을 준다. 채운 화학종만 그 값을 쓰고
+나머지는 대체 추정을 그대로 쓴다. 보고서 표의 `source` 열이 어느 쪽인지 알려 준다.
+
+## 수율에 대한 원칙
+
+아홉 단계 전부가 수율 모델의 적용범위 밖이라 **전체 수율을 내지 않는다.** 반응군 전형값은
+`references/class_priors.json`에 출처와 함께 있고, 보고서에서는 "모델 출력이 아니다"라고
+표시한 별도 표에만 나온다. 그림과 트리 라벨에는 넣지 않는다.

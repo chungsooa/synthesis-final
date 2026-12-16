@@ -3,13 +3,6 @@
     "path": "runs/imatinib/figures/engine_status.png",
     "caption": "모델 6종의 이번 실행 상태. 실행 5종, 미실행 1종이며 미실행 사유는 각 행에 그대로 적었다. 근거: 파이프라인이 실행 시점에 기록한 `results.json`의 `engines` 항목과 `docs/failures.md`."
   },
-  "yield_vs_literature": {
-    "path": "runs/imatinib/figures/yield_vs_literature_route1.png",
-    "caption": "경로 1의 단계별 예측 수율(파랑)과 문헌 보고값(주황). 문헌값 출처: Deadman, B. J.; Hopkin, M. D.; Baxendale, I. R.; Ley, S. V. The synthesis of Bcr-Abl inhibiting anticancer pharmaceutical agents imatinib, nilotinib and dasatinib. Org. Biomol. Chem. 2013, 11, 1766-1800. DOI: 10.1039/c2ob27003j 예측값은 적용범위 판정을 통과한 단계만 모델 출력이고, 나머지는 반응군 전형값이다. 문헌 반응의 이탈기·촉매가 예측과 다른 경우는 각 단계 본문에 적었다.",
-    "citations": [
-      "deadman2013"
-    ]
-  },
   "applicability": {
     "path": "runs/imatinib/figures/applicability_route1.png",
     "caption": "경로 1의 단계별 적용범위 판정. 2단계 중 0단계가 적용범위 안이다. 판정은 두 조건을 모두 만족해야 통과한다. 하나는 입력 성분 구성(할라이드·아민·촉매·리간드·염기·첨가제)이 학습 그리드 어휘에 있을 것, 다른 하나는 학습 반응과의 최대 DRFP Tanimoto 유사도가 0.40 이상일 것이다. 막대는 유사도만 보여주므로 판정 결과는 각 막대 위에 따로 적었다. 근거: Buchwald-Hartwig HTE (Dreher & Doyle) 학습 그리드 어휘와 `models/drfp_bh_domain.json`."

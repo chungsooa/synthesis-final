@@ -3,9 +3,11 @@
 - **대상 물질**: 이마티닙 (C29H31N7O)
 - **SMILES**: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
 - **InChIKey**: `KTUFNOKKBVMGRW-UHFFFAOYSA-N`
-- **실행 일시**: 2026-12-16T13:22:46Z
-- **실행 환경**: Python 3.13.18, Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39
-- **문장 작성**: Solar Pro 4 — `synthesis-route-report` 스킬
+- **실행 일시**: 2026-12-16T13:51:02Z
+- **도구 실행 환경**: conda aizynth-env, WSL Ubuntu, CPU — aizynthfinder 4.4.1 등 예측 모델을 실제로 돌린 곳
+- **보고서 생성 환경**: Python 3.13.18, Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39 — 표·그림·숫자를 만든 곳
+- **문장 작성**: 초안 (Claude) — Solar Pro 4 재생성 전 — `synthesis-route-report` 스킬
+  - 제출본의 문장은 Solar Pro 4가 `scripts/solar_write.py`로 다시 생성해야 한다. 이 판의 문장은 아직 그 단계를 거치지 않았다.
 - **표·그림·숫자**: 파이프라인이 생성 (작성 모델이 만들지 않았다)
 
 ## 1. 물질 선정 이유
@@ -150,11 +152,9 @@
 | 2 | Amide coupling (acid + amine) | `amide_coupling` | 0.92 |
 | 3 | SNAr on chloropyrimidine / chloroazine | `snar` | 0.88 |
 
-각 단계의 반응 SMILES는 부록 B에 있다.
-
-- **단계 1** 근거: Cheap but over-alkylation and quaternisation are common failure modes. (문헌: Salvatore et al., Tetrahedron 2001, 57, 7785; 반응식 이미지 `../runs/imatinib/route_2/schemes/step_01.png`)
-- **단계 2** 근거: Highest-frequency disconnection in medicinal chemistry; robust with HATU/EDC. (문헌: Brown & Bostrom, J. Med. Chem. 2016, 59, 4443; 반응식 이미지 `../runs/imatinib/route_2/schemes/step_02.png`)
-- **단계 3** 근거: Ring nitrogen activates C2/C4; the workhorse step of 2-anilinopyrimidine kinase inhibitors. (문헌: Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187; 반응식 이미지 `../runs/imatinib/route_2/schemes/step_03.png`)
+- **단계 1** 근거: Cheap but over-alkylation and quaternisation are common failure modes. (문헌: Salvatore et al., Tetrahedron 2001, 57, 7785)
+- **단계 2** 근거: Highest-frequency disconnection in medicinal chemistry; robust with HATU/EDC. (문헌: Brown & Bostrom, J. Med. Chem. 2016, 59, 4443)
+- **단계 3** 근거: Ring nitrogen activates C2/C4; the workhorse step of 2-anilinopyrimidine kinase inhibitors. (문헌: Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187)
 
 <!-- WRITE: 경로 2의 각 단계에서 무엇이 무엇을 공격해 어떤 결합이 생기는지를 한 문단으로. 단계마다 한두 문장이면 된다. -->
 > **[작성 필요]** 경로 2의 각 단계에서 무엇이 무엇을 공격해 어떤 결합이 생기는지를 한 문단으로. 단계마다 한두 문장이면 된다.
@@ -179,12 +179,10 @@
 | 3 | Boc deprotection (retro: install Boc) | `deprotection` | 0.94 |
 | 4 | SNAr on chloropyrimidine / chloroazine | `snar` | 0.88 |
 
-각 단계의 반응 SMILES는 부록 B에 있다.
-
-- **단계 1** 근거: Cheap but over-alkylation and quaternisation are common failure modes. (문헌: Salvatore et al., Tetrahedron 2001, 57, 7785; 반응식 이미지 `../runs/imatinib/route_3/schemes/step_01.png`)
-- **단계 2** 근거: Highest-frequency disconnection in medicinal chemistry; robust with HATU/EDC. (문헌: Brown & Bostrom, J. Med. Chem. 2016, 59, 4443; 반응식 이미지 `../runs/imatinib/route_3/schemes/step_02.png`)
-- **단계 3** 근거: TFA/DCM or HCl/dioxane; essentially quantitative. (문헌: Greene & Wuts, Protective Groups in Organic Synthesis, 5th ed.; 반응식 이미지 `../runs/imatinib/route_3/schemes/step_03.png`)
-- **단계 4** 근거: Ring nitrogen activates C2/C4; the workhorse step of 2-anilinopyrimidine kinase inhibitors. (문헌: Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187; 반응식 이미지 `../runs/imatinib/route_3/schemes/step_04.png`)
+- **단계 1** 근거: Cheap but over-alkylation and quaternisation are common failure modes. (문헌: Salvatore et al., Tetrahedron 2001, 57, 7785)
+- **단계 2** 근거: Highest-frequency disconnection in medicinal chemistry; robust with HATU/EDC. (문헌: Brown & Bostrom, J. Med. Chem. 2016, 59, 4443)
+- **단계 3** 근거: TFA/DCM or HCl/dioxane; essentially quantitative. (문헌: Greene & Wuts, Protective Groups in Organic Synthesis, 5th ed.)
+- **단계 4** 근거: Ring nitrogen activates C2/C4; the workhorse step of 2-anilinopyrimidine kinase inhibitors. (문헌: Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187)
 
 <!-- WRITE: 경로 3의 각 단계에서 무엇이 무엇을 공격해 어떤 결합이 생기는지를 한 문단으로. 단계마다 한두 문장이면 된다. -->
 > **[작성 필요]** 경로 3의 각 단계에서 무엇이 무엇을 공격해 어떤 결합이 생기는지를 한 문단으로. 단계마다 한두 문장이면 된다.
@@ -192,14 +190,16 @@
 
 ### 3.N 경로 비교
 
-| 경로 | 단계 수 | 평균 템플릿 신뢰도 | 전체 예상 수율 | 출발물질 수 |
+| 경로 | 단계 수 | 탐색 근거 | 전체 수율 | 출발물질 수 |
 |---|---|---|---|---|
-| 1 | 2 | — (AiZynth 실측) | 46.9 % | 3 |
-| 2 | 3 | 0.833 | 39.2 % | 4 |
-| 3 | 4 | 0.86 | 34.1 % | 4 |
+| 1 | 2 | AiZynthFinder 실측 | 내지 않음 | 3 |
+| 2 | 3 | 내장 템플릿 플래너 (평균 신뢰도 0.833) | 내지 않음 | 4 |
+| 3 | 4 | 내장 템플릿 플래너 (평균 신뢰도 0.86) | 내지 않음 | 4 |
 
-<!-- WRITE: 어느 경로를 추천하는지와 그 이유. 단계 수, 전체 수율, 출발물질 접근성, 공정 위험을 근거로 쓸 것. -->
-> **[작성 필요]** 어느 경로를 추천하는지와 그 이유. 단계 수, 전체 수율, 출발물질 접근성, 공정 위험을 근거로 쓸 것.
+전체 수율 열이 비어 있는 경로는 단계 전부 또는 일부가 수율 모델의 적용범위 밖이라 모델 수율이 없는 경우다. 반응군 전형값을 곱해 채우지 않았다.
+
+<!-- WRITE: 어느 경로를 추천하는지와 그 이유. 단계 수, 출발물질 접근성, 탐색 근거, 공정 위험을 근거로 쓸 것. **수율을 근거로 들지 말 것**: 모든 단계가 적용범위 밖이라 비교할 모델 수율이 없다. -->
+> **[작성 필요]** 어느 경로를 추천하는지와 그 이유. 단계 수, 출발물질 접근성, 탐색 근거, 공정 위험을 근거로 쓸 것. **수율을 근거로 들지 말 것**: 모든 단계가 적용범위 밖이라 비교할 모델 수율이 없다.
 
 
 ## 4. 합성 조건
@@ -243,7 +243,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | alkyl halide (1.1 eq) | - | K2CO3 (2 eq) | MeCN or DMF | 50-80 | 4-16 | air |
 
-- 2순위 이하 1건은 `runs/<대상>/evidence.md`에 있다.
+- 2순위 이하 1건은 실행 결과물의 근거 묶음(evidence)에 있다.
 
 - 주의: Over-alkylation to the tertiary amine or quaternary salt is the main failure mode; use the amine in excess or go through reductive amination instead.
 - 기질 경고: Free carboxylic acid: it will consume amine base and can poison Pd.
@@ -254,7 +254,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | HATU (1.1 eq), DIPEA (3 eq) | - | DIPEA | DMF | 20-25 | 2-16 | air |
 
-- 2순위 이하 2건은 `runs/<대상>/evidence.md`에 있다.
+- 2순위 이하 2건은 실행 결과물의 근거 묶음(evidence)에 있다.
 
 - 주의: With more than one free NH2 the acylation is not chemoselective; protect the less reactive nitrogen or run the coupling before the amine is unmasked.
 - 기질 경고: Free carboxylic acid: it will consume amine base and can poison Pd.
@@ -266,7 +266,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | - | - | DIPEA (2 eq) | n-BuOH or i-PrOH | 80-110 | 4-24 | air |
 
-- 2순위 이하 2건은 `runs/<대상>/evidence.md`에 있다.
+- 2순위 이하 2건은 실행 결과물의 근거 묶음(evidence)에 있다.
 
 - 주의: Fluoride beats chloride as the leaving group here, because addition and not C-X cleavage is rate-determining.
 - 주의: On a dichloroazine the 4-position reacts before the 2-position; running the reaction cold preserves the second chloride for a later step.
@@ -281,7 +281,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | alkyl halide (1.1 eq) | - | K2CO3 (2 eq) | MeCN or DMF | 50-80 | 4-16 | air |
 
-- 2순위 이하 1건은 `runs/<대상>/evidence.md`에 있다.
+- 2순위 이하 1건은 실행 결과물의 근거 묶음(evidence)에 있다.
 
 - 주의: Over-alkylation to the tertiary amine or quaternary salt is the main failure mode; use the amine in excess or go through reductive amination instead.
 - 기질 경고: Free carboxylic acid: it will consume amine base and can poison Pd.
@@ -292,7 +292,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | HATU (1.1 eq), DIPEA (3 eq) | - | DIPEA | DMF | 20-25 | 2-16 | air |
 
-- 2순위 이하 2건은 `runs/<대상>/evidence.md`에 있다.
+- 2순위 이하 2건은 실행 결과물의 근거 묶음(evidence)에 있다.
 
 - 주의: With more than one free NH2 the acylation is not chemoselective; protect the less reactive nitrogen or run the coupling before the amine is unmasked.
 - 기질 경고: Free carboxylic acid: it will consume amine base and can poison Pd.
@@ -304,7 +304,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | TFA (20-50% v/v) | - | - | DCM | 0 to 25 | 0.5-3 | air |
 
-- 2순위 이하 2건은 `runs/<대상>/evidence.md`에 있다.
+- 2순위 이하 2건은 실행 결과물의 근거 묶음(evidence)에 있다.
 
 - 기질 경고: Free aniline NH2: competes in acylations and coordinates Pd.
 
@@ -314,7 +314,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | - | - | DIPEA (2 eq) | n-BuOH or i-PrOH | 80-110 | 4-24 | air |
 
-- 2순위 이하 2건은 `runs/<대상>/evidence.md`에 있다.
+- 2순위 이하 2건은 실행 결과물의 근거 묶음(evidence)에 있다.
 
 - 주의: Fluoride beats chloride as the leaving group here, because addition and not C-X cleavage is rate-determining.
 - 주의: On a dichloroazine the 4-position reacts before the 2-position; running the reaction cold preserves the second chloride for a later step.
@@ -331,20 +331,34 @@
 
 ### 5.1 경로 1
 
-| 단계 | 반응 | 예상 수율 | 출처 |
+**수율 모델의 출력**
+
+| 단계 | 반응 | 모델 수율 | 낸 모델 |
 |---|---|---|---|
-| 1 | 에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드) | 67 % | 반응 클래스 문헌 전형값 |
-| 2 | 방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘) | 70 % | 반응 클래스 문헌 전형값 |
+| 1 | 에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드) | 예측하지 못함 | — |
+| 2 | 방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘) | 예측하지 못함 | — |
 
-단계별 값을 곱한 전체 예상 수율은 **46.9 %**다. 전체 값은 단계별 값을 그대로 곱한 것이다. 모든 단계를 따로 돌리고 따로 정제한다고 보았으므로, 중간체를 분리하지 않고 이어 돌리거나 회수를 넣은 공정이라면 이보다 높아진다.
+**전체 수율은 내지 않았다.** 2단계 중 2단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.
 
+참고 — 위 2단계에 해당하는 **반응군 문헌 전형값 (모델 출력이 아니다)**
 
-![그림 8. 경로 1의 단계별 예측 수율(파랑)과 문헌 보고값(주황)](../runs/imatinib/figures/yield_vs_literature_route1.png){width=68%}
+| 단계 | 반응군 | 전형값 | 적용한 감점 | 출처 |
+|---|---|---|---|---|
+| 1 | `aminolysis` | 72 % → 67 % | -5 pp: second free aniline NH2: competing acylation / N-arylation | `references/class_priors.json` |
+| 2 | `snar` | 75 % → 70 % | -5 pp: second free aniline NH2: competing acylation / N-arylation | `references/class_priors.json` |
 
-*그림 8. 경로 1의 단계별 예측 수율(파랑)과 문헌 보고값(주황). 문헌값 출처: Deadman, B. J.; Hopkin, M. D.; Baxendale, I. R.; Ley, S. V. The synthesis of Bcr-Abl inhibiting anticancer pharmaceutical agents imatinib, nilotinib and dasatinib. Org. Biomol. Chem. 2013, 11, 1766-1800. DOI: 10.1039/c2ob27003j 예측값은 적용범위 판정을 통과한 단계만 모델 출력이고, 나머지는 반응군 전형값이다. 문헌 반응의 이탈기·촉매가 예측과 다른 경우는 각 단계 본문에 적었다.*
+이 표의 값은 **이 기질에 대한 예측이 아니다.** 해당 반응군에서 문헌이 흔히 보고하는 분리수율 범위이며, 기질에 있는 작용기만큼 감점한 값이다. 곱해서 전체 수율을 만들거나 경로를 고르는 근거로 쓰지 않는다.
 
-<!-- WRITE: 예측 수율과 문헌 수율이 어긋나는 단계를 짚고 그 이유를 쓸 것. 이탈기나 촉매가 문헌과 다른 단계는 수치를 직접 비교하면 안 된다는 점도 함께. -->
-> **[작성 필요]** 예측 수율과 문헌 수율이 어긋나는 단계를 짚고 그 이유를 쓸 것. 이탈기나 촉매가 문헌과 다른 단계는 수치를 직접 비교하면 안 된다는 점도 함께.
+**문헌이 보고한 수율 — 이 보고서가 낸 값이 아니다**
+
+| 문헌 반응 | 문헌 수율 | 이 경로와 같은가 | 출처 |
+|---|---|---|---|
+| 2-chloro-4-(pyridin-3-yl)pyrimidine + 아릴 아민 (C-N 결합 형성, 최종 단계) | 84 % | 문헌은 이 결합을 Pd 촉매 Buchwald-Hartwig로 만든다. 이 보고서의 경로는 촉매 없는 SNAr로 제안했다. 2-클로로피리미딘은 SNAr도 가능하나 문헌 수율과는 기구가 다르다. | Deadman et al. 2013 |
+
+전체 인용은 부록 C에 있다.
+
+<!-- WRITE: 이 경로의 단계들이 왜 수율 모델의 적용범위 밖인지, 그래서 전체 수율을 내지 않았다는 사실이 무엇을 뜻하는지 한 문단. 문헌 보고값이 있는 단계라도 출발물질이나 이탈기가 다르면 직접 비교할 수 없다는 점도 함께. -->
+> **[작성 필요]** 이 경로의 단계들이 왜 수율 모델의 적용범위 밖인지, 그래서 전체 수율을 내지 않았다는 사실이 무엇을 뜻하는지 한 문단. 문헌 보고값이 있는 단계라도 출발물질이나 이탈기가 다르면 직접 비교할 수 없다는 점도 함께.
 
 
 #### 적용범위 판정
@@ -367,9 +381,9 @@
 원시 출력 열의 값은 **수율이 아니다.** 적용범위 밖에서 모델이 그래도 내놓은 숫자이며, 그 숫자를 수율로 옮겨 적지 않았다는 사실을 남기려고 싣는다. 두 모델 모두 Buchwald-Hartwig HTE 격자로만 학습했으므로 같은 게이트를 지난다.
 
 
-![그림 9. 경로 1의 단계별 적용범위 판정](../runs/imatinib/figures/applicability_route1.png){width=72%}
+![그림 8. 경로 1의 단계별 적용범위 판정](../runs/imatinib/figures/applicability_route1.png){width=72%}
 
-*그림 9. 경로 1의 단계별 적용범위 판정. 2단계 중 0단계가 적용범위 안이다. 판정은 두 조건을 모두 만족해야 통과한다. 하나는 입력 성분 구성(할라이드·아민·촉매·리간드·염기·첨가제)이 학습 그리드 어휘에 있을 것, 다른 하나는 학습 반응과의 최대 DRFP Tanimoto 유사도가 0.40 이상일 것이다. 막대는 유사도만 보여주므로 판정 결과는 각 막대 위에 따로 적었다. 근거: Buchwald-Hartwig HTE (Dreher & Doyle) 학습 그리드 어휘와 `models/drfp_bh_domain.json`.*
+*그림 8. 경로 1의 단계별 적용범위 판정. 2단계 중 0단계가 적용범위 안이다. 판정은 두 조건을 모두 만족해야 통과한다. 하나는 입력 성분 구성(할라이드·아민·촉매·리간드·염기·첨가제)이 학습 그리드 어휘에 있을 것, 다른 하나는 학습 반응과의 최대 DRFP Tanimoto 유사도가 0.40 이상일 것이다. 막대는 유사도만 보여주므로 판정 결과는 각 막대 위에 따로 적었다. 근거: Buchwald-Hartwig HTE (Dreher & Doyle) 학습 그리드 어휘와 `models/drfp_bh_domain.json`.*
 
 <!-- WRITE: 적용범위 판정 결과를 한 문단으로 해설. 반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것. -->
 > **[작성 필요]** 적용범위 판정 결과를 한 문단으로 해설. 반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것.
@@ -377,15 +391,19 @@
 
 ### 5.2 경로 2
 
-| 단계 | 반응 | 예상 수율 | 출처 |
+**수율 모델의 출력**
+
+| 단계 | 반응 | 모델 수율 | 낸 모델 |
 |---|---|---|---|
-| 1 | N-alkylation (amine + alkyl halide) | 70 % | 반응 클래스 문헌 전형값 |
-| 2 | Amide coupling (acid + amine) | 80 % | 반응 클래스 문헌 전형값 |
-| 3 | SNAr on chloropyrimidine / chloroazine | 70 % | 반응 클래스 문헌 전형값 |
+| 1 | N-alkylation (amine + alkyl halide) | 예측하지 못함 | — |
+| 2 | Amide coupling (acid + amine) | 예측하지 못함 | — |
+| 3 | SNAr on chloropyrimidine / chloroazine | 예측하지 못함 | — |
 
-단계별 값을 곱한 전체 예상 수율은 **39.2 %**다. 전체 값은 단계별 값을 그대로 곱한 것이다. 모든 단계를 따로 돌리고 따로 정제한다고 보았으므로, 중간체를 분리하지 않고 이어 돌리거나 회수를 넣은 공정이라면 이보다 높아진다.
+**전체 수율은 내지 않았다.** 3단계 중 3단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.
 
-이 경로의 3단계도 모두 적용범위 밖이다. 단계별 판정 수치는 `runs/<대상>/results.json`에 있다.
+이 경로의 3단계에 해당하는 반응군 전형값은 `references/class_priors.json`에 있다. 모델 출력이 아니므로 본문에 옮기지 않는다.
+
+이 경로의 3단계도 모두 적용범위 밖이다. 단계별 판정 수치는 실행 결과물의 `results.json`에 있다.
 
 <!-- WRITE: 적용범위 판정 결과를 한 문단으로 해설. 반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것. -->
 > **[작성 필요]** 적용범위 판정 결과를 한 문단으로 해설. 반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것.
@@ -393,16 +411,20 @@
 
 ### 5.3 경로 3
 
-| 단계 | 반응 | 예상 수율 | 출처 |
+**수율 모델의 출력**
+
+| 단계 | 반응 | 모델 수율 | 낸 모델 |
 |---|---|---|---|
-| 1 | N-alkylation (amine + alkyl halide) | 70 % | 반응 클래스 문헌 전형값 |
-| 2 | Amide coupling (acid + amine) | 80 % | 반응 클래스 문헌 전형값 |
-| 3 | Boc deprotection (retro: install Boc) | 87 % | 반응 클래스 문헌 전형값 |
-| 4 | SNAr on chloropyrimidine / chloroazine | 70 % | 반응 클래스 문헌 전형값 |
+| 1 | N-alkylation (amine + alkyl halide) | 예측하지 못함 | — |
+| 2 | Amide coupling (acid + amine) | 예측하지 못함 | — |
+| 3 | Boc deprotection (retro: install Boc) | 예측하지 못함 | — |
+| 4 | SNAr on chloropyrimidine / chloroazine | 예측하지 못함 | — |
 
-단계별 값을 곱한 전체 예상 수율은 **34.1 %**다. 전체 값은 단계별 값을 그대로 곱한 것이다. 모든 단계를 따로 돌리고 따로 정제한다고 보았으므로, 중간체를 분리하지 않고 이어 돌리거나 회수를 넣은 공정이라면 이보다 높아진다.
+**전체 수율은 내지 않았다.** 4단계 중 4단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.
 
-이 경로의 4단계도 모두 적용범위 밖이다. 단계별 판정 수치는 `runs/<대상>/results.json`에 있다.
+이 경로의 4단계에 해당하는 반응군 전형값은 `references/class_priors.json`에 있다. 모델 출력이 아니므로 본문에 옮기지 않는다.
+
+이 경로의 4단계도 모두 적용범위 밖이다. 단계별 판정 수치는 실행 결과물의 `results.json`에 있다.
 
 <!-- WRITE: 적용범위 판정 결과를 한 문단으로 해설. 반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것. -->
 > **[작성 필요]** 적용범위 판정 결과를 한 문단으로 해설. 반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것.
@@ -421,14 +443,14 @@
 위 표의 마지막 줄은 **다른 자료**에서 나온 값이다. 앞의 줄들과 나란히 놓고 모델의 우열을 말할 수 없다. HTE 평판 자료는 성분 격자가 고르고 측정이 한 실험실에서 나와 쉽고, ELN 기록은 조건이 제각각이라 어렵다.
 
 
-![그림 10. 수율 모델의 held-out R²](../runs/imatinib/figures/model_benchmarks.png){width=68%}
+![그림 9. 수율 모델의 held-out R²](../runs/imatinib/figures/model_benchmarks.png){width=68%}
 
-*그림 10. 수율 모델의 held-out R². 막대마다 자료와 split을 함께 적었다. 위 두 막대는 Buchwald-Hartwig HTE 평판 자료(Dreher & Doyle) FullCV_01 held-out 1,187건이고, 아래 막대는 AstraZeneca ELN 실험 기록 held-out이다. 서로 다른 자료이므로 같은 축 위에 있다고 해서 모델의 우열을 뜻하지 않는다. 같은 split에서 DRFP+XGBoost와 Yield-BERT가 각각 0.9492, 0.9483으로 일치한다는 점이, 높은 값이 누출이 아니라 자료 자체의 균질함에서 온다는 근거다.*
+*그림 9. 수율 모델의 held-out R². 막대마다 자료와 split을 함께 적었다. 위 두 막대는 Buchwald-Hartwig HTE 평판 자료(Dreher & Doyle) FullCV_01 held-out 1,187건이고, 아래 막대는 AstraZeneca ELN 실험 기록 held-out이다. 서로 다른 자료이므로 같은 축 위에 있다고 해서 모델의 우열을 뜻하지 않는다. 같은 split에서 DRFP+XGBoost와 Yield-BERT가 각각 0.9492, 0.9483으로 일치한다는 점이, 높은 값이 누출이 아니라 자료 자체의 균질함에서 온다는 근거다.*
 
 
-![그림 11. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한...](../runs/imatinib/figures/parity_heldout.png){width=72%}
+![그림 10. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한...](../runs/imatinib/figures/parity_heldout.png){width=72%}
 
-*그림 11. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한 측정 수율 대 예측 수율. 점선은 완전 일치선이다. DRFP + XGBoost R² 0.9492, Yield-BERT (rxn_yields) R² 0.9483. 두 모델은 서로 독립이지만 같은 split에서 거의 같은 값을 낸다. 이 그림은 모델이 적용범위 안에서는 잘 맞는다는 근거이며, 이마티닙 각 단계가 적용범위 밖이라는 판정과 함께 읽어야 한다. 출처: 이 과제에서 직접 학습·평가한 결과(`models/drfp_bh_metrics.json`, `models/rxn_yields_validation.json`).*
+*그림 10. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한 측정 수율 대 예측 수율. 점선은 완전 일치선이다. DRFP + XGBoost R² 0.9492, Yield-BERT (rxn_yields) R² 0.9483. 두 모델은 서로 독립이지만 같은 split에서 거의 같은 값을 낸다. 이 그림은 모델이 적용범위 안에서는 잘 맞는다는 근거이며, 이마티닙 각 단계가 적용범위 밖이라는 판정과 함께 읽어야 한다. 출처: 이 과제에서 직접 학습·평가한 결과(`models/drfp_bh_metrics.json`, `models/rxn_yields_validation.json`).*
 
 <!-- WRITE: HTE 평판 자료와 ELN 실험 기록 자료의 성능 차이가 무엇을 뜻하는지 한 문단. 같은 지문·같은 계열 모델인데 왜 그렇게 다른지. 두 자료를 나란히 놓고 모델의 우열을 말하면 안 된다는 점을 분명히 할 것. -->
 > **[작성 필요]** HTE 평판 자료와 ELN 실험 기록 자료의 성능 차이가 무엇을 뜻하는지 한 문단. 같은 지문·같은 계열 모델인데 왜 그렇게 다른지. 두 자료를 나란히 놓고 모델의 우열을 말하면 안 된다는 점을 분명히 할 것.
@@ -458,9 +480,9 @@
 성분 순서가 주원인이고 Pd 원자 표기의 영향은 작다. 반응 1건에서 확인한 결과이므로 평균 효과나 어느 형식이 더 정확한지는 말할 수 없다. 입력은 학습 때와 같은 generate_buchwald_hartwig_rxns 형식을 유지한다.
 
 
-![그림 12. 적용범위 안의 같은 반응 1건(실제 수율 73](../runs/imatinib/figures/input_sensitivity.png){width=72%}
+![그림 11. 적용범위 안의 같은 반응 1건(실제 수율 73](../runs/imatinib/figures/input_sensitivity.png){width=72%}
 
-*그림 12. 적용범위 안의 같은 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣었을 때의 Yield-BERT 예측값. 성분 순서만 바꾸면 6.34~6.54 %p 움직이고, Pd 전촉매 원자 표기만 바꾸면 0.33~0.53 %p 움직인다. 출처: references/input_sensitivity.json (공주님 집 노트북 실측). 반응 1건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말할 수 없다.*
+*그림 11. 적용범위 안의 같은 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣었을 때의 Yield-BERT 예측값. 성분 순서만 바꾸면 6.34~6.54 %p 움직이고, Pd 전촉매 원자 표기만 바꾸면 0.33~0.53 %p 움직인다. 출처: references/input_sensitivity.json (공주님 집 노트북 실측). 반응 1건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말할 수 없다.*
 
 <!-- WRITE: 위 표와 그림을 해설. 같은 반응, 같은 체크포인트인데 입력 문자열을 어떻게 적느냐에 따라 예측값이 움직인다는 사실과, 그 원인이 성분 순서지 원자 표기가 아니라는 점을 쓸 것. 반응 한 건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말하지 말 것. 토크나이저 문제가 아님을 확인한 사실도 함께 쓸 것. -->
 > **[작성 필요]** 위 표와 그림을 해설. 같은 반응, 같은 체크포인트인데 입력 문자열을 어떻게 적느냐에 따라 예측값이 움직인다는 사실과, 그 원인이 성분 순서지 원자 표기가 아니라는 점을 쓸 것. 반응 한 건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말하지 말 것. 토크나이저 문제가 아님을 확인한 사실도 함께 쓸 것.
@@ -489,9 +511,9 @@
 ### 8.1 EPI Suite 끓는점·녹는점과 반응 온도
 
 
-![그림 13. 경로 1에 등장하는 화학종 6종의 추정 녹는점·끓는점과 각 단계의 권장 반응온도](../runs/imatinib/figures/temperature_vs_phase_route1.png){width=80%}
+![그림 12. 경로 1에 등장하는 화학종 6종의 추정 녹는점·끓는점과 각 단계의 권장 반응온도](../runs/imatinib/figures/temperature_vs_phase_route1.png){width=80%}
 
-*그림 13. 경로 1에 등장하는 화학종 6종의 추정 녹는점·끓는점과 각 단계의 권장 반응온도. 권장 반응온도가 추정 녹는점보다 낮은 화학종: Cc1ccc(N)cc1N (단계 1), COC(=O)c1ccc(CN2CCN(C)CC2)cc1 (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1) 외 3종. 다만 이 비교는 순물질 기준이고 용매에 녹는 것은 계산에 넣지 않았으므로, 용액 반응에서는 문제가 되지 않는 경우가 대부분이다. 무용매 조건일 때만 실제 제약이 된다. 추정 끓는점이 500°C를 넘어 Joback 기여도법의 신뢰 범위를 벗어난 화학종: Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2). 기여도법은 작은 분자로 맞춘 방법이라 큰 분자에서는 외삽이다. 녹는점과 끓는점은 EPI Suite MPBPWIN을 대신한 Joback 기여도법(끓는점)과 Stein-Brown 보정(녹는점) 추정값이며 측정값이 아니다. 12종 대조군에서 끓는점 평균절대오차 13.9°C, 녹는점 28.7°C였다. 분해 온도는 어느 방법으로도 추정하지 않았으므로, 끓는점 아래라는 것이 그 온도에서 안전하다는 뜻은 아니다.*
+*그림 12. 경로 1에 등장하는 화학종 6종의 추정 녹는점·끓는점과 각 단계의 권장 반응온도. 권장 반응온도가 추정 녹는점보다 낮은 화학종: Cc1ccc(N)cc1N (단계 1), COC(=O)c1ccc(CN2CCN(C)CC2)cc1 (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1) 외 3종. 다만 이 비교는 순물질 기준이고 용매에 녹는 것은 계산에 넣지 않았으므로, 용액 반응에서는 문제가 되지 않는 경우가 대부분이다. 무용매 조건일 때만 실제 제약이 된다. 추정 끓는점이 500°C를 넘어 Joback 기여도법의 신뢰 범위를 벗어난 화학종: Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2). 기여도법은 작은 분자로 맞춘 방법이라 큰 분자에서는 외삽이다. 녹는점과 끓는점은 EPI Suite MPBPWIN을 대신한 Joback 기여도법(끓는점)과 Stein-Brown 보정(녹는점) 추정값이며 측정값이 아니다. 12종 대조군에서 끓는점 평균절대오차 13.9°C, 녹는점 28.7°C였다. 분해 온도는 어느 방법으로도 추정하지 않았으므로, 끓는점 아래라는 것이 그 온도에서 안전하다는 뜻은 아니다.*
 
 | 단계 | 화학종 | MW | 추정 녹는점 (°C) | 추정 끓는점 (°C) | 반응온도 (°C) | 기여도 적용률 |
 |---|---|---|---|---|---|---|
@@ -502,7 +524,7 @@
 | 2 | Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N | 338.46 | 527.0 | 685.6 | 80.0 | 0.96 |
 | 2 | Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1 | 493.62 | 845.2 | 1030.2 | 80.0 | 0.97 |
 
-원자료: `../runs/imatinib/episuite/estimates.csv`
+원자료: 실행 결과물의 `estimates.csv`
 
 <!-- WRITE: 위 표를 해설. 각 단계 온도에서 물질이 액체인지 고체인지, 날아갈 위험이 있는지. EPI Suite 자체가 아니라 대체 추정이라는 점과 벤치마크 오차를 반드시 함께 쓸 것. 표에 없는 값을 새로 쓰지 말 것. -->
 > **[작성 필요]** 위 표를 해설. 각 단계 온도에서 물질이 액체인지 고체인지, 날아갈 위험이 있는지. EPI Suite 자체가 아니라 대체 추정이라는 점과 벤치마크 오차를 반드시 함께 쓸 것. 표에 없는 값을 새로 쓰지 말 것.
@@ -535,7 +557,7 @@
 | route2_sm4 | 입력만 생성 (MOPAC 미설치) | — | — | — | — | O–H 1자리에 대해 PM6 pKa 계산 가능 |
 | route3_sm2 | 입력만 생성 (MOPAC 미설치) | — | — | — | — | 계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다 |
 
-원자료: `../runs/imatinib/mopac/summary.csv`
+원자료: 실행 결과물의 `summary.csv`
 
 <!-- WRITE: 위 표를 해설. pKa 판정 열의 뜻을 설명할 것: O–H 자리만 PM6로 계산하고 N–H는 '계산 불가', 둘 다 없으면 '해당 없음'이다. MOPAC이 실행되지 않았다면 입력만 만들어졌다는 사실을 분명히 쓰고 수치를 지어내지 말 것. -->
 > **[작성 필요]** 위 표를 해설. pKa 판정 열의 뜻을 설명할 것: O–H 자리만 PM6로 계산하고 N–H는 '계산 불가', 둘 다 없으면 '해당 없음'이다. MOPAC이 실행되지 않았다면 입력만 만들어졌다는 사실을 분명히 쓰고 수치를 지어내지 말 것.
@@ -548,7 +570,7 @@
 | 2 | 친핵체 | N | 14 | 5.12 | 4.56 | 1.123 |
 | 2 | 친전자체 | C | 9 | 6.7 | 6.9 | 0.971 |
 
-원자료: `../runs/imatinib/geometry/accessibility.csv`
+원자료: 실행 결과물의 `accessibility.csv`
 
 <!-- WRITE: 위 표를 해설. 상대 노출도는 같은 작용기를 가진 기준 분자의 SASA로 나눈 값이고 0.90 이상이면 노출, 0.70 미만이면 가려짐으로 읽는다. 단일 입체배좌 하나만 본 결과라는 한계를 함께 쓸 것. -->
 > **[작성 필요]** 위 표를 해설. 상대 노출도는 같은 작용기를 가진 기준 분자의 SASA로 나눈 값이고 0.90 이상이면 노출, 0.70 미만이면 가려짐으로 읽는다. 단일 입체배좌 하나만 본 결과라는 한계를 함께 쓸 것.
@@ -579,7 +601,7 @@ python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
   --measured imatinib
 ```
 
-이 실행의 소요 시간: 47.3 초. 나머지 단계는 `report/README.md`에 순서대로 적혀 있다.
+이 실행의 소요 시간: 43.2 초. 나머지 단계는 `report/README.md`에 순서대로 적혀 있다.
 
 ## 부록 B. 단계별 반응 SMILES
 
@@ -588,30 +610,11 @@ python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
 1. `Cc1ccc(N)cc1N.COC(=O)c1ccc(CN2CCN(C)CC2)cc1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`
 2. `Clc1nccc(-c2cccnc2)n1.Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
 
-경로 2:
-
-1. `CN1CCNCC1.O=C(O)c1ccc(CBr)cc1>>CN1CCN(Cc2ccc(C(=O)O)cc2)CC1`
-2. `CN1CCN(Cc2ccc(C(=O)O)cc2)CC1.Cc1ccc(N)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`
-3. `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N.Clc1nccc(-c2cccnc2)n1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
-
-경로 3:
-
-1. `CN1CCNCC1.O=C(O)c1ccc(CBr)cc1>>CN1CCN(Cc2ccc(C(=O)O)cc2)CC1`
-2. `CN1CCN(Cc2ccc(C(=O)O)cc2)CC1.Cc1ccc(N)cc1NC(=O)OC(C)(C)C>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1NC(=O)OC(C)(C)C`
-3. `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1NC(=O)OC(C)(C)C>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`
-4. `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N.Clc1nccc(-c2cccnc2)n1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
+대조군 경로의 반응 SMILES는 실행 결과물의 `results.json`에 있다. 지면을 아끼려고 본문에 옮기지 않았다.
 
 ## 부록 C. 참고 문헌
 
-- Deadman et al., Org. Biomol. Chem. 2013, 11, 1766
-- Salvatore et al., Tetrahedron 2001, 57, 7785
-- Brown & Bostrom, J. Med. Chem. 2016, 59, 4443
-- Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187
-- Greene & Wuts, Protective Groups in Organic Synthesis, 5th ed.
-- AiZynthFinder: https://github.com/MolecularAI/aizynthfinder
-- ASKCOS context_recommender: https://gitlab.com/mlpds_mit/askcosv2/context_recommender
-- Parrot: https://github.com/wangxr0526/Parrot
-- rxn_yields (Yield-BERT): https://github.com/rxn4chemistry/rxn_yields
-- SynthEx: https://github.com/schwallergroup/synthex/tree/submission
-- DRFP: https://github.com/reymond-group/drfp
+문헌 — Deadman et al., Org. Biomol. Chem. 2013, 11, 1766 · Salvatore et al., Tetrahedron 2001, 57, 7785 · Brown & Bostrom, J. Med. Chem. 2016, 59, 4443 · Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187 · Greene & Wuts, Protective Groups in Organic Synthesis, 5th ed.
+
+모델 저장소 — AiZynthFinder: https://github.com/MolecularAI/aizynthfinder · ASKCOS context_recommender: https://gitlab.com/mlpds_mit/askcosv2/context_recommender · Parrot: https://github.com/wangxr0526/Parrot · rxn_yields (Yield-BERT): https://github.com/rxn4chemistry/rxn_yields · SynthEx: https://github.com/schwallergroup/synthex/tree/submission · DRFP: https://github.com/reymond-group/drfp.
 

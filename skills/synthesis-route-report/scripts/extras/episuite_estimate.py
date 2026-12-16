@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from typing import Any
 
 from rdkit import Chem, RDLogger
@@ -239,11 +240,48 @@ def _temperature_rows(cond: dict[str, Any]) -> list[dict[str, Any]]:
     return cond.get("conditions", [])
 
 
+def load_measured(path: str | None) -> dict[str, dict[str, Any]]:
+    """Real EPI Suite lookups, keyed by SMILES.
+
+    EPI Suite is a Windows desktop program with no public API, so this script
+    cannot call it.  When someone looks the species up by hand and writes the
+    answers into a JSON file, those values are used instead of the surrogate
+    and every row says which it is.  Expected shape:
+
+        {"rows": [{"smiles": "...", "bp_c": 249.5, "mp_c": 113.5,
+                   "method": "EPI Suite v4.11 MPBPWIN",
+                   "measured_or_estimated": "estimated"}]}
+
+    A species the file does not cover keeps the surrogate value, so the file
+    can be filled in one species at a time.
+    """
+    if not path:
+        return {}
+    if not os.path.exists(path):
+        print(f"warning: {path} not found; using the surrogate for every species",
+              file=sys.stderr)
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    out: dict[str, dict[str, Any]] = {}
+    for row in data.get("rows", data if isinstance(data, list) else []):
+        smi = row.get("smiles")
+        if not smi:
+            continue
+        canonical = Chem.MolToSmiles(Chem.MolFromSmiles(smi)) if Chem.MolFromSmiles(smi) else smi
+        out[canonical] = row
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", required=True, help="runs/<name>/results.json")
     ap.add_argument("--out", default=None, help="output directory (default: alongside results)")
+    ap.add_argument("--episuite-lookup", default=None,
+                    help="JSON file of real EPI Suite values, looked up by hand. "
+                         "Species it covers use those values instead of the "
+                         "Joback/Stein-Brown surrogate.")
     args = ap.parse_args()
 
     with open(args.results, encoding="utf-8") as fh:
@@ -254,6 +292,10 @@ def main() -> None:
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
     notes: list[str] = []
+    measured = load_measured(args.episuite_lookup)
+    if measured:
+        print(f"EPI Suite 조회값 {len(measured)}종을 읽었다; "
+              "나머지 화학종은 대체 추정을 쓴다")
 
     for route in results.get("routes", []):
         for i, step in enumerate(route["steps"]):
@@ -266,6 +308,18 @@ def main() -> None:
                     continue
                 seen.add(key)
                 est = joback_estimate(smi)
+                canonical = (Chem.MolToSmiles(Chem.MolFromSmiles(smi))
+                             if Chem.MolFromSmiles(smi) else smi)
+                got = measured.get(canonical)
+                if got and "error" not in est:
+                    for field in ("bp_c", "mp_c"):
+                        if got.get(field) is not None:
+                            est[field] = got[field]
+                    est["method"] = got.get("method", "EPI Suite (직접 조회)")
+                    est["source"] = "episuite-lookup"
+                    est["group_coverage"] = 1.0
+                elif "error" not in est:
+                    est["source"] = "surrogate"
                 row = {
                     "route": route["rank"],
                     "step": step["index"],
@@ -281,7 +335,8 @@ def main() -> None:
 
     csv_path = os.path.join(outdir, "estimates.csv")
     cols = ["route", "step", "reaction", "smiles", "mw", "bp_c", "mp_c",
-            "step_temperature_c", "group_coverage", "method", "interpretation"]
+            "step_temperature_c", "group_coverage", "source", "method",
+            "interpretation"]
     with open(csv_path, "w", encoding="utf-8") as fh:
         fh.write(",".join(cols) + "\n")
         for r in rows:
@@ -290,7 +345,12 @@ def main() -> None:
     bench = benchmark()
     with open(os.path.join(outdir, "estimates.json"), "w", encoding="utf-8") as fh:
         json.dump({"rows": rows, "low_coverage_warnings": notes,
-                   "source": "surrogate (Joback + Stein-Brown), not EPI Suite",
+                   "source": ("EPI Suite 조회값과 대체 추정이 섞여 있다. 행의 source 열을 볼 것"
+                              if measured else
+                              "surrogate (Joback + Stein-Brown), not EPI Suite"),
+                   "episuite_lookup_file": args.episuite_lookup,
+                   "n_rows_from_episuite": sum(1 for r in rows
+                                               if r.get("source") == "episuite-lookup"),
                    "benchmark": bench},
                   fh, indent=2, ensure_ascii=False)
 

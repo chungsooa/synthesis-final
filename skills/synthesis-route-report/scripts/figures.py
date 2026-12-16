@@ -191,10 +191,22 @@ def yield_vs_literature(results: dict, lit: dict, out: Path, route_rank: int = 1
     for i, st in enumerate(steps):
         labels.append(f"{st['index']}. {st['template_name'].split(' (')[0]}")
         y = per_step[i] if i < len(per_step) else {}
-        pred.append(y.get("headline_percent"))
+        # Only a model's own value is plotted.  A reaction-class prior beside a
+        # literature bar reads as a prediction of this substrate's yield, which
+        # it is not; those values stay in the report's labelled table.
+        value = y.get("headline_percent")
+        if y.get("headline_source") == "reaction-class prior":
+            value = None
+        pred.append(value)
         ref = lit_by_class.get(st["rxn_class"])
         lit_vals.append(ref.get("yield_percent") if ref else None)
         lit_notes.append(ref)
+
+    if not any(v is not None for v in pred):
+        # Nothing this run produced can be compared, so there is no comparison
+        # to draw.  Returning None leaves the figure out rather than shipping an
+        # empty one.
+        return None
 
     n = len(labels)
     fig, ax = plt.subplots(figsize=(9.5, 0.95 * n + 2.0))

@@ -203,6 +203,21 @@ def _short_conditions(rec: dict[str, Any]) -> str:
     return f"{', '.join(bits)}, {c['temperature_c']} C, {c['time_h']} h"
 
 
+def _step_yield_label(estimate: dict[str, Any]) -> str:
+    """What the figures may print for one step's yield.
+
+    Only a value a model actually produced is printed as a number.  A
+    reaction-class prior is a literature expectation for the transformation,
+    not a prediction for this substrate, so a figure that puts it beside an
+    arrow would be read as a predicted yield.  It stays in the report's own
+    table, labelled, and out of every figure.
+    """
+    if (estimate["headline_percent"] is not None
+            and estimate["headline_source"] != "reaction-class prior"):
+        return f"{estimate['headline_percent']}%"
+    return "예측하지 못함"
+
+
 def _measured_route(root: str, outdir: str, name: str,
                     say) -> dict[str, Any]:
     """Build the rank-1 route record from the real tools' own output."""
@@ -231,10 +246,25 @@ def _measured_route(root: str, outdir: str, name: str,
         if est["value_percent"] is not None:
             per_step["headline_percent"] = est["value_percent"]
             per_step["headline_source"] = est["source"]
-    product = 1.0
-    for est in yields["per_step"]:
-        product *= (est["headline_percent"] or 0) / 100.0
-    yields["overall_percent"] = round(product * 100.0, 1)
+    # Swapping in the measured estimates can change which steps have a model
+    # value, so the overall figure is recomputed by the same rule rather than
+    # patched: it exists only when every step has one.
+    modelled = [e for e in yields["per_step"]
+                if e["headline_percent"] is not None
+                and e["headline_source"] != "reaction-class prior"]
+    if len(modelled) == len(yields["per_step"]) and yields["per_step"]:
+        product = 1.0
+        for est in yields["per_step"]:
+            product *= est["headline_percent"] / 100.0
+        yields["overall_percent"] = round(product * 100.0, 1)
+        yields["overall_not_computed_reason"] = None
+    else:
+        n = len(yields["per_step"]) - len(modelled)
+        yields["overall_percent"] = None
+        yields["overall_not_computed_reason"] = (
+            f"{len(yields['per_step'])}단계 중 {n}단계가 적용범위 밖이라 모델 수율이 "
+            "없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.")
+        yields["comment"] = yields["overall_not_computed_reason"]
 
     rdir = os.path.join(outdir, "route_measured")
     short = [
@@ -242,14 +272,11 @@ def _measured_route(root: str, outdir: str, name: str,
          if c["askcos"]["rows"] else "조건 미출력")
         for c in conditions
     ]
-    step_yields = [
-        ("예측하지 못함" if s["headline_percent"] is None else f"{s['headline_percent']}%")
-        for s in yields["per_step"]
-    ]
+    step_yields = [_step_yield_label(s) for s in yields["per_step"]]
     figures = depict.draw_route(route, rdir, conditions=short, yields=step_yields)
     tree_path = os.path.join(rdir, "schemes", "route_tree.png")
     labels = [
-        f"{st['template_name']} / {short[i]} / 예상수율 {step_yields[i]}"
+        f"{st['template_name']} / {short[i]} / 수율 {step_yields[i]}"
         for i, st in enumerate(route["steps"])
     ]
     try:
@@ -354,16 +381,13 @@ def run(smiles: str, name: str, outdir: str, max_depth: int, max_routes: int,
         say(f"  route {ri + 1 + offset}: {route['n_steps']} steps, estimating yields")
         yields = route_yield(route["steps"])
         short_conditions = [_short_conditions(c) for c in conditions]
-        step_yields = [
-            ("예측하지 못함" if s["headline_percent"] is None else f"{s['headline_percent']}%")
-            for s in yields["per_step"]
-        ]
+        step_yields = [_step_yield_label(s) for s in yields["per_step"]]
         figures = depict.draw_route(
             route, rdir, conditions=short_conditions, yields=step_yields,
         )
         tree_path = os.path.join(rdir, "schemes", "route_tree.png")
         tree_labels = [
-            f"{st['template_name']} / {short_conditions[i]} / 예상수율 {step_yields[i]}"
+            f"{st['template_name']} / {short_conditions[i]} / 수율 {step_yields[i]}"
             for i, st in enumerate(route["steps"])
         ]
         try:
@@ -472,7 +496,8 @@ def render_evidence(results: dict[str, Any], outdir: str) -> str:
     a("")
     for route in results["routes"]:
         a(f"### Route {route['rank']} - {route['n_steps']} steps "
-          f"(overall predicted yield {route['yields']['overall_percent']} %)")
+          f"(overall predicted yield "
+          f"{route['yields']['overall_percent'] or 'not computed'})")
         a("")
         a(f"- Mean template reliability: {route['mean_template_reliability']}")
         a(f"- Starting materials: " + ", ".join(f"`{s}`" for s in route["starting_materials"]))
@@ -531,8 +556,10 @@ def render_evidence(results: dict[str, Any], outdir: str) -> str:
                     for p in est["penalties"]:
                         a(f"    - {p}")
             a("")
+        overall = route["yields"]["overall_percent"]
         a(f"Overall yield for route {route['rank']}: "
-          f"**{route['yields']['overall_percent']} %**. {route['yields']['comment']}")
+          + (f"**{overall} %**. " if overall is not None else "**not computed**. ")
+          + route["yields"]["comment"])
         a("")
 
     a("## 4. What this run cannot tell you")

@@ -1,0 +1,214 @@
+{
+  "_source": "반응군별 문헌 전형 분리수율. 교재와 총설에서 흔히 인용되는 범위를 반응군 단위로 정리한 값이며, 특정 기질에 대한 예측이 아니다.",
+  "_warning": "이 표의 값은 모델 출력이 아니다. 보고서에서 수율 예측값으로 쓰지 않는다.",
+  "_references": [
+    "Brown, D. G.; Bostrom, J. J. Med. Chem. 2016, 59, 4443 (의약화학 반응 빈도와 전형 수율)",
+    "Roughley, S. D.; Jordan, A. M. J. Med. Chem. 2011, 54, 3451 (의약화학 반응 통계)",
+    "Smith, M. B. March's Advanced Organic Chemistry, 8th ed. (반응군별 전형 범위)"
+  ],
+  "_fields": "low/typical/high는 분리수율 백분율. 보고서에 쓰는 값은 typical에서 아래 penalties를 뺀 것이다.",
+  "class_priors": {
+    "amide_coupling": {
+      "low": 70,
+      "typical": 85,
+      "high": 95
+    },
+    "aminolysis": {
+      "low": 50,
+      "typical": 72,
+      "high": 88
+    },
+    "azide_reduction": {
+      "low": 65,
+      "typical": 85,
+      "high": 95
+    },
+    "buchwald_hartwig": {
+      "low": 40,
+      "typical": 70,
+      "high": 90
+    },
+    "c_o_coupling": {
+      "low": 35,
+      "typical": 60,
+      "high": 82
+    },
+    "claisen": {
+      "low": 45,
+      "typical": 70,
+      "high": 88
+    },
+    "cuaac": {
+      "low": 80,
+      "typical": 93,
+      "high": 99
+    },
+    "cyclocondensation": {
+      "low": 35,
+      "typical": 62,
+      "high": 85
+    },
+    "cyclodehydration": {
+      "low": 45,
+      "typical": 68,
+      "high": 86
+    },
+    "deprotection": {
+      "low": 80,
+      "typical": 92,
+      "high": 99
+    },
+    "esterification": {
+      "low": 75,
+      "typical": 90,
+      "high": 98
+    },
+    "friedel_crafts": {
+      "low": 30,
+      "typical": 55,
+      "high": 78
+    },
+    "friedel_crafts_heteroaryl": {
+      "low": 45,
+      "typical": 68,
+      "high": 85
+    },
+    "halogenation": {
+      "low": 55,
+      "typical": 78,
+      "high": 92
+    },
+    "heck": {
+      "low": 35,
+      "typical": 62,
+      "high": 85
+    },
+    "hydrazine": {
+      "low": 40,
+      "typical": 65,
+      "high": 85
+    },
+    "hydrogenation": {
+      "low": 75,
+      "typical": 90,
+      "high": 98
+    },
+    "hydrolysis": {
+      "low": 80,
+      "typical": 92,
+      "high": 99
+    },
+    "knoevenagel": {
+      "low": 50,
+      "typical": 75,
+      "high": 90
+    },
+    "mitsunobu": {
+      "low": 45,
+      "typical": 70,
+      "high": 88
+    },
+    "n_alkylation": {
+      "low": 45,
+      "typical": 70,
+      "high": 90
+    },
+    "n_arylation": {
+      "low": 35,
+      "typical": 60,
+      "high": 82
+    },
+    "nitrile_hydrolysis": {
+      "low": 45,
+      "typical": 70,
+      "high": 88
+    },
+    "nitro_reduction": {
+      "low": 75,
+      "typical": 90,
+      "high": 98
+    },
+    "oxidation": {
+      "low": 55,
+      "typical": 78,
+      "high": 92
+    },
+    "protection": {
+      "low": 85,
+      "typical": 95,
+      "high": 99
+    },
+    "reduction": {
+      "low": 60,
+      "typical": 82,
+      "high": 95
+    },
+    "reductive_amination": {
+      "low": 55,
+      "typical": 78,
+      "high": 92
+    },
+    "schotten_baumann": {
+      "low": 60,
+      "typical": 80,
+      "high": 93
+    },
+    "snar": {
+      "low": 50,
+      "typical": 75,
+      "high": 92
+    },
+    "sonogashira": {
+      "low": 50,
+      "typical": 75,
+      "high": 90
+    },
+    "sulfonamide": {
+      "low": 65,
+      "typical": 82,
+      "high": 94
+    },
+    "suzuki": {
+      "low": 45,
+      "typical": 75,
+      "high": 93
+    },
+    "urea": {
+      "low": 65,
+      "typical": 85,
+      "high": 95
+    },
+    "williamson": {
+      "low": 60,
+      "typical": 82,
+      "high": 94
+    }
+  },
+  "penalties_percentage_points": [
+    {
+      "smarts": "C=CC(=O)N",
+      "points": 6,
+      "why": "기질에 마이클 받개가 있다: 올리고머화와 아민 첨가가 경쟁한다"
+    },
+    {
+      "smarts": "[NX3;H2][cX3]",
+      "points": 5,
+      "why": "자유 아닐린 NH2가 하나 더 있다: 아실화·N-아릴화가 경쟁한다"
+    },
+    {
+      "smarts": "[OX2H][cX3]",
+      "points": 4,
+      "why": "자유 페놀이 있다: 염기성 커플링 조건에서 탈양성자화된다"
+    },
+    {
+      "smarts": "[SX2H]",
+      "points": 10,
+      "why": "자유 싸이올이 있다: 팔라듐 촉매를 피독시킨다"
+    },
+    {
+      "smarts": "[nX2][cX3]B(O)O",
+      "points": 12,
+      "why": "알파-헤테로아릴 보론산이다: 프로토탈보론화로 분해된다"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Evidence pack: 이마티닙
 
-Generated 2026-12-16T13:22:46Z by the `synthesis-route-report` skill.
+Generated 2026-12-16T13:51:02Z by the `synthesis-route-report` skill.
 Every number below carries its source. Numbers labelled `reaction-class prior` or
 `knowledge-base` are literature-typical values, not model output.
 
@@ -28,7 +28,7 @@ Route search engine: `offline-template-planner` (48 curated retro templates, sto
 
 ## 3. Routes
 
-### Route 1 - 2 steps (overall predicted yield 46.9 %)
+### Route 1 - 2 steps (overall predicted yield not computed)
 
 - Mean template reliability: None
 - Starting materials: `COC(=O)c1ccc(CN2CCN(C)CC2)cc1`, `Cc1ccc(N)cc1N`, `Clc1nccc(-c2cccnc2)n1`
@@ -125,9 +125,9 @@ Predicted yield: **70 %** (source: reaction-class prior)
 - reaction-class prior: 70 % - Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation.
     - -5 pp: second free aniline NH2: competing acylation / N-arylation
 
-Overall yield for route 1: **46.9 %**. 전체 값은 단계별 값을 그대로 곱한 것이다. 모든 단계를 따로 돌리고 따로 정제한다고 보았으므로, 중간체를 분리하지 않고 이어 돌리거나 회수를 넣은 공정이라면 이보다 높아진다.
+Overall yield for route 1: **not computed**. 2단계 중 2단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.
 
-### Route 2 - 3 steps (overall predicted yield 39.2 %)
+### Route 2 - 3 steps (overall predicted yield not computed)
 
 - Mean template reliability: 0.833
 - Starting materials: `CN1CCNCC1`, `Cc1ccc(N)cc1N`, `Clc1nccc(-c2cccnc2)n1`, `O=C(O)c1ccc(CBr)cc1`
@@ -228,9 +228,9 @@ Predicted yield: **70 %** (source: reaction-class prior)
 - reaction-class prior: 70 % - Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation.
     - -5 pp: second free aniline NH2: competing acylation / N-arylation
 
-Overall yield for route 2: **39.2 %**. 전체 값은 단계별 값을 그대로 곱한 것이다. 모든 단계를 따로 돌리고 따로 정제한다고 보았으므로, 중간체를 분리하지 않고 이어 돌리거나 회수를 넣은 공정이라면 이보다 높아진다.
+Overall yield for route 2: **not computed**. 3단계 중 3단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.
 
-### Route 3 - 4 steps (overall predicted yield 34.1 %)
+### Route 3 - 4 steps (overall predicted yield not computed)
 
 - Mean template reliability: 0.86
 - Starting materials: `CN1CCNCC1`, `Cc1ccc(N)cc1NC(=O)OC(C)(C)C`, `Clc1nccc(-c2cccnc2)n1`, `O=C(O)c1ccc(CBr)cc1`
@@ -361,7 +361,7 @@ Predicted yield: **70 %** (source: reaction-class prior)
 - reaction-class prior: 70 % - Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation.
     - -5 pp: second free aniline NH2: competing acylation / N-arylation
 
-Overall yield for route 3: **34.1 %**. 전체 값은 단계별 값을 그대로 곱한 것이다. 모든 단계를 따로 돌리고 따로 정제한다고 보았으므로, 중간체를 분리하지 않고 이어 돌리거나 회수를 넣은 공정이라면 이보다 높아진다.
+Overall yield for route 3: **not computed**. 4단계 중 4단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.
 
 ## 4. What this run cannot tell you
 

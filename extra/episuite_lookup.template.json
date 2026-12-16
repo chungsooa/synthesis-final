@@ -1,0 +1,18 @@
+{
+  "_what": "EPI Suite로 직접 조회한 끓는점·녹는점. 이 파일을 채워서 --episuite-lookup 으로 넘기면, 여기 있는 화학종은 Joback/Stein-Brown 대체 추정 대신 이 값을 쓴다.",
+  "_how": [
+    "1. EPI Suite(EPIWIN, US EPA)를 연다. MPBPWIN 모듈이 끓는점·녹는점을 낸다.",
+    "2. 아래 각 행의 smiles를 그대로 붙여 넣고 조회한다.",
+    "3. bp_c, mp_c에 값을 적는다. 측정값이 나오면 measured_or_estimated를 'measured'로 바꾼다.",
+    "4. 조회하지 못한 행은 bp_c와 mp_c를 null로 두면 된다. 그 화학종만 대체 추정을 계속 쓴다.",
+    "5. python3 skills/synthesis-route-report/scripts/extras/episuite_estimate.py --results runs/imatinib/results.json --out runs/imatinib/episuite --episuite-lookup extra/episuite_lookup.json"
+  ],
+  "_note": "파일 이름을 episuite_lookup.json 으로 바꿔 저장한다. 이 template 파일은 양식이다.",
+  "rows": [
+    {"smiles": "Cc1ccc(N)cc1N", "name": "4-메틸벤젠-1,3-다이아민", "bp_c": null, "mp_c": null, "method": "EPI Suite v4.11 MPBPWIN", "measured_or_estimated": "estimated"},
+    {"smiles": "COC(=O)c1ccc(CN2CCN(C)CC2)cc1", "name": "4-((4-메틸피페라진-1-일)메틸)벤조산 메틸 에스터", "bp_c": null, "mp_c": null, "method": "EPI Suite v4.11 MPBPWIN", "measured_or_estimated": "estimated"},
+    {"smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N", "name": "아마이드 중간체", "bp_c": null, "mp_c": null, "method": "EPI Suite v4.11 MPBPWIN", "measured_or_estimated": "estimated"},
+    {"smiles": "Clc1nccc(-c2cccnc2)n1", "name": "2-클로로-4-(피리딘-3-일)피리미딘", "bp_c": null, "mp_c": null, "method": "EPI Suite v4.11 MPBPWIN", "measured_or_estimated": "estimated"},
+    {"smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1", "name": "이마티닙", "bp_c": null, "mp_c": null, "method": "EPI Suite v4.11 MPBPWIN", "measured_or_estimated": "estimated"}
+  ]
+}

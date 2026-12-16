@@ -56,43 +56,24 @@ AD_THRESHOLD = 0.40
 # Typical isolated yields for the transformation class on a drug-like
 # substrate, as reported in process and medicinal-chemistry literature.
 # (low, typical, high) in percent.
-CLASS_PRIORS: dict[str, tuple[int, int, int]] = {
-    "amide_coupling": (70, 85, 95),
-    "schotten_baumann": (60, 80, 93),
-    "sulfonamide": (65, 82, 94),
-    "snar": (50, 75, 92),
-    "buchwald_hartwig": (40, 70, 90),
-    "suzuki": (45, 75, 93),
-    "sonogashira": (50, 75, 90),
-    "heck": (35, 62, 85),
-    "friedel_crafts": (30, 55, 78),
-    "friedel_crafts_heteroaryl": (45, 68, 85),
-    "reductive_amination": (55, 78, 92),
-    "n_alkylation": (45, 70, 90),
-    "n_arylation": (35, 60, 82),
-    "nitro_reduction": (75, 90, 98),
-    "azide_reduction": (65, 85, 95),
-    "reduction": (60, 82, 95),
-    "hydrogenation": (75, 90, 98),
-    "oxidation": (55, 78, 92),
-    "esterification": (75, 90, 98),
-    "hydrolysis": (80, 92, 99),
-    "aminolysis": (50, 72, 88),
-    "cyclocondensation": (35, 62, 85),
-    "cyclodehydration": (45, 68, 86),
-    "claisen": (45, 70, 88),
-    "knoevenagel": (50, 75, 90),
-    "cuaac": (80, 93, 99),
-    "williamson": (60, 82, 94),
-    "mitsunobu": (45, 70, 88),
-    "c_o_coupling": (35, 60, 82),
-    "protection": (85, 95, 99),
-    "deprotection": (80, 92, 99),
-    "halogenation": (55, 78, 92),
-    "nitrile_hydrolysis": (45, 70, 88),
-    "urea": (65, 85, 95),
-    "hydrazine": (40, 65, 85),
-}
+_PRIORS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "..", "..", "references", "class_priors.json")
+
+
+def _load_class_priors() -> dict[str, tuple[int, int, int]]:
+    """Reaction-class priors, read from the reference file.
+
+    They live in `references/class_priors.json` rather than in this module so
+    that every number the report prints can be traced to a file a reader can
+    open, and so `check_numbers.py` can verify them.
+    """
+    with open(os.path.normpath(_PRIORS_PATH), encoding="utf-8") as fh:
+        data = json.load(fh)
+    return {k: (v["low"], v["typical"], v["high"])
+            for k, v in data["class_priors"].items()}
+
+
+CLASS_PRIORS: dict[str, tuple[int, int, int]] = _load_class_priors()
 
 # Substructure penalties applied on top of the class prior, in percentage points.
 PENALTIES = [
@@ -300,16 +281,34 @@ def predict_step(step: dict[str, Any]) -> dict[str, Any]:
 def route_yield(steps: list[dict[str, Any]]) -> dict[str, Any]:
     """Per-step estimates plus the compounded overall yield."""
     per_step = [predict_step(s) for s in steps]
-    product = 1.0
-    for est in per_step:
-        product *= (est["headline_percent"] or 0) / 100.0
+
+    # An overall yield is only computed when every step has a *model* value.
+    # Multiplying reaction-class priors produces a number that looks like a
+    # prediction and ranks routes by it, which is exactly what the brief
+    # forbids: a value no model produced must not be manufactured.
+    modelled = [e for e in per_step
+                if e["headline_percent"] is not None
+                and e["headline_source"] != "reaction-class prior"]
+    if len(modelled) == len(per_step) and per_step:
+        product = 1.0
+        for est in per_step:
+            product *= est["headline_percent"] / 100.0
+        overall: float | None = round(product * 100.0, 1)
+        reason = None
+    else:
+        overall = None
+        n = len(per_step) - len(modelled)
+        reason = (f"{len(per_step)}단계 중 {n}단계가 적용범위 밖이라 모델 수율이 없다. "
+                  "반응군 전형값을 곱해 전체 수율을 만들지 않는다.")
     return {
         "per_step": per_step,
-        "overall_percent": round(product * 100.0, 1),
+        "overall_percent": overall,
+        "overall_not_computed_reason": reason,
         "comment": (
-            "전체 값은 단계별 값을 그대로 곱한 것이다. 모든 단계를 따로 돌리고 따로 "
-            "정제한다고 보았으므로, 중간체를 분리하지 않고 이어 돌리거나 회수를 넣은 "
-            "공정이라면 이보다 높아진다."
+            "전체 값은 단계별 모델 수율을 그대로 곱한 것이다. 모든 단계를 따로 돌리고 "
+            "따로 정제한다고 보았으므로, 중간체를 분리하지 않고 이어 돌리거나 회수를 "
+            "넣은 공정이라면 이보다 높아진다."
+            if overall is not None else reason
         ),
     }
 

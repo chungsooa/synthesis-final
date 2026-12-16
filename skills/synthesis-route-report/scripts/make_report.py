@@ -47,6 +47,38 @@ def _condition_blocks(cond: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     return blocks
 
 
+def _literature_yield_table(route: dict[str, Any]) -> list[str]:
+    """Reported literature yields for the reaction classes this route uses.
+
+    This is a separate table from anything a model produced.  It is the only
+    place a yield number for imatinib appears in the report, every row carries
+    the paper it came from, and the `비교 가능한가` column says where the
+    literature reaction differs from this route's.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "..", "references", "literature_yields.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        lit = json.load(fh)
+    citations = lit.get("_citations_short") or lit.get("_citations", {})
+    classes = {st["rxn_class"] for st in route["steps"]}
+    entries = [e for e in lit.get("steps", [])
+               if e.get("rxn_class") in classes and e.get("yield_percent") is not None]
+    if not entries:
+        return []
+    rows = ["**문헌이 보고한 수율 — 이 보고서가 낸 값이 아니다**", "",
+            "| 문헌 반응 | 문헌 수율 | 이 경로와 같은가 | 출처 |",
+            "|---|---|---|---|"]
+    for e in entries:
+        short = citations.get(e.get("source_key", ""), e.get("source_key", "—"))
+        rows.append(f"| {e['description']} | {e['yield_percent']} % "
+                    f"| {e.get('note', '—')} | {short} |")
+    rows.append("")
+    rows.append("전체 인용은 부록 C에 있다.")
+    return rows
+
+
 def _sensitivity_table() -> list[str]:
     """The measured effect of input spelling on the yield model.
 
@@ -112,7 +144,7 @@ def _fmt_yield(entry: dict[str, Any]) -> tuple[str, str]:
 def render(results: dict[str, Any], out_path: str, run_dir: str,
            figures: dict[str, Any] | None = None,
            models_dir: str | None = None,
-           writer: str = "Solar Pro 4") -> str:
+           writer: str = "초안 (Claude) — Solar Pro 4 재생성 전") -> str:
     base = os.path.dirname(os.path.abspath(out_path))
     t = results["target"]
     L: list[str] = []
@@ -161,9 +193,16 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a(f"- **SMILES**: `{t.get('smiles', t['input_smiles'])}`")
     a(f"- **InChIKey**: `{t.get('inchikey', '')}`")
     a(f"- **실행 일시**: {results['generated_at']}")
-    a(f"- **실행 환경**: Python {results['environment']['python']}, "
-      f"{results['environment']['platform']}")
+    ms = results.get("measured_search")
+    if ms:
+        a(f"- **도구 실행 환경**: {ms['environment']} — "
+          f"{ms['engine']} {ms['version']} 등 예측 모델을 실제로 돌린 곳")
+    a(f"- **보고서 생성 환경**: Python {results['environment']['python']}, "
+      f"{results['environment']['platform']} — 표·그림·숫자를 만든 곳")
     a(f"- **문장 작성**: {writer} — `synthesis-route-report` 스킬")
+    if writer.startswith("초안"):
+        a("  - 제출본의 문장은 Solar Pro 4가 `scripts/solar_write.py`로 다시 생성해야 "
+          "한다. 이 판의 문장은 아직 그 단계를 거치지 않았다.")
     a("- **표·그림·숫자**: 파이프라인이 생성 (작성 모델이 만들지 않았다)")
     a("")
 
@@ -303,15 +342,15 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                 a(f"| {st['index']} | {st['template_name']} | `{st['rxn_class']}` "
                   f"| {st['template_reliability']} |")
             a("")
-        a("각 단계의 반응 SMILES는 부록 B에 있다.")
-        a("")
+        if route["rank"] == 1:
+            a("각 단계의 반응 SMILES는 부록 B에 있다.")
+            a("")
         if not route.get("measured"):
             # A cross-check route gets its evidence in one compact list rather
             # than a subsection per step.  The tree above already shows the
             # sequence, and the 20-page limit is the binding constraint.
             for i, st in enumerate(route["steps"]):
-                a(f"- **단계 {st['index']}** 근거: {st['note']} (문헌: {st['refs']}; "
-                  f"반응식 이미지 `{_rel(route['figures']['steps'][i]['path'], base)}`)")
+                a(f"- **단계 {st['index']}** 근거: {st['note']} (문헌: {st['refs']})")
             a("")
             a(slot(f"경로 {route['rank']}의 각 단계에서 무엇이 무엇을 공격해 어떤 결합이 "
                    "생기는지를 한 문단으로. 단계마다 한두 문장이면 된다."))
@@ -332,16 +371,22 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     if len(results["routes"]) > 1:
         a("### 3.N 경로 비교")
         a("")
-        a("| 경로 | 단계 수 | 평균 템플릿 신뢰도 | 전체 예상 수율 | 출발물질 수 |")
+        a("| 경로 | 단계 수 | 탐색 근거 | 전체 수율 | 출발물질 수 |")
         a("|---|---|---|---|---|")
         for r in results["routes"]:
-            rel = ("— (AiZynth 실측)" if r.get("measured")
-                   else r["mean_template_reliability"])
+            rel = ("AiZynthFinder 실측" if r.get("measured")
+                   else f"내장 템플릿 플래너 (평균 신뢰도 {r['mean_template_reliability']})")
+            overall = r["yields"]["overall_percent"]
             a(f"| {r['rank']} | {r['n_steps']} | {rel} "
-              f"| {r['yields']['overall_percent']} % | {len(r['starting_materials'])} |")
+              f"| {f'{overall} %' if overall is not None else '내지 않음'} "
+              f"| {len(r['starting_materials'])} |")
         a("")
-        a(slot("어느 경로를 추천하는지와 그 이유. 단계 수, 전체 수율, "
-               "출발물질 접근성, 공정 위험을 근거로 쓸 것."))
+        a("전체 수율 열이 비어 있는 경로는 단계 전부 또는 일부가 수율 모델의 적용범위 "
+          "밖이라 모델 수율이 없는 경우다. 반응군 전형값을 곱해 채우지 않았다.")
+        a("")
+        a(slot("어느 경로를 추천하는지와 그 이유. 단계 수, 출발물질 접근성, "
+               "탐색 근거, 공정 위험을 근거로 쓸 것. **수율을 근거로 들지 말 것**: "
+               "모든 단계가 적용범위 밖이라 비교할 모델 수율이 없다."))
         a("")
 
     # ---------------------------------------------------------------- 4
@@ -402,7 +447,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                     a("")
                 if limit and len(block["rows"]) > limit:
                     a(f"- 2순위 이하 {len(block['rows']) - limit}건은 "
-                      "`runs/<대상>/evidence.md`에 있다.")
+                      "실행 결과물의 근거 묶음(evidence)에 있다.")
                     a("")
             for c in (cond.get("conditions", []) if route.get("measured") else []):
                 if c.get("rationale"):
@@ -426,24 +471,66 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     for route in results["routes"]:
         a(f"### 5.{route['rank']} 경로 {route['rank']}")
         a("")
-        a("| 단계 | 반응 | 예상 수율 | 출처 |")
+        a("**수율 모델의 출력**")
+        a("")
+        a("| 단계 | 반응 | 모델 수율 | 낸 모델 |")
         a("|---|---|---|---|")
-        any_missing = False
+        priors: list[tuple[Any, dict[str, Any]]] = []
         for i, st in enumerate(route["steps"]):
-            value, source = _fmt_yield(route["yields"]["per_step"][i])
-            if value == "예측하지 못함":
-                any_missing = True
-            a(f"| {st['index']} | {st['template_name']} | {value} | {source} |")
+            est = route["yields"]["per_step"][i]
+            modelled = (est["headline_percent"] is not None
+                        and est["headline_source"] != "reaction-class prior")
+            if modelled:
+                a(f"| {st['index']} | {st['template_name']} "
+                  f"| {est['headline_percent']} % | {est['headline_source']} |")
+            else:
+                a(f"| {st['index']} | {st['template_name']} | 예측하지 못함 | — |")
+                prior = next((e for e in est["estimates"]
+                              if e["source"] == "reaction-class prior"), None)
+                if prior:
+                    priors.append((st, prior))
         a("")
-        if any_missing:
-            a("일부 단계가 적용범위 밖이라 모델 예측값이 없다. 아래 5.x의 판정을 참고한다.")
-        a(f"단계별 값을 곱한 전체 예상 수율은 **{route['yields']['overall_percent']} %**다. "
-          f"{route['yields']['comment']}")
+        overall = route["yields"]["overall_percent"]
+        if overall is not None:
+            a(f"단계별 모델 수율을 곱한 전체 수율은 **{overall} %**다. "
+              f"{route['yields']['comment']}")
+        else:
+            a(f"**전체 수율은 내지 않았다.** {route['yields']['comment']}")
         a("")
+        if priors and route["rank"] != 1:
+            # The prior table is shown once, on the recommended route.  Repeating
+            # it per route spends a page on numbers the report has already said
+            # are not predictions.
+            a(f"이 경로의 {len(priors)}단계에 해당하는 반응군 전형값은 "
+              "`references/class_priors.json`에 있다. 모델 출력이 아니므로 "
+              "본문에 옮기지 않는다.")
+            a("")
+            priors = []
+        if priors:
+            a(f"참고 — 위 {len(priors)}단계에 해당하는 **반응군 문헌 전형값 "
+              "(모델 출력이 아니다)**")
+            a("")
+            a("| 단계 | 반응군 | 전형값 | 적용한 감점 | 출처 |")
+            a("|---|---|---|---|---|")
+            for st, prior in priors:
+                pen = "; ".join(prior.get("penalties") or []) or "없음"
+                a(f"| {st['index']} | `{st['rxn_class']}` "
+                  f"| {prior['class_typical_percent']} % → {prior['value_percent']} % "
+                  f"| {pen} | `references/class_priors.json` |")
+            a("")
+            a("이 표의 값은 **이 기질에 대한 예측이 아니다.** 해당 반응군에서 문헌이 "
+              "흔히 보고하는 분리수율 범위이며, 기질에 있는 작용기만큼 감점한 값이다. "
+              "곱해서 전체 수율을 만들거나 경로를 고르는 근거로 쓰지 않는다.")
+            a("")
         if route["rank"] == 1:
-            evidence_figure("yield_vs_literature")
-            a(slot("예측 수율과 문헌 수율이 어긋나는 단계를 짚고 그 이유를 쓸 것. "
-                   "이탈기나 촉매가 문헌과 다른 단계는 수치를 직접 비교하면 안 된다는 점도 함께."))
+            lit_rows = _literature_yield_table(route)
+            for line in lit_rows:
+                a(line)
+            if lit_rows:
+                a("")
+            a(slot("이 경로의 단계들이 왜 수율 모델의 적용범위 밖인지, 그래서 전체 수율을 "
+                   "내지 않았다는 사실이 무엇을 뜻하는지 한 문단. 문헌 보고값이 있는 "
+                   "단계라도 출발물질이나 이탈기가 다르면 직접 비교할 수 없다는 점도 함께."))
             a("")
         if not route.get("measured"):
             verdicts = []
@@ -453,7 +540,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                 verdicts.append(bool(drfp and drfp.get("applicability", {}).get("in_domain")))
             if not any(verdicts):
                 a(f"이 경로의 {len(verdicts)}단계도 모두 적용범위 밖이다. "
-                  "단계별 판정 수치는 `runs/<대상>/results.json`에 있다.")
+                  "단계별 판정 수치는 실행 결과물의 `results.json`에 있다.")
                 a("")
                 a(slot("적용범위 판정 결과를 한 문단으로 해설. "
                        "반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것."))
@@ -610,10 +697,13 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                  ("relative_accessibility", "상대 노출도")], route="1"):
                 a(line)
         if artefact and os.path.exists(artefact):
-            a(f"원자료: `{_rel(artefact, base)}`")
+            # The body names the file, not the path it happened to sit at in
+            # this run: a reader opening the repository should not be sent to
+            # a directory that only existed on the machine that built this.
+            a(f"원자료: 실행 결과물의 `{os.path.basename(artefact)}`")
             a("")
         elif artefact:
-            a(f"> 이 분석은 실행되지 않았다. `{_rel(artefact, base)}` 가 없다. "
+            a(f"> 이 분석은 실행되지 않았다. `{os.path.basename(artefact)}` 가 없다. "
               "실행하지 않았다면 그 사실을 쓰고 추정값으로 채우지 않는다.")
             a("")
         a(slot(hint))
@@ -647,22 +737,32 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a("## 부록 B. 단계별 반응 SMILES")
     a("")
     for route in results["routes"]:
+        if route["rank"] != 1:
+            continue
         a(f"경로 {route['rank']}:")
         a("")
         for st in route["steps"]:
             a(f"{st['index']}. `{st['reaction_smiles']}`")
         a("")
+    if len(results["routes"]) > 1:
+        a("대조군 경로의 반응 SMILES는 실행 결과물의 `results.json`에 있다. "
+          "지면을 아끼려고 본문에 옮기지 않았다.")
+        a("")
 
     a("## 부록 C. 참고 문헌")
     a("")
-    seen: set[str] = set()
+    seen: list[str] = []
     for route in results["routes"]:
         for st in route["steps"]:
             if st["refs"] not in seen:
-                seen.add(st["refs"])
-                a(f"- {st['refs']}")
-    for e in results["engines"]:
-        a(f"- {e['name']}: {e['github']}")
+                seen.append(st["refs"])
+    a("문헌 — " + " · ".join(r.rstrip(".") for r in seen) + ".")
+    a("")
+    # The repository links go in one paragraph rather than a list: eleven loose
+    # list items were spilling onto a page of their own.
+    a("모델 저장소 — "
+      + " · ".join(f"{e['name']}: {e['github']}" for e in results["engines"])
+      + ".")
     a("")
 
     _write(L, out_path)
@@ -777,7 +877,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--figures", help="figures.py manifest (figures.json)")
     ap.add_argument("--models", help="directory holding the trained yield models")
-    ap.add_argument("--writer", default="Solar Pro 4",
+    ap.add_argument("--writer", default="초안 (Claude) — Solar Pro 4 재생성 전",
                     help="문장을 쓴 모델 이름. 표지에 그대로 적힌다")
     args = ap.parse_args()
     with open(args.results, encoding="utf-8") as fh:

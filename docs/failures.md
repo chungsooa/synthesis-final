@@ -265,3 +265,15 @@ Pd 전촉매의 원자 대괄호를 정규화하면 0.3~0.5 %p만 움직인다. 
 - 원문 사유: package not installed (see references/models.md)
 - 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
 
+
+## 이마티닙 — 2026-12-16T13:51:02Z
+
+대상 SMILES: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
+
+### SynthEx — 미실행
+
+- 역할: agentic route planning for complex targets
+- 저장소: https://github.com/schwallergroup/synthex/tree/submission
+- 원문 사유: package not installed (see references/models.md)
+- 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
+
