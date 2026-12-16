@@ -377,11 +377,19 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
     fig, ax = plt.subplots(figsize=(10.0, 0.62 * n + 2.4))
 
     seen_steps = set()
+    looked_up: list[str] = []
     for i, r in enumerate(rows):
         step = r.get("step")
         head = f"{step}. {name_by_step.get(step, r.get('reaction', ''))}" if step not in seen_steps else ""
         seen_steps.add(step)
-        labels.append(f"{head}\n{_short(r.get('smiles'))}" if head else _short(r.get("smiles")))
+        # A species whose numbers came from a real EPI Suite lookup is marked
+        # with *, because the figure otherwise shows a lookup and a surrogate
+        # with the same marker and the reader cannot tell them apart.
+        star = "*" if str(r.get("source", "")).startswith("episuite-lookup") else ""
+        if star:
+            looked_up.append(f"{_short(r.get('smiles'))} (단계 {step})")
+        body = _short(r.get("smiles")) + star
+        labels.append(f"{head}\n{body}" if head else body)
 
         mp, bp = r.get("mp_c"), r.get("bp_c")
         lo, hi = _parse_temp(r.get("step_temperature_c"))
@@ -435,6 +443,9 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
     ax.set_yticks(list(range(n)))
     ax.set_yticklabels(labels, fontsize=8.6)
     ax.invert_yaxis()
+    # The ▲ warning for a row is drawn 0.40 below it, so the last row's warning
+    # landed on top of the x-axis tick labels.  Give the bottom room for it.
+    ax.set_ylim(n - 1 + 0.75, -0.6)
     xs = [v for r in rows for v in (r.get("mp_c"), r.get("bp_c")) if v is not None]
     ax.set_xlim(min(xs + [0]) - 30, max(xs + [100]) * 1.42)
     ax.set_xlabel("온도 (°C)")
@@ -442,12 +453,12 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
     ax.set_axisbelow(True)
     _style(ax)
     ax.legend(handles=[
-        Line2D([], [], marker="o", color=AQUA, linestyle="", markersize=8, label="추정 녹는점"),
-        Line2D([], [], marker="o", color=ORANGE, linestyle="", markersize=8, label="추정 끓는점"),
+        Line2D([], [], marker="o", color=AQUA, linestyle="", markersize=8, label="녹는점"),
+        Line2D([], [], marker="o", color=ORANGE, linestyle="", markersize=8, label="끓는점"),
         Line2D([], [], color=BLUE, linewidth=4, label="권장 반응온도"),
     ], loc="lower left", bbox_to_anchor=(0.0, 1.005), ncol=3, frameon=False,
         fontsize=9.5, labelcolor=INK)
-    ax.set_title(f"경로 {route_rank} — 권장 반응온도와 각 화학종의 추정 상전이 온도",
+    ax.set_title(f"경로 {route_rank} — 권장 반응온도와 각 화학종의 상전이 온도",
                  fontsize=12, color=INK, loc="left", pad=36)
 
     path = _save(fig, out)
@@ -458,16 +469,16 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
     verdict = []
     if boils:
         verdict.append(
-            "권장 반응온도가 추정 끓는점을 넘는 화학종: " + _few(boils)
+            "권장 반응온도가 끓는점을 넘는 화학종: " + _few(boils)
             + ". 밀폐하지 않으면 반응계에서 날아간다.")
     if solids:
         verdict.append(
-            "권장 반응온도가 추정 녹는점보다 낮은 화학종: " + _few(solids)
+            "권장 반응온도가 녹는점보다 낮은 화학종: " + _few(solids)
             + ". 다만 이 비교는 순물질 기준이고 용매에 녹는 것은 계산에 넣지 않았으므로, "
             "용액 반응에서는 문제가 되지 않는 경우가 대부분이다. 무용매 조건일 때만 "
             "실제 제약이 된다.")
     if not verdict:
-        verdict.append("권장 반응온도가 추정 끓는점을 넘거나 추정 녹는점에 못 미치는 화학종은 없다.")
+        verdict.append("권장 반응온도가 끓는점을 넘거나 녹는점에 못 미치는 화학종은 없다.")
     if inverted:
         verdict.append("추정 녹는점이 추정 끓는점보다 높게 나온 화학종: " + _few(inverted)
                        + ". 물리적으로 불가능한 값이므로 이 행의 추정은 쓰지 않는다.")
@@ -478,18 +489,36 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
     return {
         "path": path,
         "caption": (
-            f"경로 {route_rank}에 등장하는 화학종 {n}종의 추정 녹는점·끓는점과 각 단계의 권장 반응온도. "
+            f"경로 {route_rank}에 등장하는 화학종 {n}종의 녹는점·끓는점과 각 단계의 권장 반응온도. "
             + " ".join(verdict) +
-            " 녹는점과 끓는점은 EPI Suite MPBPWIN을 대신한 Joback 기여도법(끓는점)과 "
-            "Stein-Brown 보정(녹는점) 추정값이며 측정값이 아니다. 12종 대조군에서 "
-            "끓는점 평균절대오차 13.9°C, 녹는점 28.7°C였다. 분해 온도는 어느 방법으로도 "
+            " " + _episuite_provenance_sentence(looked_up, n) +
+            " 분해 온도는 어느 방법으로도 "
             "추정하지 않았으므로, 끓는점 아래라는 것이 그 온도에서 안전하다는 뜻은 아니다."
         ),
+        "looked_up": looked_up,
         "boils": boils,
         "stays_solid": solids,
         "inverted": inverted,
         "extrapolated": extrapolated,
     }
+
+
+def _episuite_provenance_sentence(looked_up: list[str], n: int) -> str:
+    """One sentence saying which of these numbers are lookups and which are not.
+
+    The lookup file is filled in by hand one species at a time, so the figure
+    normally holds both kinds at once and must not claim either for all of them.
+    """
+    surrogate_note = ("Joback 기여도법(끓는점)과 Stein-Brown 보정(녹는점)으로 낸 "
+                      "대체 추정이며 측정값이 아니다. 12종 대조군에서 끓는점 "
+                      "평균절대오차 13.9°C, 녹는점 28.7°C였다.")
+    if not looked_up:
+        return "녹는점과 끓는점은 EPI Suite MPBPWIN을 대신한 " + surrogate_note
+    if len(looked_up) == n:
+        return ("녹는점과 끓는점은 모두 EPI Suite v4.11 MPBPWIN으로 직접 조회한 값이다.")
+    return (f"이름 뒤에 *가 붙은 {len(looked_up)}종({', '.join(looked_up)})은 "
+            "EPI Suite v4.11 MPBPWIN으로 직접 조회한 값이고, 나머지 "
+            f"{n - len(looked_up)}종은 " + surrogate_note)
 
 
 def _short(smiles: str | None, limit: int = 30) -> str:

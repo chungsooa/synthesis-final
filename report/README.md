@@ -59,7 +59,7 @@ python3 -W ignore $S/run_pipeline.py \
   --name "이마티닙" --out $R --max-depth 7 --max-routes 3 --max-expansions 30000 \
   --measured imatinib      # ← 집 노트북에서 실제로 돌린 출력. 이게 경로 1이 된다
 python3 -W ignore $S/extras/episuite_estimate.py  --results $R/results.json --out $R/episuite \
-  --episuite-lookup extra/episuite_lookup.json   # 있으면 실제 EPI Suite 조회값을 쓴다
+  --episuite-lookup extra/episuite_lookup.json   # 값이 적힌 행만 EPI Suite 조회값을 쓴다
 python3 -W ignore $S/extras/mopac_runner.py       --results $R/results.json --out $R/mopac
 python3 -W ignore $S/extras/accessibility_3d.py   --results $R/results.json --out $R/geometry
 python3 -W ignore $S/figures.py --results $R/results.json \
@@ -99,3 +99,17 @@ libreoffice --headless --convert-to pdf --outdir . imatinib-보고서.docx
 아홉 단계 전부가 수율 모델의 적용범위 밖이라 **전체 수율을 내지 않는다.** 반응군 전형값은
 `references/class_priors.json`에 출처와 함께 있고, 보고서에서는 "모델 출력이 아니다"라고
 표시한 별도 표에만 나온다. 그림과 트리 라벨에는 넣지 않는다.
+
+## EPI Suite 조회 파일
+
+`extra/episuite_lookup.json`은 EPIWEB(EPI Suite v4.11)에서 손으로 조회한 값을 담는다.
+한 번에 한 종씩 채워도 된다. `bp_c`와 `mp_c`가 `null`인 행은 조회 전이라는 뜻이고,
+그 화학종은 계속 대체 추정(Joback + Stein-Brown)을 쓴다. 8.1절 표의 **출처** 열이
+행마다 `EPI Suite 조회`인지 `대체 추정`인지를 말하고, 그림 12에서는 조회값인 화학종
+이름 뒤에 `*`가 붙는다. 조회값과 대체 추정이 둘 다 있는 화학종은 그 차이가
+`runs/*/episuite/estimates.json`의 `surrogate_gap_bp_c`·`surrogate_gap_mp_c`에 남고,
+8.1절 표 아래 한 줄로 나온다.
+
+조회 순서는 EPIWEB에서 SMILES를 넣고 MPBPWIN 구간의 Boiling Pt·Melting Pt 줄을 읽는 것이다.
+`Exper. database match` 줄이 보이면 그 값이 실측값이므로 `measured_or_estimated`를
+`measured`로 바꾼다. 화면에 나온 값을 그대로 적고, 신뢰 범위 경고가 있으면 그것도 적는다.

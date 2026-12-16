@@ -708,8 +708,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     for title, hint, artefact in [
         ("8.1 EPI Suite 끓는점·녹는점과 반응 온도",
          "위 표를 해설. 각 단계 온도에서 물질이 액체인지 고체인지, 날아갈 위험이 있는지. "
-         "EPI Suite 자체가 아니라 대체 추정이라는 점과 벤치마크 오차를 반드시 함께 쓸 것. "
-         "표에 없는 값을 새로 쓰지 말 것.",
+         + _episuite_provenance_hint(run_dir)
+         + " 표에 없는 값을 새로 쓰지 말 것.",
          os.path.join(run_dir, "episuite", "estimates.csv")),
         ("8.2 MOPAC 양자 계산",
          "위 표를 해설. pKa 판정 열의 뜻을 설명할 것: O–H 자리만 PM6로 계산하고 "
@@ -731,10 +731,17 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             evidence_figure("temperature_vs_phase")
             for line in _csv_table(
                 os.path.join(run_dir, "episuite", "estimates.csv"),
-                [("step", "단계"), ("smiles", "화학종"), ("mw", "MW"),
-                 ("mp_c", "추정 녹는점 (°C)"), ("bp_c", "추정 끓는점 (°C)"),
+                # MW dropped to make room for 출처: once part of the table is a
+                # real EPI Suite lookup and part is still the group-contribution
+                # surrogate, which is which matters more than the mass.  The
+                # headers no longer say "추정" for the same reason.
+                [("step", "단계"), ("smiles", "화학종"),
+                 ("mp_c", "녹는점 (°C)"), ("bp_c", "끓는점 (°C)"),
                  ("step_temperature_c", "반응온도 (°C)"),
-                 ("group_coverage", "기여도 적용률")], route="1"):
+                 ("group_coverage", "기여도 적용률"),
+                 ("source", "출처")], route="1"):
+                a(line)
+            for line in _episuite_source_legend(run_dir):
                 a(line)
         elif title.startswith("8.2"):
             for line in _mopac_validation_table():
@@ -827,6 +834,23 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     return out_path
 
 
+def _cell(key: str, value: str | None) -> str:
+    """One table cell, with the provenance column written in Korean.
+
+    `source` is an internal tag (`episuite-lookup`, `surrogate`); the report is
+    read by a person, so the cell says what it means.
+    """
+    text = (value or "—").strip() or "—"
+    if key == "source":
+        if text == "episuite-lookup":
+            return "EPI Suite 조회"
+        if text.startswith("episuite-lookup ("):
+            return "EPI Suite 조회 " + text[text.index("(") :]
+        if text == "surrogate":
+            return "대체 추정"
+    return text
+
+
 def _csv_table(path: str, columns: list[tuple[str, str]],
                route: str | None = None) -> list[str]:
     """Render selected columns of an extras CSV as a Markdown table.
@@ -843,12 +867,106 @@ def _csv_table(path: str, columns: list[tuple[str, str]],
         for rec in csv.DictReader(fh):
             if route is not None and rec.get("route") not in (None, route):
                 continue
-            rows.append([(rec.get(key) or "—").strip() or "—" for key, _ in columns])
+            rows.append([_cell(key, rec.get(key)) for key, _ in columns])
     if not rows:
         return [f"> `{os.path.basename(path)}`에 해당하는 행이 없다.", ""]
     head = [label for _, label in columns]
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     out += ["| " + " | ".join(r) + " |" for r in rows]
+    out.append("")
+    return out
+
+
+def _episuite_counts(run_dir: str) -> tuple[int, int]:
+    """(rows taken from a real EPI Suite lookup, rows in the table).
+
+    EPI Suite is a Windows desktop program with no API, so the lookup file is
+    filled in by hand, one species at a time.  The report therefore has to be
+    able to say "part of this table is a lookup and part is still a surrogate"
+    rather than claiming either one for the whole table.
+    """
+    path = os.path.join(run_dir, "episuite", "estimates.json")
+    if not os.path.exists(path):
+        return (0, 0)
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    # Only route 1: the 8.1 table and figure show that route alone, so a count
+    # over every route would not match what the reader is looking at.
+    rows = [r for r in data.get("rows", []) if r.get("route") == 1]
+    looked_up = sum(1 for r in rows
+                    if str(r.get("source", "")).startswith("episuite-lookup"))
+    return (looked_up, len(rows))
+
+
+def _episuite_provenance_hint(run_dir: str) -> str:
+    """What the writing model must say about where these numbers came from."""
+    looked_up, total = _episuite_counts(run_dir)
+    if looked_up == 0:
+        return ("EPI Suite 자체가 아니라 대체 추정이라는 점과 벤치마크 오차를 "
+                "반드시 함께 쓸 것.")
+    if looked_up == total:
+        return ("모든 행이 EPI Suite v4.11 MPBPWIN 직접 조회값이라는 점을 쓸 것.")
+    return (f"위 표 {total}행 가운데 {looked_up}행만 EPI Suite v4.11 MPBPWIN "
+            "직접 조회값이고 나머지는 대체 추정이라는 점을, 출처 열을 가리키며 "
+            "반드시 쓸 것. 두 종류를 한 문장에서 뭉뚱그리지 말 것. "
+            "대체 추정 쪽에는 벤치마크 오차를 함께 쓸 것.")
+
+
+def _episuite_surrogate_gap(run_dir: str) -> list[str]:
+    """How far the surrogate was off on the species that were looked up.
+
+    When a species has both an EPI Suite lookup and the group-contribution
+    estimate this report would otherwise have printed, the difference is the
+    only direct check available on the surrogate for molecules of this kind.
+    It is generated here, not written by hand, so it cannot drift.
+    """
+    path = os.path.join(run_dir, "episuite", "estimates.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        rows = [r for r in json.load(fh).get("rows", []) if r.get("route") == 1]
+    seen: set[str] = set()
+    bits: list[str] = []
+    for r in rows:
+        if r["smiles"] in seen:
+            continue
+        gaps = []
+        for field, label in (("bp_c", "끓는점"), ("mp_c", "녹는점")):
+            sur, real = r.get("surrogate_" + field), r.get(field)
+            if sur is None or real is None:
+                continue
+            gap = r.get("surrogate_gap_" + field)
+            gaps.append(f"{label} {gap:g}°C" if gap is not None
+                        else f"{label} {sur:g} → {real:g}")
+        if gaps:
+            seen.add(r["smiles"])
+            bits.append(f"`{r['smiles']}` " + ", ".join(gaps))
+    if not bits:
+        return []
+    return [" 조회값이 있는 화학종에서 대체 추정이 빗나간 폭은 "
+            + "; ".join(bits)
+            + "이다. 한 종의 결과이므로 평균 오차가 아니라, 두 종류를 같은 자격으로 "
+            "쓰지 않을 근거로만 읽는다."]
+
+
+def _episuite_source_legend(run_dir: str) -> list[str]:
+    """A legend under the table naming each value of the 출처 column."""
+    looked_up, total = _episuite_counts(run_dir)
+    if total == 0:
+        return []
+    out = [""]
+    if looked_up:
+        # One paragraph, not three: this legend sits inside a 20-page ceiling.
+        out.append(f"출처 열의 'EPI Suite 조회'는 EPI Suite v4.11 MPBPWIN 직접 "
+                   "조회값({looked_up}/{total}행), '대체 추정'은 Joback 기여도법"
+                   "(끓는점)과 Stein-Brown 보정(녹는점)의 값이다. 조회하지 못한 "
+                   "화학종은 대체 추정을 그대로 두었다."
+                   .format(looked_up=looked_up, total=total)
+                   + "".join(_episuite_surrogate_gap(run_dir)))
+    else:
+        out.append("출처 열이 모두 '대체 추정'이다. EPI Suite를 직접 조회한 값은 "
+                   "아직 없고, Joback 기여도법(끓는점)과 Stein-Brown 보정(녹는점)의 "
+                   "추정값이다.")
     out.append("")
     return out
 

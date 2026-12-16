@@ -294,8 +294,12 @@ def main() -> None:
     notes: list[str] = []
     measured = load_measured(args.episuite_lookup)
     if measured:
-        print(f"EPI Suite 조회값 {len(measured)}종을 읽었다; "
-              "나머지 화학종은 대체 추정을 쓴다")
+        # Count only the rows that actually carry a value.  The file is filled
+        # in one species at a time and the empty rows are expected.
+        n_filled = sum(1 for r in measured.values()
+                       if r.get("bp_c") is not None or r.get("mp_c") is not None)
+        print(f"EPI Suite 조회 파일에서 {len(measured)}행을 읽었고 그중 "
+              f"{n_filled}행에 값이 있다; 나머지 화학종은 대체 추정을 쓴다")
 
     for route in results.get("routes", []):
         for i, step in enumerate(route["steps"]):
@@ -311,13 +315,39 @@ def main() -> None:
                 canonical = (Chem.MolToSmiles(Chem.MolFromSmiles(smi))
                              if Chem.MolFromSmiles(smi) else smi)
                 got = measured.get(canonical)
-                if got and "error" not in est:
-                    for field in ("bp_c", "mp_c"):
-                        if got.get(field) is not None:
-                            est[field] = got[field]
+                # A row that is in the lookup file but still has null values is
+                # NOT a lookup: the file is filled in one species at a time, so
+                # the empty rows must keep saying "대체 추정".  Labelling them
+                # "EPI Suite 조회" while printing a Joback number would put a
+                # wrong source on a number, which is the one thing this report
+                # must not do.
+                filled = [f for f in ("bp_c", "mp_c")
+                          if got and got.get(f) is not None] if got else []
+                if filled and "error" not in est:
+                    for field in filled:
+                        # Keep what the surrogate said before the lookup
+                        # overwrites it.  A species with both numbers is the
+                        # only direct check this report has on how far the
+                        # group-contribution estimate is off for molecules of
+                        # this kind, so the value is kept rather than thrown away.
+                        est["surrogate_" + field] = est.get(field)
+                        est[field] = got[field]
+                        if est["surrogate_" + field] is not None:
+                            # The gap is recorded, not left to be computed in
+                            # prose: check_numbers.py only accepts a number it
+                            # can find in an evidence file.
+                            est["surrogate_gap_" + field] = round(
+                                abs(got[field] - est["surrogate_" + field]), 1)
                     est["method"] = got.get("method", "EPI Suite (직접 조회)")
-                    est["source"] = "episuite-lookup"
-                    est["group_coverage"] = 1.0
+                    if len(filled) == 2:
+                        est["source"] = "episuite-lookup"
+                        est["group_coverage"] = 1.0
+                    else:
+                        # Only one of the two came from EPI Suite; the other is
+                        # still a group-contribution estimate, so the row says so
+                        # and keeps Joback's coverage for the missing field.
+                        which = "끓는점" if filled == ["bp_c"] else "녹는점"
+                        est["source"] = f"episuite-lookup ({which}만)"
                 elif "error" not in est:
                     est["source"] = "surrogate"
                 row = {
@@ -349,8 +379,9 @@ def main() -> None:
                               if measured else
                               "surrogate (Joback + Stein-Brown), not EPI Suite"),
                    "episuite_lookup_file": args.episuite_lookup,
-                   "n_rows_from_episuite": sum(1 for r in rows
-                                               if r.get("source") == "episuite-lookup"),
+                   "n_rows_from_episuite": sum(
+                       1 for r in rows
+                       if str(r.get("source", "")).startswith("episuite-lookup")),
                    "benchmark": bench},
                   fh, indent=2, ensure_ascii=False)
 
