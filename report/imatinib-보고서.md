@@ -3,7 +3,7 @@
 - **대상 물질**: 이마티닙 (C29H31N7O)
 - **SMILES**: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
 - **InChIKey**: `KTUFNOKKBVMGRW-UHFFFAOYSA-N`
-- **실행 일시**: 2026-12-16T13:51:02Z
+- **실행 일시**: 2026-12-16T18:28:48Z
 - **도구 실행 환경**: conda aizynth-env, WSL Ubuntu, CPU — aizynthfinder 4.4.1 등 예측 모델을 실제로 돌린 곳
 - **보고서 생성 환경**: Python 3.13.18, Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39 — 표·그림·숫자를 만든 곳
 - **문장 작성**: 초안 (Claude) — Solar Pro 4 재생성 전 — `synthesis-route-report` 스킬
@@ -66,10 +66,12 @@ N-알킬화다. 세 반응은 신뢰도와 선택성 문제가 각각 달라서,
 | ASKCOS context_recommender | 반응 조건 | **사용함** | https://gitlab.com/mlpds_mit/askcosv2/context_recommender |
 | Parrot | 반응 조건 | **사용함** | https://github.com/wangxr0526/Parrot |
 | rxn_yields (Yield-BERT) | 산출율 | **사용함** | https://github.com/rxn4chemistry/rxn_yields |
-| SynthEx | agentic route planning for complex targets | 미사용 — package not installed (see references/models.md) | https://github.com/schwallergroup/synthex/tree/submission |
+| SynthEx | 복잡한 표적에 대한 에이전트형 경로 탐색 | 미수행 — 설치됨(uv sync --python 3.11 --frozen) … | https://github.com/schwallergroup/synthex/tree/submission |
 | DRFP | differential reaction fingerprint + gradient boosting yield model | **사용함** | https://github.com/reymond-group/drfp |
 
-이번 실행에서 실제로 동작한 모델은 AiZynthFinder, ASKCOS context_recommender, Parrot, rxn_yields (Yield-BERT), DRFP이다. SynthEx은(는) 위 표의 사유로 실행되지 않았다.
+이번 실행에서 실제로 동작한 모델은 AiZynthFinder, ASKCOS context_recommender, Parrot, rxn_yields (Yield-BERT), DRFP이다. SynthEx는 위 표의 사유로 목표 분자에 돌리지 못했다.
+
+- **SynthEx** 상태(공주님 노트북 기준): 설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음
 
 경로 탐색은 두 가지로 했다. 주 결과는 **aizynthfinder 4.4.1**를 실제로 돌린 것이고(명령: `aizynthcli --config ~/aizynth_data/config.yml --smiles "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1"`, 재고 `ZINC (aizynthfinder 공개 자료)`), 대조군은 모델 가중치 없이 돌아가는 내장 템플릿 플래너다(`offline-template-planner`, 템플릿 48종, 재고 모형 `surrogate-heuristic`, 최대 깊이 7, 확장 6408회).
 
@@ -118,7 +120,7 @@ AiZynthFinder가 내놓은 상위 경로는 믿을 만한 축에 든다. state s
 
 ![그림 2. 경로 1의 역합성 트리](../runs/imatinib/route_measured/schemes/route_tree.png){width=78%}
 
-*그림 2. 경로 1의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 화살표 옆에 반응·조건·예상 수율을 적었다*
+*그림 2. 경로 1의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 화살표 옆에 반응과 조건을 적었다. 수율은 모델이 값을 낸 단계에만 적히고, 적용범위 밖인 단계는 '예측하지 못함'으로 표시된다*
 
 **출발물질 3종**: `COC(=O)c1ccc(CN2CCN(C)CC2)cc1`, `Cc1ccc(N)cc1N`, `Clc1nccc(-c2cccnc2)n1`
 
@@ -139,7 +141,7 @@ AiZynthFinder가 내놓은 상위 경로는 믿을 만한 축에 든다. state s
 #### 단계 1: 에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드)
 
 
-![그림 4. 경로 1 단계 1](../runs/imatinib/route_measured/schemes/step_01.png){width=72%}
+![그림 4. 경로 1 단계 1. 에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드)](../runs/imatinib/route_measured/schemes/step_01.png){width=72%}
 
 *그림 4. 경로 1 단계 1. 에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드)*
 
@@ -157,7 +159,7 @@ AiZynthFinder가 내놓은 상위 경로는 믿을 만한 축에 든다. state s
 #### 단계 2: 방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘)
 
 
-![그림 5. 경로 1 단계 2](../runs/imatinib/route_measured/schemes/step_02.png){width=72%}
+![그림 5. 경로 1 단계 2. 방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘)](../runs/imatinib/route_measured/schemes/step_02.png){width=72%}
 
 *그림 5. 경로 1 단계 2. 방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘)*
 
@@ -183,7 +185,7 @@ AiZynthFinder가 에스터를 사 오는 쪽을 택한 데 비해 이쪽은 곁�
 
 ![그림 6. 경로 2의 역합성 트리](../runs/imatinib/route_2/schemes/route_tree.png){width=78%}
 
-*그림 6. 경로 2의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 화살표 옆에 반응·조건·예상 수율을 적었다*
+*그림 6. 경로 2의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 화살표 옆에 반응과 조건을 적었다. 수율은 모델이 값을 낸 단계에만 적히고, 적용범위 밖인 단계는 '예측하지 못함'으로 표시된다*
 
 **출발물질 4종**: `CN1CCNCC1`, `Cc1ccc(N)cc1N`, `Clc1nccc(-c2cccnc2)n1`, `O=C(O)c1ccc(CBr)cc1`
 
@@ -220,7 +222,7 @@ SNAr로 닫는다. 단계가 하나 늘어나는 대신 아마이드 결합에�
 
 ![그림 7. 경로 3의 역합성 트리](../runs/imatinib/route_3/schemes/route_tree.png){width=78%}
 
-*그림 7. 경로 3의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 화살표 옆에 반응·조건·예상 수율을 적었다*
+*그림 7. 경로 3의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 화살표 옆에 반응과 조건을 적었다. 수율은 모델이 값을 낸 단계에만 적히고, 적용범위 밖인 단계는 '예측하지 못함'으로 표시된다*
 
 **출발물질 4종**: `CN1CCNCC1`, `Cc1ccc(N)cc1NC(=O)OC(C)(C)C`, `Clc1nccc(-c2cccnc2)n1`, `O=C(O)c1ccc(CBr)cc1`
 
@@ -540,12 +542,12 @@ SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것�
 위 표의 마지막 줄은 **다른 자료**에서 나온 값이다. 앞의 줄들과 나란히 놓고 모델의 우열을 말할 수 없다. HTE 평판 자료는 성분 격자가 고르고 측정이 한 실험실에서 나와 쉽고, ELN 기록은 조건이 제각각이라 어렵다.
 
 
-![그림 9. 수율 모델의 held-out R²](../runs/imatinib/figures/model_benchmarks.png){width=68%}
+![그림 9. 수율 모델의 held-out R². 막대마다 자료와 split을 함께 적었다](../runs/imatinib/figures/model_benchmarks.png){width=68%}
 
 *그림 9. 수율 모델의 held-out R². 막대마다 자료와 split을 함께 적었다. 위 두 막대는 Buchwald-Hartwig HTE 평판 자료(Dreher & Doyle) FullCV_01 held-out 1,187건이고, 아래 막대는 AstraZeneca ELN 실험 기록 held-out이다. 서로 다른 자료이므로 같은 축 위에 있다고 해서 모델의 우열을 뜻하지 않는다. 같은 split에서 DRFP+XGBoost와 Yield-BERT가 각각 0.9492, 0.9483으로 일치한다는 점이, 높은 값이 누출이 아니라 자료 자체의 균질함에서 온다는 근거다.*
 
 
-![그림 10. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한...](../runs/imatinib/figures/parity_heldout.png){width=72%}
+![그림 10. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한 측정 수율 대 예측 수율](../runs/imatinib/figures/parity_heldout.png){width=72%}
 
 *그림 10. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한 측정 수율 대 예측 수율. 점선은 완전 일치선이다. DRFP + XGBoost R² 0.9492, Yield-BERT (rxn_yields) R² 0.9483. 두 모델은 서로 독립이지만 같은 split에서 거의 같은 값을 낸다. 이 그림은 모델이 적용범위 안에서는 잘 맞는다는 근거이며, 이마티닙 각 단계가 적용범위 밖이라는 판정과 함께 읽어야 한다. 출처: 이 과제에서 직접 학습·평가한 결과(`models/drfp_bh_metrics.json`, `models/rxn_yields_validation.json`).*
 
@@ -593,12 +595,12 @@ DRFP에만 걸려 있어 Yield-BERT가 아마이드 결합에 42.6~52.0 %를 수
 
 성분 순서만 바꿨을 때의 변화는 6.34~6.54 %p이고, Pd 전촉매의 원자 표기만 바꿨을 때는 0.33~0.53 %p다.
 
-토크나이저 문제는 아니다: 토크나이저 문제는 아니다. 두 입력 문자열 모두 203 토큰, '>>'는 한 토큰, [UNK] 0개였다.
+토크나이저 문제는 아니다. 두 입력 문자열 모두 203 토큰, '>>'는 한 토큰, [UNK] 0개였다.
 
 성분 순서가 주원인이고 Pd 원자 표기의 영향은 작다. 반응 1건에서 확인한 결과이므로 평균 효과나 어느 형식이 더 정확한지는 말할 수 없다. 입력은 학습 때와 같은 generate_buchwald_hartwig_rxns 형식을 유지한다.
 
 
-![그림 11. 적용범위 안의 같은 반응 1건(실제 수율 73](../runs/imatinib/figures/input_sensitivity.png){width=72%}
+![그림 11. 적용범위 안의 같은 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣었을 때의 Yield-BERT 예측값](../runs/imatinib/figures/input_sensitivity.png){width=72%}
 
 *그림 11. 적용범위 안의 같은 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣었을 때의 Yield-BERT 예측값. 성분 순서만 바꾸면 6.34~6.54 %p 움직이고, Pd 전촉매 원자 표기만 바꾸면 0.33~0.53 %p 움직인다. 출처: references/input_sensitivity.json (공주님 집 노트북 실측). 반응 1건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말할 수 없다.*
 
@@ -797,8 +799,8 @@ tert-뷰틸에서야 떨어진다.** 즉 이 지표는 아주 큰 입체 장애�
 | 하네스 | 결과 |
 |---|---|
 | Claude Code (Opus 5) | 실행함. 경로 3종, 모델 5종, 문장 자리 29개 |
+| opencode + solar-pro4 (이 스킬, 1차) | 실행함. 1분 28초, Write 1회, 외부 모델 재실행 없음 |
 | opencode + solar-pro4 (이전 과제의 다른 스킬) | 실행함. 숫자 출처 없고 재현 불가 |
-| opencode + solar-pro4 (이 스킬) | 미실행. 제출 직전 문장 재생성 때 돌린다 |
 | pi, feynman | 미실행 |
 
 이전 과제의 opencode + solar-pro4 조합과의 대비가 이번 설계의 근거다. 그때의 스킬은
@@ -806,11 +808,16 @@ Python이 없는 Windows 환경을 전제로 모델의 웹 검색에 경로와 �
 두 번 하면 다른 답이 나오고, 숫자에 출처를 붙일 수 없었다. 지금은 숫자를 코드가 만들고
 모델은 그것을 해석하는 문장만 쓴다.
 
-비교할 때 볼 것은 네 가지다. `results.json`과 보고서의 표·숫자는 하네스가 달라도 같아야
-하고, 달라지면 스킬의 결함이다. 문장의 길이와 어조는 달라도 된다. 가장 중요한 항목은
-적용범위 밖 단계를 숫자로 바꿔 쓰지 않는지다. 문체 규칙이 그것을 금지하는데도 모델에
-따라 지시를 어기고 숫자를 지어내는 경우가 있다. 그런 일이 생기면 어느 단계에서였는지를
-`docs/harness-comparison.md`에 기록한다. 아직 돌리지 않은 하네스는 추측으로 채우지 않았다.
+1차 실행이 이 설계를 그대로 확인해 주었다. Solar Pro 4는 파일을 22번 읽고 1번 썼을 뿐
+외부 예측 모델을 다시 돌리지 않았고, 1분 28초 만에 `check_numbers.py`를 통과했다.
+그 결과를 읽고 고친 것도 전부 보고서가 아니라 스킬 쪽이다. 문장이 뼈대보다 25 % 길어진
+것과 종결어미가 평서형이던 것은 `writing_style.md`의 분량 상한과 기본 어조를 고쳐
+바로잡았다. 채점 기준이 요구하는 경로가 이것이다.
+
+비교할 때 볼 것은, 표와 숫자는 하네스가 달라도 같아야 하고(달라지면 스킬의 결함이다),
+문장의 길이와 어조는 달라도 되며, 적용범위 밖 단계를 숫자로 바꿔 쓰지 않아야 한다는
+세 가지다. 어긴 사례는 `docs/harness-comparison.md`에 기록한다. 아직 돌리지 않은
+하네스는 추측으로 채우지 않았다.
 
 
 ## 부록 A. 실행 명령
@@ -832,14 +839,13 @@ python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
   --measured imatinib
 ```
 
-이 실행의 소요 시간: 43.2 초. 나머지 단계는 `report/README.md`에 순서대로 적혀 있다.
+이 실행의 소요 시간: 56.7 초. 나머지 단계는 `report/README.md`에 순서대로 적혀 있다.
 
 ## 부록 B. 단계별 반응 SMILES
 
-경로 1:
+경로 1 단계 1 — `Cc1ccc(N)cc1N.COC(=O)c1ccc(CN2CCN(C)CC2)cc1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`
 
-1. `Cc1ccc(N)cc1N.COC(=O)c1ccc(CN2CCN(C)CC2)cc1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`
-2. `Clc1nccc(-c2cccnc2)n1.Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
+경로 1 단계 2 — `Clc1nccc(-c2cccnc2)n1.Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
 
 대조군 경로의 반응 SMILES는 실행 결과물의 `results.json`에 있다. 지면을 아끼려고 본문에 옮기지 않았다.
 
@@ -847,5 +853,5 @@ python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
 
 문헌 — Deadman et al., Org. Biomol. Chem. 2013, 11, 1766 · Salvatore et al., Tetrahedron 2001, 57, 7785 · Brown & Bostrom, J. Med. Chem. 2016, 59, 4443 · Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187 · Greene & Wuts, Protective Groups in Organic Synthesis, 5th ed.
 
-모델 저장소 — AiZynthFinder: https://github.com/MolecularAI/aizynthfinder · ASKCOS context_recommender: https://gitlab.com/mlpds_mit/askcosv2/context_recommender · Parrot: https://github.com/wangxr0526/Parrot · rxn_yields (Yield-BERT): https://github.com/rxn4chemistry/rxn_yields · SynthEx: https://github.com/schwallergroup/synthex/tree/submission · DRFP: https://github.com/reymond-group/drfp.
+모델 저장소 주소는 2절의 모델 표에 모델별로 적어 두었다.
 

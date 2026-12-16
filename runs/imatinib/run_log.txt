@@ -13,7 +13,7 @@ loading measured tool output from imatinib
   engine ASKCOS context_recommender       available: POST /api/v2/condition/FP, 단계별 상위 3건 저장 (온도 K → °C 변환)
   engine Parrot                           available: config_inference_use_uspto.yaml, CPU 추론, 단계별 top-15 저장 (온도 미출력)
   engine rxn_yields (Yield-BERT)          available: buchwald_hartwig/FullCV_01_split_2768 체크포인트, 두 단계 모두 적용범위 밖 판정
-  engine SynthEx                          SKIPPED: package not installed (see references/models.md)
+  engine SynthEx                          SKIPPED: 설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음
   engine DRFP                             available: Buchwald-Hartwig HTE (Dreher & Doyle) / FullCV_01 held-out: R2=0.9492 RMSE=6.216%
   route 2: 3 steps, estimating yields
   route 3: 4 steps, estimating yields

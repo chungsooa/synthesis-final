@@ -1,6 +1,6 @@
 # Evidence pack: 이마티닙
 
-Generated 2026-12-16T13:51:02Z by the `synthesis-route-report` skill.
+Generated 2026-12-16T18:28:48Z by the `synthesis-route-report` skill.
 Every number below carries its source. Numbers labelled `reaction-class prior` or
 `knowledge-base` are literature-typical values, not model output.
 
@@ -21,7 +21,7 @@ Every number below carries its source. Numbers labelled `reaction-class prior` o
 | ASKCOS context_recommender | 반응 조건 | used | https://gitlab.com/mlpds_mit/askcosv2/context_recommender |
 | Parrot | 반응 조건 | used | https://github.com/wangxr0526/Parrot |
 | rxn_yields (Yield-BERT) | 산출율 | used | https://github.com/rxn4chemistry/rxn_yields |
-| SynthEx | agentic route planning for complex targets | not used - package not installed (see references/models.md) | https://github.com/schwallergroup/synthex/tree/submission |
+| SynthEx | 복잡한 표적에 대한 에이전트형 경로 탐색 | not used - 설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음 | https://github.com/schwallergroup/synthex/tree/submission |
 | DRFP | differential reaction fingerprint + gradient boosting yield model | used | https://github.com/reymond-group/drfp |
 
 Route search engine: `offline-template-planner` (48 curated retro templates, stock model `surrogate-heuristic`, max depth 7, 6408 expansions).

@@ -17,7 +17,7 @@
     "stereocentres": 0,
     "inchikey": "KTUFNOKKBVMGRW-UHFFFAOYSA-N"
   },
-  "generated_at": "2026-12-16T13:51:02Z",
+  "generated_at": "2026-12-16T18:28:48Z",
   "environment": {
     "python": "3.13.18",
     "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
@@ -53,10 +53,10 @@
     },
     {
       "name": "SynthEx",
+      "role": "복잡한 표적에 대한 에이전트형 경로 탐색",
       "github": "https://github.com/schwallergroup/synthex/tree/submission",
-      "role": "agentic route planning for complex targets",
       "available": false,
-      "detail": "package not installed (see references/models.md)"
+      "detail": "설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음"
     },
     {
       "name": "DRFP",
@@ -1379,5 +1379,5 @@
       }
     }
   ],
-  "runtime_seconds": 43.2
+  "runtime_seconds": 56.7
 }

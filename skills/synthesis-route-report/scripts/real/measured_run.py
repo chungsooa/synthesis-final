@@ -271,6 +271,21 @@ def load_conditions(root: str) -> list[dict[str, Any]]:
 # yields
 
 
+def load_tool_status(root: str) -> list[dict[str, Any]]:
+    """Each tool's state **on the machine the tools actually ran on**.
+
+    The pipeline's own probe can only see this container, where a tool may be
+    absent for reasons that have nothing to do with the run being reported.
+    Reporting "package not installed" next to a section that describes an
+    offline demo passing on the user's laptop is a contradiction, so when this
+    file is present its wording wins for the tools it covers.
+    """
+    path = os.path.join(root, "tool_status.json")
+    if not os.path.exists(path):
+        return []
+    return _read_json(path).get("tools", [])
+
+
 def load_yield_bert(root: str) -> dict[str, Any]:
     return _read_json(os.path.join(root, "raw", "yieldbert_route_results.json"))
 

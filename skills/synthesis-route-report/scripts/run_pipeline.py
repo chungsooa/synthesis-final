@@ -323,6 +323,14 @@ def _measured_engines(summary: dict[str, Any], root: str) -> list[dict[str, Any]
          "github": "https://github.com/rxn4chemistry/rxn_yields",
          "available": True,
          "detail": "buchwald_hartwig/FullCV_01_split_2768 체크포인트, 두 단계 모두 적용범위 밖 판정"},
+    ] + [
+        # A tool that was installed and exercised on the user's machine but
+        # never run on the target: `available` stays False, and the detail is
+        # the laptop's own wording rather than this container's probe.
+        {"name": t["name"], "role": t["role"], "github": t["github"],
+         "available": bool(t.get("ran_on_target")),
+         "detail": t["status_ko"]}
+        for t in measured_run.load_tool_status(root)
     ]
 
 
@@ -362,7 +370,7 @@ def run(smiles: str, name: str, outdir: str, max_depth: int, max_routes: int,
         # name the tool slightly differently ("ASKCOSv2 context_recommender"
         # against "ASKCOS context_recommender"), so the match is on the role
         # plus a keyword, not on the full name.
-        superseded = {"aizynthfinder", "askcos", "parrot", "rxn_yields"}
+        superseded = {"aizynthfinder", "askcos", "parrot", "rxn_yields", "synthex"}
 
         def key(row: dict[str, Any]) -> str | None:
             low = row["name"].lower()

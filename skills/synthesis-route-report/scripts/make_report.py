@@ -23,10 +23,37 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
 from typing import Any
 
 SLOT = "<!-- WRITE: {hint} -->"
+
+
+def _subject(word: str) -> str:
+    """Attach the right Korean subject particle to a name.
+
+    Printing "SynthEx은(는)" in a submitted report looks like a template that
+    was never finished, so the particle is chosen from the last character:
+    a final consonant takes 은, otherwise 는.  A name ending in a Latin letter
+    is judged by how that letter is read in Korean.
+    """
+    last = word.strip()[-1:]
+    if not last:
+        return word
+    code = ord(last)
+    if 0xAC00 <= code <= 0xD7A3:
+        has_final = (code - 0xAC00) % 28 != 0
+    elif last.isalpha() and last.isascii():
+        # Only these letters are read with a final consonant in Korean:
+        # l 엘, m 엠, n 엔, r 알.  The rest end in a vowel when spelled out
+        # (x 엑스, s 에스, t 티, p 피, f 에프, k 케이 …).
+        has_final = last.lower() in "lmnr"
+    elif last.isdigit():
+        has_final = last in "0136780"
+    else:
+        return f"{word}은(는)"
+    return word + ("은" if has_final else "는")
 
 
 def _condition_blocks(cond: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
@@ -109,7 +136,9 @@ def _sensitivity_table() -> list[str]:
         f"{eff['component_order'][1]} %p이고, Pd 전촉매의 원자 표기만 바꿨을 때는 "
         f"{eff['pd_notation'][0]}~{eff['pd_notation'][1]} %p다.",
         "",
-        f"토크나이저 문제는 아니다: {sens['tokenizer_check']['note']}",
+        # The note already states this in full; prefixing it repeated the
+        # sentence verbatim in the report.
+        sens["tokenizer_check"]["note"],
         "",
         sens["conclusion"],
     ]
@@ -163,9 +192,19 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
 
     def figure(path: str, caption: str, width: str = "85%") -> None:
         fig[0] += 1
-        alt = caption.split(".")[0].strip()
-        if len(alt) > 70:
-            alt = alt[:67] + "..."
+        # The alt text is the caption's first sentence.  Cutting mid-word left
+        # figures labelled with a broken fragment, so a long one is cut at the
+        # last space before the limit and gets a proper ellipsis.
+        # Split on sentence ends, not on every period: a caption that opens
+        # with "실제 수율 73.14 %" was being cut inside the number.
+        alt = re.split(r"(?<=[가-힣a-zA-Z%)])\.(?:\s|$)", caption, maxsplit=1)[0].strip()
+        # 100 chars, not 70: a complete first sentence reads better than a
+        # truncated one, and every caption's first sentence fits under it.
+        if len(alt) > 100:
+            cut = alt[:100]
+            if " " in cut[60:]:
+                cut = cut[:cut.rfind(" ")]
+            alt = cut.rstrip(" ,·") + " …"
         a("")
         # Explicit widths: the report has a 20-page ceiling, and images placed
         # at their natural pixel size blow straight through it.
@@ -237,17 +276,34 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a("")
     a("| 모델 | 역할 | 이번 실행에서의 상태 | GitHub |")
     a("|---|---|---|---|")
+    # A long status sentence wraps the table into several lines, so the cell
+    # carries a short form and the full wording follows under the table.
+    details: list[tuple[str, str]] = []
     for e in results["engines"]:
-        status = "**사용함**" if e["available"] else f"미사용 — {e['detail']}"
+        if e["available"]:
+            status = "**사용함**"
+        else:
+            full = e["detail"]
+            short = e.get("short_detail") or (
+                full if len(full) <= 40 else full.split(",")[0].split(" —")[0] + " …")
+            status = f"미수행 — {short}"
+            if short != full:
+                details.append((e["name"], full))
         a(f"| {e['name']} | {e['role']} | {status} | {e['github']} |")
     a("")
     used = [e["name"] for e in results["engines"] if e["available"]]
     unused = [e["name"] for e in results["engines"] if not e["available"]]
-    a(f"이번 실행에서 실제로 동작한 모델은 {', '.join(used) if used else '없음'}이다. "
-      f"{', '.join(unused)}은(는) 위 표의 사유로 실행되지 않았다."
-      if unused else
-      f"이번 실행에서는 {', '.join(used)}이(가) 모두 동작했다.")
+    if unused:
+        a(f"이번 실행에서 실제로 동작한 모델은 "
+          f"{', '.join(used) if used else '없음'}이다. "
+          f"{_subject(', '.join(unused))} 위 표의 사유로 목표 분자에 돌리지 못했다.")
+    else:
+        a(f"이번 실행에서는 {', '.join(used)} 모두 동작했다.")
     a("")
+    for name, full in details:
+        a(f"- **{name}** 상태(공주님 노트북 기준): {full}")
+    if details:
+        a("")
     s = results["search"]
     ms = results.get("measured_search")
     if ms:
@@ -317,7 +373,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         if route["figures"].get("tree"):
             figure(route["figures"]["tree"],
                    f"경로 {route['rank']}의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 "
-                   "화살표 옆에 반응·조건·예상 수율을 적었다", width="78%")
+                   "화살표 옆에 반응과 조건을 적었다. 수율은 모델이 값을 낸 단계에만 "
+                   "적히고, 적용범위 밖인 단계는 '예측하지 못함'으로 표시된다",
+                   width="78%")
         a(f"**출발물질 {len(route['starting_materials'])}종**: "
           + ", ".join(f"`{x}`" for x in route["starting_materials"]))
         a("")
@@ -739,11 +797,12 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     for route in results["routes"]:
         if route["rank"] != 1:
             continue
-        a(f"경로 {route['rank']}:")
-        a("")
+        # Not a numbered list: a reaction SMILES is one unbreakable code span,
+        # so pandoc leaves the list marker alone on its own line and the
+        # appendix costs two extra lines against the 20-page ceiling.
         for st in route["steps"]:
-            a(f"{st['index']}. `{st['reaction_smiles']}`")
-        a("")
+            a(f"경로 {route['rank']} 단계 {st['index']} — `{st['reaction_smiles']}`")
+            a("")
     if len(results["routes"]) > 1:
         a("대조군 경로의 반응 SMILES는 실행 결과물의 `results.json`에 있다. "
           "지면을 아끼려고 본문에 옮기지 않았다.")
@@ -758,11 +817,10 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                 seen.append(st["refs"])
     a("문헌 — " + " · ".join(r.rstrip(".") for r in seen) + ".")
     a("")
-    # The repository links go in one paragraph rather than a list: eleven loose
-    # list items were spilling onto a page of their own.
-    a("모델 저장소 — "
-      + " · ".join(f"{e['name']}: {e['github']}" for e in results["engines"])
-      + ".")
+    # The six repository URLs are already in the model table of section 2, with
+    # each model's role beside it.  Repeating them here cost four lines and
+    # pushed the report past its 20-page ceiling, so this points there instead.
+    a("모델 저장소 주소는 2절의 모델 표에 모델별로 적어 두었다.")
     a("")
 
     _write(L, out_path)

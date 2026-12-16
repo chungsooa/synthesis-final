@@ -277,3 +277,27 @@ Pd 전촉매의 원자 대괄호를 정규화하면 0.3~0.5 %p만 움직인다. 
 - 원문 사유: package not installed (see references/models.md)
 - 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
 
+
+## 이마티닙 — 2026-12-16T14:31:07Z
+
+대상 SMILES: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
+
+### SynthEx — 미실행
+
+- 역할: 복잡한 표적에 대한 에이전트형 경로 탐색
+- 저장소: https://github.com/schwallergroup/synthex/tree/submission
+- 원문 사유: 설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음
+- 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
+
+
+## 이마티닙 — 2026-12-16T18:28:48Z
+
+대상 SMILES: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
+
+### SynthEx — 미실행
+
+- 역할: 복잡한 표적에 대한 에이전트형 경로 탐색
+- 저장소: https://github.com/schwallergroup/synthex/tree/submission
+- 원문 사유: 설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음
+- 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
+
