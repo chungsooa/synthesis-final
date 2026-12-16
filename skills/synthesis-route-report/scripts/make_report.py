@@ -29,6 +29,61 @@ from typing import Any
 SLOT = "<!-- WRITE: {hint} -->"
 
 
+def _condition_blocks(cond: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Condition tables for one step, one per tool that produced them.
+
+    The brief is explicit that ASKCOS and Parrot results go side by side and are
+    never merged into one ranking: where they disagree, the disagreement is
+    itself a result.
+    """
+    blocks: list[tuple[str, dict[str, Any]]] = []
+    if "askcos" in cond:
+        blocks.append(("ASKCOS context_recommender", cond["askcos"]))
+    if "parrot" in cond:
+        blocks.append(("Parrot", cond["parrot"]))
+    if not blocks:
+        blocks.append(("내장 지식베이스",
+                       {"rows": cond.get("conditions", []), "note": None}))
+    return blocks
+
+
+def _sensitivity_table() -> list[str]:
+    """The measured effect of input spelling on the yield model.
+
+    The numbers come from `references/input_sensitivity.json`, which records a
+    2x2 run made on the user's own machine: component order crossed with Pd
+    atom notation, on one reaction that is inside the applicability domain.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "..", "references", "input_sensitivity.json")
+    if not os.path.exists(path):
+        return ["입력 민감도 측정 파일이 없다. 이 절은 비워 둔다."]
+    with open(path, encoding="utf-8") as fh:
+        sens = json.load(fh)
+    out = [
+        f"체크포인트 `{sens['checkpoint']}`로, 적용범위 안의 같은 반응 1건"
+        f"(실제 수율 {sens['measured_yield_percent']} %)을 네 가지로 적어 넣은 결과다.",
+        "",
+        "| 성분 순서 | Pd 표기 | 예측 수율 |",
+        "|---|---|---|",
+    ]
+    for g in sens["grid"]:
+        out.append(f"| {g['component_order']} | {g['pd_notation']} "
+                   f"| {g['predicted_percent']} % |")
+    eff = sens["effect_percentage_points"]
+    out += [
+        "",
+        f"성분 순서만 바꿨을 때의 변화는 {eff['component_order'][0]}~"
+        f"{eff['component_order'][1]} %p이고, Pd 전촉매의 원자 표기만 바꿨을 때는 "
+        f"{eff['pd_notation'][0]}~{eff['pd_notation'][1]} %p다.",
+        "",
+        f"토크나이저 문제는 아니다: {sens['tokenizer_check']['note']}",
+        "",
+        sens["conclusion"],
+    ]
+    return out
+
+
 def slot(hint: str) -> str:
     return (f"{SLOT.format(hint=hint)}\n"
             f"> **[작성 필요]** {hint}\n")
@@ -66,11 +121,12 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     figures = figures or {}
     WIDTHS = {
         "engine_status": "100%",
-        "yield_vs_literature": "75%",
-        "applicability": "80%",
-        "temperature_vs_phase": "85%",
-        "model_benchmarks": "72%",
-        "parity": "85%",
+        "yield_vs_literature": "68%",
+        "applicability": "72%",
+        "temperature_vs_phase": "80%",
+        "model_benchmarks": "68%",
+        "parity": "72%",
+        "input_sensitivity": "72%",
     }
 
     def figure(path: str, caption: str, width: str = "85%") -> None:
@@ -154,9 +210,18 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
       f"이번 실행에서는 {', '.join(used)}이(가) 모두 동작했다.")
     a("")
     s = results["search"]
-    a(f"경로 탐색 엔진: `{s['engine']}` (템플릿 {s['n_templates']}종, "
-      f"재고 모형 `{s['stock_model']}`, 최대 깊이 {s['max_depth']}, "
-      f"확장 {s['expansions']}회).")
+    ms = results.get("measured_search")
+    if ms:
+        a(f"경로 탐색은 두 가지로 했다. 주 결과는 **{ms['engine']} {ms['version']}**를 "
+          f"실제로 돌린 것이고(명령: `{ms['command']}`, 재고 `{ms['stock']}`), "
+          "대조군은 모델 가중치 없이 돌아가는 내장 템플릿 플래너다"
+          f"(`{s['engine']}`, 템플릿 {s['n_templates']}종, "
+          f"재고 모형 `{s['stock_model']}`, 최대 깊이 {s['max_depth']}, "
+          f"확장 {s['expansions']}회).")
+    else:
+        a(f"경로 탐색 엔진: `{s['engine']}` (템플릿 {s['n_templates']}종, "
+          f"재고 모형 `{s['stock_model']}`, 최대 깊이 {s['max_depth']}, "
+          f"확장 {s['expansions']}회).")
     a("")
     a(slot("돌지 않은 모델이 보고서에 미친 영향을 한 문단으로. "
            "docs/failures.md의 내용을 요약할 것."))
@@ -178,40 +243,86 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     # ---------------------------------------------------------------- 3
     a("## 3. 합성 경로")
     a("")
+    if any(r.get("measured") for r in results["routes"]):
+        ms = results.get("measured_search") or {}
+        raw, log = ms.get("from_raw_file", {}), ms.get("from_run_log", {})
+        score = raw.get("top_state_score")
+        a(f"경로 1은 **AiZynthFinder {ms.get('version', '')}를 실제로 돌려 얻은 결과**이고, "
+          "경로 2 이하는 모델 가중치 없이도 돌아가는 내장 템플릿 플래너의 결과다. "
+          "두 쪽을 합치지 않고 나란히 싣는다.")
+        a("")
+        a("| 항목 | 값 | 출처 |")
+        a("|---|---|---|")
+        a(f"| 찾은 경로 수 | {log.get('n_routes', '미확인')}종 | 실행 기록 |")
+        a(f"| 그중 해결된 경로 | {log.get('n_solved_routes', '미확인')}종 | 실행 기록 |")
+        a(f"| 저장된 상위 트리 | {raw.get('trees_saved', '미확인')}종 (전부 해결) "
+          "| `imatinib/raw/aizynth_imatinib.json.gz` |")
+        score_text = f"{score:.3f}" if isinstance(score, (int, float)) else "미확인"
+        a(f"| 상위 경로 state score | {score_text} "
+          "| `imatinib/raw/aizynth_imatinib.json.gz` |")
+        a(f"| 상위 경로 전구체 | {raw.get('top_route_n_precursors', '미확인')}종 "
+          f"(재고 {raw.get('top_route_n_precursors_in_stock', '미확인')}종) "
+          "| 같은 파일 |")
+        a(f"| 재고 모형 | {ms.get('stock', '미확인')} | 같은 파일 |")
+        a("")
+        a(slot("AiZynthFinder가 찾은 경로가 왜 그럴듯한지 한 문단. "
+               "state score와 전구체 재고 여부를 근거로 쓸 것."))
+        a("")
     for route in results["routes"]:
-        a(f"### 3.{route['rank']} 경로 {route['rank']} — {route['n_steps']}단계")
+        tag = ("AiZynthFinder 실측" if route.get("measured")
+               else "내장 템플릿 플래너")
+        a(f"### 3.{route['rank']} 경로 {route['rank']} — {route['n_steps']}단계 ({tag})")
         a("")
         a(slot(f"경로 {route['rank']}의 전략을 한 문단으로. "
                "몇 단계이고 어떤 순서로 골격을 세우는지."))
         if route["figures"].get("tree"):
             figure(route["figures"]["tree"],
                    f"경로 {route['rank']}의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 "
-                   "화살표 옆에 반응·조건·예상 수율을 적었다")
+                   "화살표 옆에 반응·조건·예상 수율을 적었다", width="78%")
         a(f"**출발물질 {len(route['starting_materials'])}종**: "
           + ", ".join(f"`{x}`" for x in route["starting_materials"]))
         a("")
         if route["rank"] == 1 and route["figures"]["structures"].get("starting_materials"):
             figure(route["figures"]["structures"]["starting_materials"],
                    f"경로 {route['rank']}의 출발물질", width="70%")
-        a("| 단계 | 반응 | 반응군 | 템플릿 신뢰도 |")
-        a("|---|---|---|---|")
-        for st in route["steps"]:
-            a(f"| {st['index']} | {st['template_name']} | `{st['rxn_class']}` "
-              f"| {st['template_reliability']} |")
+        if route.get("measured"):
+            a("| 단계 | 반응 | 반응군 | 확장 정책 확률 | AiZynth 자체 분류 |")
+            a("|---|---|---|---|---|")
+            for st in route["steps"]:
+                a(f"| {st['index']} | {st['template_name']} | `{st['rxn_class']}` "
+                  f"| {st['policy_probability']:.4f} | {st['aizynth_reaction_class']} |")
+            a("")
+            a("반응군 열은 이 스킬이 변환을 읽고 붙인 분류다. AiZynthFinder의 자체 "
+              "분류기는 두 단계 모두 `0.0 Unrecognized`를 돌려주었으므로, 반응군 이름을 "
+              "AiZynthFinder가 말한 것처럼 적지 않는다.")
+            a("")
+        else:
+            a("| 단계 | 반응 | 반응군 | 템플릿 신뢰도 |")
+            a("|---|---|---|---|")
+            for st in route["steps"]:
+                a(f"| {st['index']} | {st['template_name']} | `{st['rxn_class']}` "
+                  f"| {st['template_reliability']} |")
+            a("")
+        a("각 단계의 반응 SMILES는 부록 B에 있다.")
         a("")
-        a("각 단계의 반응 SMILES는 부록 C에 있다.")
-        a("")
+        if not route.get("measured"):
+            # A cross-check route gets its evidence in one compact list rather
+            # than a subsection per step.  The tree above already shows the
+            # sequence, and the 20-page limit is the binding constraint.
+            for i, st in enumerate(route["steps"]):
+                a(f"- **단계 {st['index']}** 근거: {st['note']} (문헌: {st['refs']}; "
+                  f"반응식 이미지 `{_rel(route['figures']['steps'][i]['path'], base)}`)")
+            a("")
+            a(slot(f"경로 {route['rank']}의 각 단계에서 무엇이 무엇을 공격해 어떤 결합이 "
+                   "생기는지를 한 문단으로. 단계마다 한두 문장이면 된다."))
+            a("")
+            continue
         for i, st in enumerate(route["steps"]):
             a(f"#### 단계 {st['index']}: {st['template_name']}")
             a("")
-            if route["rank"] == 1:
-                figure(route["figures"]["steps"][i]["path"],
-                       f"경로 {route['rank']} 단계 {st['index']}. {st['template_name']}",
-                       width="80%")
-            else:
-                a(f"반응식 이미지: `{_rel(route['figures']['steps'][i]['path'], base)}` "
-                  "(지면 관계로 본문에는 싣지 않았다. 경로 전체는 위 트리에 있다.)")
-                a("")
+            figure(route["figures"]["steps"][i]["path"],
+                   f"경로 {route['rank']} 단계 {st['index']}. {st['template_name']}",
+                   width="72%")
             a(f"- 화학적 근거: {st['note']}")
             a(f"- 문헌: {st['refs']}")
             a("")
@@ -224,7 +335,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         a("| 경로 | 단계 수 | 평균 템플릿 신뢰도 | 전체 예상 수율 | 출발물질 수 |")
         a("|---|---|---|---|---|")
         for r in results["routes"]:
-            a(f"| {r['rank']} | {r['n_steps']} | {r['mean_template_reliability']} "
+            rel = ("— (AiZynth 실측)" if r.get("measured")
+                   else r["mean_template_reliability"])
+            a(f"| {r['rank']} | {r['n_steps']} | {rel} "
               f"| {r['yields']['overall_percent']} % | {len(r['starting_materials'])} |")
         a("")
         a(slot("어느 경로를 추천하는지와 그 이유. 단계 수, 전체 수율, "
@@ -237,18 +350,61 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     for route in results["routes"]:
         a(f"### 4.{route['rank']} 경로 {route['rank']}의 조건")
         a("")
+        if route.get("measured") and route["conditions"]:
+            first = route["conditions"][0]
+            a(f"출처: {first['source']}. 두 모형의 순위는 각자의 것이고 하나로 합치지 "
+              "않았다. 모형 열이 어느 쪽의 순위인지를 가리킨다.")
+            a("")
+            for _tool, block in _condition_blocks(first):
+                if block.get("note"):
+                    a(f"- {_tool}: {block['note']}")
+            a("")
         for i, st in enumerate(route["steps"]):
             cond = route["conditions"][i]
+            if route.get("measured"):
+                a(f"**단계 {st['index']} — {st['template_name']}**")
+                a("")
+                a("| 모형 | 순위 | 시약 | 촉매 | 염기 | 용매 | 온도 (°C) |")
+                a("|---|---|---|---|---|---|---|")
+                for tool, block in _condition_blocks(cond):
+                    short = tool.split()[0]
+                    for j, c in enumerate(block["rows"], 1):
+                        a(f"| {short} | {j} | {c['reagent']} | {c['catalyst']} "
+                          f"| {c['base']} | {c['solvent']} | {c['temperature_c']} |")
+                a("")
+                for n in cond["notes"]:
+                    a(f"- 주의: {n}")
+                for al in cond["alerts"]:
+                    a(f"- 기질 경고: {al}")
+                a("")
+                continue
             a(f"**단계 {st['index']} — {st['template_name']}** "
               f"(출처: {cond['source']})")
             a("")
-            a("| 순위 | 시약 | 촉매 | 염기 | 용매 | 온도 (°C) | 시간 (h) | 분위기 |")
-            a("|---|---|---|---|---|---|---|---|")
-            for j, c in enumerate(cond["conditions"], 1):
-                a(f"| {j} | {c['reagent']} | {c['catalyst']} | {c['base']} | {c['solvent']} "
-                  f"| {c['temperature_c']} | {c['time_h']} | {c['atmosphere']} |")
-            a("")
-            for c in cond["conditions"]:
+            blocks = _condition_blocks(cond)
+            # The measured route carries the full ranking from each tool.  The
+            # cross-check routes get their top entry only: their conditions come
+            # from the built-in knowledge base, not from a model run, and the
+            # report has a 20-page limit to keep.
+            limit = None if route.get("measured") else 1
+            for tool, block in blocks:
+                if len(blocks) > 1:
+                    a(f"*{tool}*")
+                    a("")
+                a("| 순위 | 시약 | 촉매 | 염기 | 용매 | 온도 (°C) | 시간 (h) | 분위기 |")
+                a("|---|---|---|---|---|---|---|---|")
+                for j, c in enumerate(block["rows"][:limit], 1):
+                    a(f"| {j} | {c['reagent']} | {c['catalyst']} | {c['base']} | {c['solvent']} "
+                      f"| {c['temperature_c']} | {c['time_h']} | {c['atmosphere']} |")
+                a("")
+                if block.get("note"):
+                    a(f"- {block['note']}")
+                    a("")
+                if limit and len(block["rows"]) > limit:
+                    a(f"- 2순위 이하 {len(block['rows']) - limit}건은 "
+                      "`runs/<대상>/evidence.md`에 있다.")
+                    a("")
+            for c in (cond.get("conditions", []) if route.get("measured") else []):
                 if c.get("rationale"):
                     a(f"- 선택 근거: {c['rationale']}")
             for n in cond["notes"]:
@@ -289,6 +445,20 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             a(slot("예측 수율과 문헌 수율이 어긋나는 단계를 짚고 그 이유를 쓸 것. "
                    "이탈기나 촉매가 문헌과 다른 단계는 수치를 직접 비교하면 안 된다는 점도 함께."))
             a("")
+        if not route.get("measured"):
+            verdicts = []
+            for i, st in enumerate(route["steps"]):
+                ests = route["yields"]["per_step"][i]["estimates"]
+                drfp = next((e for e in ests if e["source"].startswith("drfp")), None)
+                verdicts.append(bool(drfp and drfp.get("applicability", {}).get("in_domain")))
+            if not any(verdicts):
+                a(f"이 경로의 {len(verdicts)}단계도 모두 적용범위 밖이다. "
+                  "단계별 판정 수치는 `runs/<대상>/results.json`에 있다.")
+                a("")
+                a(slot("적용범위 판정 결과를 한 문단으로 해설. "
+                       "반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것."))
+                a("")
+                continue
         a("#### 적용범위 판정")
         a("")
         a("| 단계 | 성분 구성 검사 | 최대 Tanimoto | 판정 |")
@@ -306,6 +476,33 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             a(f"| {st['index']} | {comp_text} | {drfp.get('nearest_training_tanimoto')} "
               f"| {'적용범위 내' if app.get('in_domain') else '적용범위 밖 — 예측하지 못함'} |")
         a("")
+        if route.get("measured"):
+            a("")
+            a("**실제로 돌린 수율 모델이 무엇을 돌려주었는가**")
+            a("")
+            a("| 단계 | 모델 | 원시 출력 | 보고서에 수율로 썼는가 | 사유 |")
+            a("|---|---|---|---|---|")
+            for i, st in enumerate(route["steps"]):
+                for est in route["yields"]["per_step"][i]["estimates"]:
+                    if est["source"] == "reaction-class prior":
+                        continue
+                    raw = est.get("raw_value_percent")
+                    raw_text = f"{raw:.1f} %" if isinstance(raw, (int, float)) else "없음"
+                    used = "아니오" if est.get("not_predicted") else "예"
+                    # The reason goes in a narrow table cell, so it is cut at
+                    # the first sentence.  The full text stays in results.json
+                    # and in the applicability table above.
+                    why = (est.get("penalties") or [est.get("comment", "")])[0]
+                    why = why.split(". ")[0].rstrip(".")
+                    if len(why) > 70:
+                        why = why[:68].rstrip() + "…"
+                    a(f"| {st['index']} | {est['source']} | {raw_text} | {used} | {why} |")
+            a("")
+            a("원시 출력 열의 값은 **수율이 아니다.** 적용범위 밖에서 모델이 그래도 "
+              "내놓은 숫자이며, 그 숫자를 수율로 옮겨 적지 않았다는 사실을 남기려고 "
+              "싣는다. 두 모델 모두 Buchwald-Hartwig HTE 격자로만 학습했으므로 "
+              "같은 게이트를 지난다.")
+            a("")
         if route["rank"] == 1:
             evidence_figure("applicability")
         a(slot("적용범위 판정 결과를 한 문단으로 해설. "
@@ -331,7 +528,20 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a(slot("docs/failures.md 의 항목을 정리. 무엇이 / 어느 단계에서 / 원문 오류 / "
            "보고서에서 빠진 내용 / 대안 순으로."))
     a("")
-    a("### 6.3 구조적 한계")
+    a("### 6.3 입력 표기에 대한 민감도")
+    a("")
+    for line in _sensitivity_table():
+        a(line)
+    a("")
+    evidence_figure("input_sensitivity")
+    a(slot("위 표와 그림을 해설. 같은 반응, 같은 체크포인트인데 입력 문자열을 "
+           "어떻게 적느냐에 따라 예측값이 움직인다는 사실과, 그 원인이 성분 순서지 "
+           "원자 표기가 아니라는 점을 쓸 것. 반응 한 건의 결과이므로 평균 효과나 "
+           "어느 표기가 더 정확한지는 말하지 말 것. 토크나이저 문제가 아님을 확인한 "
+           "사실도 함께 쓸 것."))
+    a("")
+
+    a("### 6.4 구조적 한계")
     a("")
     a(slot("최소한 다음을 다룰 것: 템플릿 기반 탐색의 범위 한계, "
            "재고 모형이 실제 카탈로그가 아니라는 점, 수율 모델의 좁은 적용범위, "
@@ -411,15 +621,30 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
 
     a("## 부록 A. 실행 명령")
     a("")
+    ms = results.get("measured_search")
+    if ms:
+        a("경로 탐색 (집 노트북 WSL, conda `aizynth-env`):")
+        a("")
+        a("```bash")
+        a(ms["command"])
+        a("```")
+        a("")
+        a("조건·수율 모형의 호출 경로와 체크포인트는 `SKILL.md`의 3절 표에 있다. "
+          "원본 출력은 `imatinib/raw/`에 그대로 두었다.")
+        a("")
+    a("보고서 생성 (저장소 최상위에서):")
+    a("")
     a("```bash")
-    a(f"python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \\")
+    a("python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \\")
     a(f"  --smiles \"{t.get('smiles', t['input_smiles'])}\" \\")
-    a(f"  --name \"{results['name']}\" --out {run_dir}")
+    a(f"  --name \"{results['name']}\" --out runs/{os.path.basename(run_dir.rstrip('/'))} \\")
+    a("  --measured imatinib")
     a("```")
     a("")
-    a(f"전체 실행 시간: {results['runtime_seconds']} 초")
+    a(f"이 실행의 소요 시간: {results['runtime_seconds']} 초. "
+      "나머지 단계는 `report/README.md`에 순서대로 적혀 있다.")
     a("")
-    a("## 부록 C. 단계별 반응 SMILES")
+    a("## 부록 B. 단계별 반응 SMILES")
     a("")
     for route in results["routes"]:
         a(f"경로 {route['rank']}:")
@@ -428,7 +653,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             a(f"{st['index']}. `{st['reaction_smiles']}`")
         a("")
 
-    a("## 부록 B. 참고 문헌")
+    a("## 부록 C. 참고 문헌")
     a("")
     seen: set[str] = set()
     for route in results["routes"]:

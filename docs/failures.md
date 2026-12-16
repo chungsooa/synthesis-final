@@ -144,3 +144,124 @@ git clone https://github.com/wangxr0526/Parrot    # 성공 (131 MB)
   적용범위 밖이면 `value_percent`를 비우고 원래 숫자는 `raw_value_percent`에 남긴다.
   감사할 수 있도록 지우지는 않되, 아래 단계에서 인용할 수 없게 했다.
 - 회귀 테스트 `test_applicability_gate_binds_every_yield_model`을 추가했다.
+
+## 이마티닙 — 2026-12-16T09:46:33Z
+
+대상 SMILES: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
+
+### SynthEx — 미실행
+
+- 역할: agentic route planning for complex targets
+- 저장소: https://github.com/schwallergroup/synthex/tree/submission
+- 원문 사유: package not installed (see references/models.md)
+- 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
+
+### ASKCOSv2 context_recommender — 미실행
+
+- 역할: reaction condition recommendation
+- 저장소: https://gitlab.com/mlpds_mit/askcosv2/context_recommender
+- 원문 사유: ASKCOS_CONTEXT_URL not set; start the context_recommender container
+- 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
+
+
+## 이마티닙 — 2026-12-16T09:47:52Z
+
+대상 SMILES: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
+
+### SynthEx — 미실행
+
+- 역할: agentic route planning for complex targets
+- 저장소: https://github.com/schwallergroup/synthex/tree/submission
+- 원문 사유: package not installed (see references/models.md)
+- 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
+
+
+## 이마티닙 — 2026-12-16T09:51:44Z
+
+대상 SMILES: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
+
+### SynthEx — 미실행
+
+- 역할: agentic route planning for complex targets
+- 저장소: https://github.com/schwallergroup/synthex/tree/submission
+- 원문 사유: package not installed (see references/models.md)
+- 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
+
+
+---
+
+## 실행 시도 상세 기록 — 2026-12-16, 집 노트북 WSL (Ubuntu)
+
+위 2026-12-15 기록의 실패 네 건 중 셋은 작업 컨테이너의 호스트 차단이 원인이었다.
+집 노트북에서는 그 호스트들에 접근할 수 있어 다시 시도했고, 세 건이 풀렸다.
+한 건은 여전히 실패다.
+
+### AiZynthFinder — 해결, 실행 성공
+
+- 환경: conda `aizynth-env`, WSL Ubuntu, CPU
+- 설치: `aizynthfinder==4.4.1` 직접 설치. 기본 설치는 numpy 1.26.4와 충돌해서
+  `pyarrow==18.1.0`, `dask==2026.8.0`으로 맞춰야 풀렸다.
+- 가중치: Zenodo 대신 수업 자료 `aizynthfinder-course-assets.zip`을 Google Drive에서
+  받아 `~/aizynth_data/data`에 풀고 `~/aizynth_data/config.yml`에 절대경로로 적었다.
+- 명령: `aizynthcli --config ~/aizynth_data/config.yml --smiles "<이마티닙 SMILES>"`
+- 결과: 경로 102종 중 86종 해결, 상위 경로 2단계, 전구체 3종 전부 ZINC 재고에 있음,
+  state score 0.994. 원본 출력은 `imatinib/raw/aizynth_imatinib.json.gz`.
+- 함정: 출력 파일 이름이 `.json.gz`인데 실제로는 압축되지 않은 JSON이다.
+  `gzip.open`으로 열면 `BadGzipFile`이 난다. 앞 2바이트를 보고 여는 쪽을 고르면 된다.
+
+### ASKCOS context_recommender — 해결, 실행 성공
+
+- 환경: conda `context-env`, `uvicorn app.main:app --port 9901`
+- 가중치: `scripts/download_trained_models.sh`
+- 호출: `POST /api/v2/condition/FP`, 단계별 상위 3건 저장
+- 함정: 온도 단위가 켈빈이다. 성분 양(`amt`)에는 단위가 없다. 시간과 분위기는 내지 않는다.
+- 원본 출력: `imatinib/raw/askcos_raw.json`
+
+### Parrot — 해결, 실행 성공
+
+- 환경: conda `parrot_cpu_env`
+- 가중치: `preprocess_script/download_data.py` (gdown)
+- 명령: `python inference.py --config_path configs/config_inference_use_uspto.yaml
+  --input_path <in.txt> --output_path <out.csv> --num_workers 2
+  --inference_batch_size 8 --gpu -1`
+- 함정: 온도를 내지 않는다. 염기 전용 열이 없어 염기 역할 시약도 `reagent1`에 들어온다.
+- 원본 출력: `imatinib/raw/parrot_raw.csv`
+
+### rxn_yields (Yield-BERT) — 실행 성공, 두 단계 모두 적용범위 밖
+
+- 체크포인트: `buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10`
+- 라벨 복원: 학습 split 2767행 기준 평균 32.7096, 표준편차 27.1625
+- 결과: 이마티닙 경로의 두 단계 모두 `applicable_as_yield_prediction: false`.
+  모델이 그래도 내놓은 숫자는 48.72와 40.62지만 **이 값은 수율이 아니다.**
+  보고서에는 수율로 쓰지 않고 원시 출력으로만 기록했다.
+- 원본 출력: `imatinib/raw/yieldbert_route_results.json`
+
+### SynthEx — 여전히 실패
+
+- 설치와 오프라인 재생 데모(`uv sync --python 3.11 --frozen`)는 통과했다.
+  단, 저장된 가짜 응답을 재생한 것이지 실제 LLM 실행이 아니다.
+- 코드에 Gemini 클라이언트만 있고 Upstage Solar용 어댑터가 없다.
+  Gemini 키 없이 실제 분자를 돌릴 방법이 없다.
+- 그래서 여섯 모델 중 이 하나만 '미수행'으로 남았다. 보고서에 '사용함'으로 적지 않는다.
+
+### 알아낸 것 — Yield-BERT는 입력 SMILES 성분 순서에 민감하다
+
+적용범위 **안**의 Buchwald-Hartwig 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣어
+확인했다. 성분 순서만 바꾸면 83.52 → 77.18, 83.19 → 76.65으로 6.3~6.5 %p 움직이고,
+Pd 전촉매의 원자 대괄호를 정규화하면 0.3~0.5 %p만 움직인다. 토크나이저 문제가 아님을
+따로 확인했다(두 문자열 모두 203 토큰, `>>`는 한 토큰, `[UNK]` 0개).
+처음에는 대괄호 쪽을 원인으로 짚었는데 틀렸다. 원인은 성분 순서다.
+그래서 입력은 원 논문 `generate_buchwald_hartwig_rxns`가 만드는 순서를 유지한다.
+수치는 `skills/synthesis-route-report/references/input_sensitivity.json`에 있다.
+
+## 이마티닙 — 2026-12-16T13:22:46Z
+
+대상 SMILES: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
+
+### SynthEx — 미실행
+
+- 역할: agentic route planning for complex targets
+- 저장소: https://github.com/schwallergroup/synthex/tree/submission
+- 원문 사유: package not installed (see references/models.md)
+- 영향: 이 모델의 결과가 보고서에 없다. 보고서에 '사용함'으로 적지 않는다.
+

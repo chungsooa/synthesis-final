@@ -84,6 +84,40 @@ python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
 고리가 4개 이상이거나 입체중심이 2개 이상인 분자는
 `--max-depth 7 --max-expansions 30000`을 쓴다. 한 분자에 수 초에서 수 분이 걸린다.
 
+#### 실제 모델을 이미 돌렸다면 — `--measured`
+
+AiZynthFinder·ASKCOS·Parrot·Yield-BERT를 다른 기계에서 돌리고 출력을 저장해 두었다면
+`--measured <디렉터리>`로 넘긴다. **그 결과가 경로 1이 되고, 내장 템플릿 플래너의 경로는
+2번 이하로 내려가 대조군이 된다.** 두 쪽은 합치지 않는다.
+
+```bash
+python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
+  --smiles "<SMILES>" --name "<물질명>" --out runs/<물질slug> \
+  --max-depth 7 --max-routes 3 --max-expansions 30000 \
+  --measured imatinib
+```
+
+그 디렉터리에 있어야 하는 파일은 다음과 같다. 이마티닙 실행본이 저장소의 `imatinib/`에
+그대로 들어 있으니 형식은 그것을 보면 된다.
+
+| 파일 | 무엇 |
+|---|---|
+| `route_reactions.json` | AiZynth 트리에서 뽑은 단계별 정방향 반응 (`extract_route.py`가 만든다) |
+| `aizynth_run_record.json` | 탐색 통계. 원본 파일에서 다시 셀 수 있는 값과 실행 기록에서 옮긴 값을 나눠 적는다 |
+| `raw/aizynth_imatinib.json.gz` | AiZynth 원본 출력 |
+| `raw/askcos_raw.json` | 단계별 `POST /api/v2/condition/FP` 응답 |
+| `raw/parrot_raw.csv` | Parrot `inference.py` 출력 |
+| `raw/yieldbert_route_results.json` | Yield-BERT 결과. 단계마다 `applicable_as_yield_prediction`과 사유가 있어야 한다 |
+
+**함정 세 가지.** AiZynth 출력은 이름이 `.json.gz`여도 압축되어 있지 않을 수 있다.
+ASKCOS의 온도는 켈빈이고 `amt`에는 단위가 없다. Parrot은 온도를 내지 않고 염기 전용 열도
+없다. 이 셋은 `real/measured_run.py`가 처리하며, 모르는 값은 "미확인"이나 "미출력"으로
+남긴다. 채워 넣지 않는다.
+
+AiZynthFinder가 반응군을 `0.0 Unrecognized`로 돌려주면, 이 스킬이 변환을 읽고 붙인
+분류를 쓰되 **AiZynthFinder가 그렇게 말한 것처럼 적지 않는다.** 보고서 표에 두 값을
+나란히 싣는다.
+
 외부 모델을 쓰려면 실행 전에 환경변수를 준다. 없으면 그 모델은 "미실행"으로 기록된다.
 
 | 환경변수 | 무엇을 가리키는가 |
@@ -183,7 +217,7 @@ python3 -W ignore skills/synthesis-route-report/scripts/make_report.py \
 | 산출율 | DRFP | https://github.com/reymond-group/drfp |
 | 산출율 | 반응 클래스 전형값 | `scripts/yields/predict.py` (적용범위 밖일 때만) |
 
-### 검증된 호출 경로 (학교 PC, WSL)
+### 검증된 호출 경로 (WSL — 학교 PC와 집 노트북 양쪽에서 확인)
 
 `source ~/miniforge3/etc/profile.d/conda.sh`로 conda를 먼저 띄운다.
 아래는 `setup-backup/test_all.sh`로 확인된 명령이다. 경로는 환경에 맞게 바꾼다.
@@ -205,6 +239,13 @@ python3 -W ignore skills/synthesis-route-report/scripts/make_report.py \
 
 각 모델의 설치 명령, 검증 기록, 실패 사유는 `references/models.md`에 있다.
 외부 모델을 건드리기 전에 **그 파일을 먼저 읽는다.**
+실제로 설치하며 막혔던 지점과 푼 방법은 `docs/failures.md`의 날짜별 기록에 있다.
+AiZynthFinder는 기본 설치가 numpy 1.26.4와 충돌하므로 `pyarrow==18.1.0`,
+`dask==2026.8.0`으로 맞춰야 풀린다.
+
+**Yield-BERT는 입력 SMILES의 성분 순서에 민감하다.** 적용범위 안의 같은 반응을 성분
+순서만 바꿔 넣으면 예측값이 6 %p 넘게 움직인다 (`references/input_sensitivity.json`).
+입력은 원 논문 `generate_buchwald_hartwig_rxns`가 만드는 순서를 유지한다.
 
 ---
 

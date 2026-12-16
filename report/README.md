@@ -2,15 +2,23 @@
 
 | 파일 | 내용 |
 |---|---|
-| `imatinib-보고서.docx` | **제출본.** 19쪽 |
+| `imatinib-보고서.docx` | **제출본.** 20쪽 |
 | `imatinib-보고서.pdf` | 같은 내용의 PDF |
 | `imatinib-보고서.md` | 보고서 원본 Markdown |
-| `imatinib-보고서.scaffold.md` | 문장을 채우기 전의 뼈대. 표·그림·숫자는 이미 들어 있고 문장 자리 28개가 비어 있다 |
+| `imatinib-보고서.scaffold.md` | 문장을 채우기 전의 뼈대. 표·그림·숫자는 이미 들어 있고 문장 자리 29개가 비어 있다 |
+
+## 경로 1은 실제 모델 출력이다
+
+경로 1은 집 노트북 WSL에서 AiZynthFinder 4.4.1을 실제로 돌려 얻은 2단계 경로다.
+조건은 ASKCOS context_recommender와 Parrot, 수율 판정은 Yield-BERT의 실제 출력이다.
+원본은 저장소의 `imatinib/raw/`에 그대로 있고, `--measured imatinib`으로 파이프라인에
+들어간다. 경로 2·3은 모델 가중치 없이도 돌아가는 내장 템플릿 플래너의 대조군이다.
+여섯 모델 중 SynthEx 하나만 미수행이며 사유는 `docs/failures.md`에 있다.
 
 ## 이 보고서가 만들어진 방식
 
 표, 그림, 숫자, 출처 표기는 전부 파이프라인이 생성했다. 작성 모델이 만든 것이 아니다.
-작성 모델이 쓴 것은 `<!-- WRITE: -->`로 표시된 28개 자리의 문장뿐이다.
+작성 모델이 쓴 것은 `<!-- WRITE: -->`로 표시된 29개 자리의 문장뿐이다.
 
 지금 올라와 있는 `imatinib-보고서.md`의 문장은 Claude Opus 5가 쓴 초안이다.
 **제출본은 Solar Pro 4로 다시 생성해야 한다.** 아래 한 줄이면 된다.
@@ -39,7 +47,8 @@ S=skills/synthesis-route-report/scripts
 
 python3 -W ignore $S/run_pipeline.py \
   --smiles "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1" \
-  --name "이마티닙" --out $R --max-depth 7 --max-routes 3 --max-expansions 30000
+  --name "이마티닙" --out $R --max-depth 7 --max-routes 3 --max-expansions 30000 \
+  --measured imatinib      # ← 집 노트북에서 실제로 돌린 출력. 이게 경로 1이 된다
 python3 -W ignore $S/extras/episuite_estimate.py  --results $R/results.json --out $R/episuite
 python3 -W ignore $S/extras/mopac_runner.py       --results $R/results.json --out $R/mopac
 python3 -W ignore $S/extras/accessibility_3d.py   --results $R/results.json --out $R/geometry

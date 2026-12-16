@@ -307,9 +307,9 @@ def route_yield(steps: list[dict[str, Any]]) -> dict[str, Any]:
         "per_step": per_step,
         "overall_percent": round(product * 100.0, 1),
         "comment": (
-            "The overall figure is the product of the per-step estimates. It assumes every step "
-            "is run and purified separately, with no telescoping and no recycle, so it is a "
-            "lower bound on what an optimised process would deliver."
+            "전체 값은 단계별 값을 그대로 곱한 것이다. 모든 단계를 따로 돌리고 따로 "
+            "정제한다고 보았으므로, 중간체를 분리하지 않고 이어 돌리거나 회수를 넣은 "
+            "공정이라면 이보다 높아진다."
         ),
     }
 

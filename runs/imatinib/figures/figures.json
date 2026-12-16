@@ -1,7 +1,7 @@
 {
   "engine_status": {
     "path": "runs/imatinib/figures/engine_status.png",
-    "caption": "모델 6종의 이번 실행 상태. 실행 2종, 미실행 4종이며 미실행 사유는 각 행에 그대로 적었다. 근거: 파이프라인이 실행 시점에 기록한 `results.json`의 `engines` 항목과 `docs/failures.md`."
+    "caption": "모델 6종의 이번 실행 상태. 실행 5종, 미실행 1종이며 미실행 사유는 각 행에 그대로 적었다. 근거: 파이프라인이 실행 시점에 기록한 `results.json`의 `engines` 항목과 `docs/failures.md`."
   },
   "yield_vs_literature": {
     "path": "runs/imatinib/figures/yield_vs_literature_route1.png",
@@ -12,30 +12,25 @@
   },
   "applicability": {
     "path": "runs/imatinib/figures/applicability_route1.png",
-    "caption": "경로 1의 단계별 적용범위 판정. 3단계 중 0단계가 적용범위 안이다. 판정은 두 조건을 모두 만족해야 통과한다. 하나는 입력 성분 구성(할라이드·아민·촉매·리간드·염기·첨가제)이 학습 그리드 어휘에 있을 것, 다른 하나는 학습 반응과의 최대 DRFP Tanimoto 유사도가 0.40 이상일 것이다. 막대는 유사도만 보여주므로 판정 결과는 각 막대 위에 따로 적었다. 근거: Buchwald-Hartwig HTE (Dreher & Doyle) 학습 그리드 어휘와 `models/drfp_bh_domain.json`."
+    "caption": "경로 1의 단계별 적용범위 판정. 2단계 중 0단계가 적용범위 안이다. 판정은 두 조건을 모두 만족해야 통과한다. 하나는 입력 성분 구성(할라이드·아민·촉매·리간드·염기·첨가제)이 학습 그리드 어휘에 있을 것, 다른 하나는 학습 반응과의 최대 DRFP Tanimoto 유사도가 0.40 이상일 것이다. 막대는 유사도만 보여주므로 판정 결과는 각 막대 위에 따로 적었다. 근거: Buchwald-Hartwig HTE (Dreher & Doyle) 학습 그리드 어휘와 `models/drfp_bh_domain.json`."
   },
   "temperature_vs_phase": {
     "path": "runs/imatinib/figures/temperature_vs_phase_route1.png",
-    "caption": "경로 1에 등장하는 화학종 9종의 추정 녹는점·끓는점과 각 단계의 권장 반응온도. 권장 반응온도가 추정 녹는점보다 낮은 화학종: O=C(O)c1ccc(CBr)cc1 (단계 1), CN1CCN(Cc2ccc(C(=O)O)cc2)CC1 (단계 1), Cc1ccc(N)cc1N (단계 2) 외 5종. 다만 이 비교는 순물질 기준이고 용매에 녹는 것은 계산에 넣지 않았으므로, 용액 반응에서는 문제가 되지 않는 경우가 대부분이다. 무용매 조건일 때만 실제 제약이 된다. 추정 녹는점이 추정 끓는점보다 높게 나온 화학종: CN1CCN(Cc2ccc(C(=O)O)cc2)CC1 (단계 1), CN1CCN(Cc2ccc(C(=O)O)cc2)CC1 (단계 2). 물리적으로 불가능한 값이므로 이 행의 추정은 쓰지 않는다. 추정 끓는점이 500°C를 넘어 Joback 기여도법의 신뢰 범위를 벗어난 화학종: Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 3), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 3). 기여도법은 작은 분자로 맞춘 방법이라 큰 분자에서는 외삽이다. 녹는점과 끓는점은 EPI Suite MPBPWIN을 대신한 Joback 기여도법(끓는점)과 Stein-Brown 보정(녹는점) 추정값이며 측정값이 아니다. 12종 대조군에서 끓는점 평균절대오차 13.9°C, 녹는점 28.7°C였다. 분해 온도는 어느 방법으로도 추정하지 않았으므로, 끓는점 아래라는 것이 그 온도에서 안전하다는 뜻은 아니다.",
+    "caption": "경로 1에 등장하는 화학종 6종의 추정 녹는점·끓는점과 각 단계의 권장 반응온도. 권장 반응온도가 추정 녹는점보다 낮은 화학종: Cc1ccc(N)cc1N (단계 1), COC(=O)c1ccc(CN2CCN(C)CC2)cc1 (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1) 외 3종. 다만 이 비교는 순물질 기준이고 용매에 녹는 것은 계산에 넣지 않았으므로, 용액 반응에서는 문제가 되지 않는 경우가 대부분이다. 무용매 조건일 때만 실제 제약이 된다. 추정 끓는점이 500°C를 넘어 Joback 기여도법의 신뢰 범위를 벗어난 화학종: Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2). 기여도법은 작은 분자로 맞춘 방법이라 큰 분자에서는 외삽이다. 녹는점과 끓는점은 EPI Suite MPBPWIN을 대신한 Joback 기여도법(끓는점)과 Stein-Brown 보정(녹는점) 추정값이며 측정값이 아니다. 12종 대조군에서 끓는점 평균절대오차 13.9°C, 녹는점 28.7°C였다. 분해 온도는 어느 방법으로도 추정하지 않았으므로, 끓는점 아래라는 것이 그 온도에서 안전하다는 뜻은 아니다.",
     "boils": [],
     "stays_solid": [
-      "O=C(O)c1ccc(CBr)cc1 (단계 1)",
-      "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1 (단계 1)",
-      "Cc1ccc(N)cc1N (단계 2)",
-      "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1 (단계 2)",
+      "Cc1ccc(N)cc1N (단계 1)",
+      "COC(=O)c1ccc(CN2CCN(C)CC2)cc1 (단계 1)",
+      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1)",
+      "Clc1nccc(-c2cccnc2)n1 (단계 2)",
       "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2)",
-      "Clc1nccc(-c2cccnc2)n1 (단계 3)",
-      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 3)",
-      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 3)"
+      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2)"
     ],
-    "inverted": [
-      "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1 (단계 1)",
-      "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1 (단계 2)"
-    ],
+    "inverted": [],
     "extrapolated": [
+      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1)",
       "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2)",
-      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 3)",
-      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 3)"
+      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2)"
     ]
   },
   "model_benchmarks": {
@@ -45,5 +40,9 @@
   "parity": {
     "path": "runs/imatinib/figures/parity_heldout.png",
     "caption": "Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한 측정 수율 대 예측 수율. 점선은 완전 일치선이다. DRFP + XGBoost R² 0.9492, Yield-BERT (rxn_yields) R² 0.9483. 두 모델은 서로 독립이지만 같은 split에서 거의 같은 값을 낸다. 이 그림은 모델이 적용범위 안에서는 잘 맞는다는 근거이며, 이마티닙 각 단계가 적용범위 밖이라는 판정과 함께 읽어야 한다. 출처: 이 과제에서 직접 학습·평가한 결과(`models/drfp_bh_metrics.json`, `models/rxn_yields_validation.json`)."
+  },
+  "input_sensitivity": {
+    "path": "runs/imatinib/figures/input_sensitivity.png",
+    "caption": "적용범위 안의 같은 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣었을 때의 Yield-BERT 예측값. 성분 순서만 바꾸면 6.34~6.54 %p 움직이고, Pd 전촉매 원자 표기만 바꾸면 0.33~0.53 %p 움직인다. 출처: references/input_sensitivity.json (공주님 집 노트북 실측). 반응 1건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말할 수 없다."
   }
 }

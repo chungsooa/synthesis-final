@@ -634,9 +634,70 @@ def parity(models_dir: Path, out: Path) -> dict | None:
 # --------------------------------------------------------------------------
 # Driver
 # --------------------------------------------------------------------------
+def input_sensitivity(sens: dict, out: Path) -> dict:
+    """How far the same reaction's prediction moves when only the input text does.
+
+    The four bars are one reaction, inside the applicability domain, written
+    four ways.  A slope chart would imply a trend across a continuum; these are
+    two binary factors, so the form is a grouped bar with the measured yield as
+    a reference line and every value labelled.
+    """
+    grid = sens.get("grid", [])
+    if not grid:
+        return {}
+    labels = [f"{g['component_order']}\n+ Pd {g['pd_notation']}" for g in grid]
+    values = [g["predicted_percent"] for g in grid]
+    colours = [BLUE if g["component_order"] == "학습 형식" else ORANGE for g in grid]
+    measured = sens.get("measured_yield_percent")
+
+    fig, ax = plt.subplots(figsize=(9.2, 4.9))
+    ax.bar(range(len(values)), values, width=0.52, color=colours,
+           edgecolor=SURFACE, linewidth=2)
+    for i, v in enumerate(values):
+        ax.text(i, v + 1.1, f"{v:.2f} %", ha="center", va="bottom",
+                fontsize=10.5, color=INK, fontweight="bold")
+    if measured is not None:
+        ax.axhline(measured, color=INK2, linewidth=2, linestyle=(0, (5, 3)))
+        # The bars all stand above the measured line, so the label needs
+        # horizontal room of its own: the x limit opens a margin on the left
+        # rather than letting the text sit on top of the first bar.
+        ax.set_xlim(-1.35, len(values) - 0.5)
+        ax.text(-1.28, measured, f"실제 수율\n{measured} %",
+                ha="left", va="center", fontsize=9.8, color=INK2)
+    ax.set_xticks(list(range(len(values))))
+    ax.set_xticklabels(labels, fontsize=9.6)
+    ax.set_ylim(0, max(values) * 1.14)
+    ax.set_ylabel("Yield-BERT 예측 수율 (%)")
+    ax.yaxis.grid(True, color=GRID, linewidth=1)
+    ax.set_axisbelow(True)
+    _style(ax)
+    ax.legend(handles=[
+        Patch(facecolor=BLUE, label="성분 순서 = 학습 형식"),
+        Patch(facecolor=ORANGE, label="성분 순서 = 다른 순서"),
+    ], loc="lower left", bbox_to_anchor=(0.0, 1.005), ncol=2,
+        frameon=False, fontsize=9.5, labelcolor=INK)
+    ax.set_title("같은 반응, 다르게 적은 입력 — 예측값은 성분 순서를 따라 움직인다",
+                 fontsize=12, color=INK, loc="left", pad=34)
+
+    order = sens["effect_percentage_points"]["component_order"]
+    pd_eff = sens["effect_percentage_points"]["pd_notation"]
+    path = _save(fig, out)
+    return {
+        "path": path,
+        "caption": (
+            f"적용범위 안의 같은 반응 1건(실제 수율 {measured} %)을 네 가지 표기로 넣었을 때의 "
+            f"Yield-BERT 예측값. 성분 순서만 바꾸면 {order[0]}~{order[1]} %p 움직이고, "
+            f"Pd 전촉매 원자 표기만 바꾸면 {pd_eff[0]}~{pd_eff[1]} %p 움직인다. "
+            "출처: references/input_sensitivity.json (공주님 집 노트북 실측). "
+            "반응 1건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말할 수 없다."
+        ),
+    }
+
+
 def render_all(results: dict, lit: dict, out_dir: Path,
                episuite: list | None = None, route_rank: int = 1,
-               models_dir: Path | None = None) -> dict:
+               models_dir: Path | None = None,
+               sensitivity: dict | None = None) -> dict:
     figs: dict[str, dict] = {}
     figs["engine_status"] = engine_status(results, out_dir / "engine_status.png")
     y = yield_vs_literature(results, lit, out_dir / f"yield_vs_literature_route{route_rank}.png",
@@ -657,11 +718,23 @@ def render_all(results: dict, lit: dict, out_dir: Path,
         par = parity(models_dir, out_dir / "parity_heldout.png")
         if par:
             figs["parity"] = par
+    if sensitivity:
+        sen = input_sensitivity(sensitivity, out_dir / "input_sensitivity.png")
+        if sen:
+            figs["input_sensitivity"] = sen
     return figs
 
 
 def _default_lit() -> dict:
     here = Path(__file__).resolve().parent.parent / "references" / "literature_yields.json"
+    return json.loads(here.read_text(encoding="utf-8"))
+
+
+def _default_sensitivity() -> dict | None:
+    here = (Path(__file__).resolve().parent.parent / "references"
+            / "input_sensitivity.json")
+    if not here.exists():
+        return None
     return json.loads(here.read_text(encoding="utf-8"))
 
 
@@ -673,6 +746,8 @@ def main() -> int:
     p.add_argument("--out", default="figures", help="output directory")
     p.add_argument("--route", type=int, default=1)
     p.add_argument("--models", help="directory holding the trained yield models")
+    p.add_argument("--sensitivity",
+                   help="override references/input_sensitivity.json")
     p.add_argument("--self-check", action="store_true")
     args = p.parse_args()
 
@@ -700,7 +775,10 @@ def main() -> int:
     if models_dir is None:
         guess = Path(__file__).resolve().parents[3] / "models"
         models_dir = guess if guess.is_dir() else None
-    figs = render_all(results, lit, Path(args.out), episuite, args.route, models_dir)
+    sens = (json.loads(Path(args.sensitivity).read_text(encoding="utf-8"))
+            if args.sensitivity else _default_sensitivity())
+    figs = render_all(results, lit, Path(args.out), episuite, args.route, models_dir,
+                      sensitivity=sens)
     manifest = Path(args.out) / "figures.json"
     manifest.write_text(json.dumps(figs, ensure_ascii=False, indent=2), encoding="utf-8")
     for key, fig in figs.items():

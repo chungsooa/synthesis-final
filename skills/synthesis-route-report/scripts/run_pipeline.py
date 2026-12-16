@@ -27,7 +27,7 @@ import time
 from typing import Any
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-for sub in ("retro", "conditions", "yields", "extras"):
+for sub in ("retro", "conditions", "yields", "extras", "real"):
     sys.path.insert(0, os.path.join(_HERE, sub))
 sys.path.insert(0, _HERE)
 
@@ -36,6 +36,7 @@ import tree_figure  # noqa: E402
 import planner  # noqa: E402
 import rules as condition_rules  # noqa: E402
 from predict import route_yield  # noqa: E402
+import measured_run  # noqa: E402
 
 
 def _engine_status() -> list[dict[str, Any]]:
@@ -166,6 +167,25 @@ def _append_failures(path: str, results: dict[str, Any]) -> None:
                      "경로를 지어내지 않는다.\n\n")
 
 
+def condition_blocks(cond: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Condition tables for one step, one per tool.
+
+    A measured record holds one block per tool that really ran, so the report
+    can put them side by side instead of merging them into a single ranking --
+    the tools disagree, and the disagreement is a result in itself.  A record
+    from the built-in knowledge base holds a single ranking under `conditions`.
+    """
+    blocks: list[tuple[str, dict[str, Any]]] = []
+    if "askcos" in cond:
+        blocks.append(("ASKCOS context_recommender", cond["askcos"]))
+    if "parrot" in cond:
+        blocks.append(("Parrot", cond["parrot"]))
+    if not blocks:
+        blocks.append(("내장 지식베이스", {"rows": cond.get("conditions", []),
+                                     "note": None}))
+    return blocks
+
+
 def _route_conditions(route: dict[str, Any]) -> list[dict[str, Any]]:
     out = []
     for step in route["steps"]:
@@ -183,8 +203,104 @@ def _short_conditions(rec: dict[str, Any]) -> str:
     return f"{', '.join(bits)}, {c['temperature_c']} C, {c['time_h']} h"
 
 
+def _measured_route(root: str, outdir: str, name: str,
+                    say) -> dict[str, Any]:
+    """Build the rank-1 route record from the real tools' own output."""
+    route = measured_run.load_route(root)
+    summary = measured_run.route_summary(root)
+    conditions = measured_run.load_conditions(root)
+    say(f"  measured route: {route['n_steps']} steps from {summary['engine']} "
+        f"{summary['version']}")
+
+    yields = route_yield(route["steps"])
+    bert = measured_run.load_yield_bert(root)
+    by_step = {r["forward_step"]: r for r in bert["results"]}
+    for i, step in enumerate(route["steps"]):
+        rec = by_step.get(step["index"])
+        if rec is None:
+            continue
+        est = measured_run.bert_estimate(rec, bert)
+        per_step = yields["per_step"][i]
+        # The measured result replaces any locally recomputed Yield-BERT
+        # estimate: it is the same checkpoint, run by the user on their own
+        # machine, and that run is the evidence the report cites.
+        per_step["estimates"] = [
+            e for e in per_step["estimates"] if not e["source"].startswith("rxn_yields")
+        ]
+        per_step["estimates"].insert(0, est)
+        if est["value_percent"] is not None:
+            per_step["headline_percent"] = est["value_percent"]
+            per_step["headline_source"] = est["source"]
+    product = 1.0
+    for est in yields["per_step"]:
+        product *= (est["headline_percent"] or 0) / 100.0
+    yields["overall_percent"] = round(product * 100.0, 1)
+
+    rdir = os.path.join(outdir, "route_measured")
+    short = [
+        (c["askcos"]["rows"][0]["solvent"] + f", {c['askcos']['rows'][0]['temperature_c']} C"
+         if c["askcos"]["rows"] else "조건 미출력")
+        for c in conditions
+    ]
+    step_yields = [
+        ("예측하지 못함" if s["headline_percent"] is None else f"{s['headline_percent']}%")
+        for s in yields["per_step"]
+    ]
+    figures = depict.draw_route(route, rdir, conditions=short, yields=step_yields)
+    tree_path = os.path.join(rdir, "schemes", "route_tree.png")
+    labels = [
+        f"{st['template_name']} / {short[i]} / 예상수율 {step_yields[i]}"
+        for i, st in enumerate(route["steps"])
+    ]
+    try:
+        tree_figure.draw_tree(route, tree_path, labels,
+                              title=f"{name} 역합성 트리 (AiZynthFinder 실측 경로)")
+        figures["tree"] = tree_path
+    except Exception as exc:  # noqa: BLE001
+        say(f"  measured route: tree figure failed: {type(exc).__name__}: {exc}")
+
+    return {
+        "rank": 1,
+        "measured": True,
+        "provenance": summary,
+        "n_steps": route["n_steps"],
+        "search_score": summary["from_raw_file"]["top_state_score"],
+        "mean_template_reliability": None,
+        "starting_materials": route["starting_materials"],
+        "steps": route["steps"],
+        "conditions": conditions,
+        "yields": yields,
+        "figures": figures,
+    }
+
+
+def _measured_engines(summary: dict[str, Any], root: str) -> list[dict[str, Any]]:
+    """Engine rows for the tools that really ran, on the user's own machine."""
+    return [
+        {"name": "AiZynthFinder", "role": "합성 경로",
+         "github": "https://github.com/MolecularAI/aizynthfinder",
+         "available": True,
+         "detail": (f"{summary['version']} — {summary['environment']}; "
+                    f"경로 {summary['from_run_log']['n_routes']}종 중 "
+                    f"{summary['from_run_log']['n_solved_routes']}종 해결, "
+                    f"상위 경로 state score {summary['from_raw_file']['top_state_score']:.3f}")},
+        {"name": "ASKCOS context_recommender", "role": "반응 조건",
+         "github": "https://gitlab.com/mlpds_mit/askcosv2/context_recommender",
+         "available": True,
+         "detail": "POST /api/v2/condition/FP, 단계별 상위 3건 저장 (온도 K → °C 변환)"},
+        {"name": "Parrot", "role": "반응 조건",
+         "github": "https://github.com/wangxr0526/Parrot",
+         "available": True,
+         "detail": "config_inference_use_uspto.yaml, CPU 추론, 단계별 top-15 저장 (온도 미출력)"},
+        {"name": "rxn_yields (Yield-BERT)", "role": "산출율",
+         "github": "https://github.com/rxn4chemistry/rxn_yields",
+         "available": True,
+         "detail": "buchwald_hartwig/FullCV_01_split_2768 체크포인트, 두 단계 모두 적용범위 밖 판정"},
+    ]
+
+
 def run(smiles: str, name: str, outdir: str, max_depth: int, max_routes: int,
-        max_expansions: int) -> dict[str, Any]:
+        max_expansions: int, measured_dir: str | None = None) -> dict[str, Any]:
     os.makedirs(outdir, exist_ok=True)
     log: list[str] = []
 
@@ -208,10 +324,34 @@ def run(smiles: str, name: str, outdir: str, max_depth: int, max_routes: int,
     target_props = depict.properties(smiles)
 
     routes_out: list[dict[str, Any]] = []
+    measured_summary: dict[str, Any] | None = None
+    if measured_dir:
+        say(f"loading measured tool output from {measured_dir}")
+        measured = _measured_route(measured_dir, outdir, name, say)
+        measured_summary = measured["provenance"]
+        routes_out.append(measured)
+        measured_engines = _measured_engines(measured_summary, measured_dir)
+        # A measured row supersedes the probe row for the same tool.  The two
+        # name the tool slightly differently ("ASKCOSv2 context_recommender"
+        # against "ASKCOS context_recommender"), so the match is on the role
+        # plus a keyword, not on the full name.
+        superseded = {"aizynthfinder", "askcos", "parrot", "rxn_yields"}
+
+        def key(row: dict[str, Any]) -> str | None:
+            low = row["name"].lower()
+            return next((k for k in superseded if k in low.replace(" ", "")), None)
+
+        taken = {key(m) for m in measured_engines}
+        engines = measured_engines + [e for e in engines if key(e) not in taken]
+        for e in engines:
+            say(f"  engine {e['name']:32s} "
+                f"{'available' if e['available'] else 'SKIPPED'}: {e['detail']}")
+
+    offset = len(routes_out)
     for ri, route in enumerate(result["routes"]):
-        rdir = os.path.join(outdir, f"route_{ri + 1}")
+        rdir = os.path.join(outdir, f"route_{ri + 1 + offset}")
         conditions = _route_conditions(route)
-        say(f"  route {ri + 1}: {route['n_steps']} steps, estimating yields")
+        say(f"  route {ri + 1 + offset}: {route['n_steps']} steps, estimating yields")
         yields = route_yield(route["steps"])
         short_conditions = [_short_conditions(c) for c in conditions]
         step_yields = [
@@ -231,9 +371,10 @@ def run(smiles: str, name: str, outdir: str, max_depth: int, max_routes: int,
                                   title=f"{name} 역합성 트리 (경로 {ri + 1})")
             figures["tree"] = tree_path
         except Exception as exc:  # noqa: BLE001
-            say(f"  route {ri + 1}: tree figure failed: {type(exc).__name__}: {exc}")
+            say(f"  route {ri + 1 + offset}: tree figure failed: {type(exc).__name__}: {exc}")
         routes_out.append({
-            "rank": ri + 1,
+            "rank": ri + 1 + offset,
+            "measured": False,
             "n_steps": route["n_steps"],
             "search_score": route["score"],
             "mean_template_reliability": route["confidence"],
@@ -254,6 +395,7 @@ def run(smiles: str, name: str, outdir: str, max_depth: int, max_routes: int,
         },
         "engines": engines,
         "search": result["search"],
+        "measured_search": measured_summary,
         "routes": routes_out,
         "runtime_seconds": round(time.time() - t0, 1),
     }
@@ -357,13 +499,19 @@ def render_evidence(results: dict[str, Any], outdir: str) -> str:
             a("")
             a("Recommended conditions (source: " + cond["source"] + "):")
             a("")
-            a("| rank | reagent | catalyst | base | solvent | T (C) | t (h) | atmosphere |")
-            a("|---|---|---|---|---|---|---|---|")
-            for j, c in enumerate(cond["conditions"], 1):
-                a(f"| {j} | {c['reagent']} | {c['catalyst']} | {c['base']} | {c['solvent']} "
-                  f"| {c['temperature_c']} | {c['time_h']} | {c['atmosphere']} |")
-            a("")
-            for c in cond["conditions"]:
+            for tool, block in condition_blocks(cond):
+                a(f"*{tool}*")
+                a("")
+                a("| rank | reagent | catalyst | base | solvent | T (C) | t (h) | atmosphere |")
+                a("|---|---|---|---|---|---|---|---|")
+                for j, c in enumerate(block["rows"], 1):
+                    a(f"| {j} | {c['reagent']} | {c['catalyst']} | {c['base']} | {c['solvent']} "
+                      f"| {c['temperature_c']} | {c['time_h']} | {c['atmosphere']} |")
+                a("")
+                if block.get("note"):
+                    a(f"- {block['note']}")
+                a("")
+            for c in cond.get("conditions", []):
                 if c.get("rationale"):
                     a(f"- Why: {c['rationale']}")
             for n in cond["notes"]:
@@ -412,9 +560,14 @@ def main() -> None:
     ap.add_argument("--max-depth", type=int, default=6)
     ap.add_argument("--max-routes", type=int, default=3)
     ap.add_argument("--max-expansions", type=int, default=20000)
+    ap.add_argument("--measured", default=None,
+                    help="directory holding the real tools' own output "
+                         "(route_reactions.json + raw/), e.g. the repo's imatinib/. "
+                         "Given, that route becomes route 1 and the offline "
+                         "planner's routes become the cross-check.")
     args = ap.parse_args()
     run(args.smiles, args.name, args.out, args.max_depth, args.max_routes,
-        args.max_expansions)
+        args.max_expansions, measured_dir=args.measured)
 
 
 if __name__ == "__main__":

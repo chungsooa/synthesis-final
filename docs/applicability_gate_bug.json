@@ -1,0 +1,16 @@
+{
+  "_source": "2026-12-15 작업 중 발견하고 고친 버그의 기록. 수치는 고치기 전 실행 출력에서 옮겼다.",
+  "bug": "적용범위 게이트가 DRFP 모델에만 걸려 있어, 같은 학습 격자로 훈련된 Yield-BERT는 게이트를 거치지 않고 적용범위 밖에서도 값을 냈다.",
+  "symptom": "이마티닙 경로의 아마이드 결합 단계들에 Yield-BERT가 수율처럼 보이는 값을 냈다.",
+  "values_before_fix_percent": [
+    42.6,
+    44.1,
+    52.0
+  ],
+  "range_before_fix_percent": [
+    42.6,
+    52.0
+  ],
+  "fix": "predict.py의 _gate()가 Yield-BERT 출력에도 같은 판정을 적용한다. 원시 출력은 raw_value_percent로 보존하고 value_percent는 None으로 둔다.",
+  "regression_test": "test_applicability_gate_binds_every_yield_model (skills/synthesis-route-report/scripts/test_templates.py)"
+}

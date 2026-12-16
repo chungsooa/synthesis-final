@@ -185,8 +185,16 @@ def benchmark() -> dict[str, Any]:
     }
 
 
-def _parse_temperature_range(text: str) -> tuple[float, float] | None:
-    """'80-110' or '0 to 25' -> (80, 110)."""
+def _parse_temperature_range(text: Any) -> tuple[float, float] | None:
+    """'80-110' or '0 to 25' -> (80, 110).
+
+    A measured ASKCOS row carries a single number rather than a range string,
+    so a bare number is accepted and read as a zero-width range.
+    """
+    if isinstance(text, (int, float)):
+        return float(text), float(text)
+    if not isinstance(text, str):
+        return None
     cleaned = text.replace("to", "-").replace("–", "-")
     parts = [p.strip() for p in cleaned.split("-") if p.strip()]
     nums: list[float] = []
@@ -218,6 +226,19 @@ def interpret(est: dict[str, Any], t_lo: float, t_hi: float) -> str:
             "액상 또는 용액 상태로 반응이 진행될 것으로 본다.")
 
 
+def _temperature_rows(cond: dict[str, Any]) -> list[dict[str, Any]]:
+    """Condition rows that carry a usable temperature.
+
+    A measured step holds one block per tool.  ASKCOS reports a temperature and
+    Parrot does not, so the temperature for the phase check comes from ASKCOS;
+    the built-in knowledge base keeps its rows under `conditions`.
+    """
+    if "askcos" in cond:
+        return [r for r in cond["askcos"]["rows"]
+                if isinstance(r.get("temperature_c"), (int, float))]
+    return cond.get("conditions", [])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -236,7 +257,7 @@ def main() -> None:
 
     for route in results.get("routes", []):
         for i, step in enumerate(route["steps"]):
-            cond = route["conditions"][i]["conditions"]
+            cond = _temperature_rows(route["conditions"][i])
             temp_text = cond[0]["temperature_c"] if cond else ""
             span = _parse_temperature_range(temp_text)
             for smi in [*step["reactants"], step["product"]]:

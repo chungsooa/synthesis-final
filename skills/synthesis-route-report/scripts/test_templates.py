@@ -15,11 +15,13 @@ Checks
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "retro"))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(_HERE, "retro"))
 
 from rdkit import Chem, RDLogger  # noqa: E402
 from rdkit.Chem import AllChem  # noqa: E402
@@ -188,6 +190,58 @@ def test_applicability_gate_binds_every_yield_model() -> None:
           f"headline = {res['headline_source']}")
 
 
+def test_measured_run_is_read_not_invented() -> None:
+    """The committed real-tool output must load, and keep its own numbers.
+
+    The measured loader is the one place where a number can silently come from
+    the wrong file, so this checks the values against the raw files rather than
+    against a copy of them: the route's reactions against `route_reactions.json`,
+    the search statistics against the saved AiZynth trees, and the yield
+    verdicts against Yield-BERT's own `applicable_as_yield_prediction` flag.
+    """
+    root = os.path.normpath(os.path.join(_HERE, "..", "..", "..", "imatinib"))
+    if not os.path.isdir(root):
+        print("  imatinib/ not in this checkout; skipped")
+        return
+    sys.path.insert(0, os.path.join(_HERE, "real"))
+    import measured_run as M  # type: ignore
+
+    raw = json.loads(open(os.path.join(root, "route_reactions.json"),
+                          encoding="utf-8").read())
+    route = M.load_route(root)
+    check(route["n_steps"] == len(raw),
+          f"route has {route['n_steps']} steps, raw file has {len(raw)}")
+    by_step = {r["forward_step"]: r for r in raw}
+    for st in route["steps"]:
+        src = by_step[st["index"]]
+        check(st["reaction_smiles"] == src["forward_reaction_smiles"],
+              f"step {st['index']} reaction SMILES does not match the raw file")
+        check(st["aizynth_reaction_class"] == src["supported_reaction_class"],
+              f"step {st['index']} lost AiZynthFinder's own class label")
+        check(st["rxn_class"] != src["supported_reaction_class"]
+              or src["supported_reaction_class"] not in ("0.0 Unrecognized",),
+              f"step {st['index']} passes off an Unrecognized label as a class")
+
+    summary = M.route_summary(root)
+    check(not summary["run_log_disagrees_with_raw_file"],
+          f"run record disagrees with the raw file: "
+          f"{summary['run_log_disagrees_with_raw_file']}")
+
+    bert = M.load_yield_bert(root)
+    for rec in bert["results"]:
+        est = M.bert_estimate(rec, bert)
+        if rec["applicable_as_yield_prediction"]:
+            continue
+        check(est["value_percent"] is None,
+              f"step {rec['forward_step']}: an out-of-domain raw output was "
+              "passed through as a yield")
+        check(est["raw_value_percent"] == rec["raw_diagnostic_percent_not_a_yield"],
+              f"step {rec['forward_step']}: raw diagnostic value was altered")
+    print(f"  {route['n_steps']} measured steps, "
+          f"{sum(1 for r in bert['results'] if not r['applicable_as_yield_prediction'])} "
+          "yield(s) correctly withheld")
+
+
 if __name__ == "__main__":
     print(f"templates: {len(TEMPLATES)}")
     for fn in (
@@ -197,6 +251,7 @@ if __name__ == "__main__":
         test_reference_routes,
         test_unsolvable_is_reported_not_faked,
         test_applicability_gate_binds_every_yield_model,
+        test_measured_run_is_read_not_invented,
     ):
         print(f"- {fn.__name__}")
         fn()

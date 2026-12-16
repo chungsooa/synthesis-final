@@ -1,0 +1,60 @@
+{
+  "_source": "공주님이 집 노트북 WSL에서 직접 측정. 같은 Yield-BERT 체크포인트(buchwald_hartwig/FullCV_01_split_2768), 같은 반응 1건.",
+  "model": "rxn_yields (Yield-BERT)",
+  "checkpoint": "buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
+  "reaction": "Buchwald-Hartwig HTE 격자 안의 반응 1건 (적용범위 내)",
+  "measured_yield_percent": 73.14,
+  "factors": {
+    "component_order": "입력 SMILES에 성분을 늘어놓는 순서. 학습 때 쓴 순서는 원 논문의 generate_buchwald_hartwig_rxns 가 만드는 순서다.",
+    "pd_notation": "Pd 전촉매를 적을 때 원자 대괄호를 그대로 두는지, 정규화해 없애는지."
+  },
+  "grid": [
+    {
+      "component_order": "학습 형식",
+      "pd_notation": "원문 표기",
+      "predicted_percent": 83.52
+    },
+    {
+      "component_order": "학습 형식",
+      "pd_notation": "정규화",
+      "predicted_percent": 83.19
+    },
+    {
+      "component_order": "다른 순서",
+      "pd_notation": "원문 표기",
+      "predicted_percent": 77.18
+    },
+    {
+      "component_order": "다른 순서",
+      "pd_notation": "정규화",
+      "predicted_percent": 76.65
+    }
+  ],
+  "effect_percentage_points": {
+    "component_order": [
+      6.34,
+      6.54
+    ],
+    "pd_notation": [
+      0.33,
+      0.53
+    ]
+  },
+  "conclusion": "성분 순서가 주원인이고 Pd 원자 표기의 영향은 작다. 반응 1건에서 확인한 결과이므로 평균 효과나 어느 형식이 더 정확한지는 말할 수 없다. 입력은 학습 때와 같은 generate_buchwald_hartwig_rxns 형식을 유지한다.",
+  "tokenizer_check": {
+    "note": "토크나이저 문제는 아니다. 두 입력 문자열 모두 203 토큰, '>>'는 한 토큰, [UNK] 0개였다.",
+    "tokens": 203,
+    "unk_count": 0
+  },
+  "effect_percentage_points_rounded": {
+    "_note": "보고서 문장에서 쓰는 반올림 범위.",
+    "component_order": [
+      6.3,
+      6.5
+    ],
+    "pd_notation": [
+      0.3,
+      0.5
+    ]
+  }
+}

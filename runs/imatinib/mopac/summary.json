@@ -21,13 +21,11 @@
     },
     {
       "name": "route1_sm1",
-      "smiles": "CN1CCNCC1",
+      "smiles": "COC(=O)c1ccc(CN2CCN(C)CC2)cc1",
       "pka": {
         "oh_sites": [],
-        "nh_sites": [
-          4
-        ],
-        "verdict": "계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다",
+        "nh_sites": [],
+        "verdict": "해당 없음 — 산성 O–H도 N–H도 없음",
         "rule": "pKa는 O–H 자리에 대해서만 계산한다. N–H 자리는 '계산 불가'로 보고한다."
       },
       "mop": "runs/imatinib/mopac/route1_sm1.mop",
@@ -64,7 +62,22 @@
       "status": "입력만 생성 (MOPAC 미설치)"
     },
     {
-      "name": "route1_sm4",
+      "name": "route2_sm1",
+      "smiles": "CN1CCNCC1",
+      "pka": {
+        "oh_sites": [],
+        "nh_sites": [
+          4
+        ],
+        "verdict": "계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다",
+        "rule": "pKa는 O–H 자리에 대해서만 계산한다. N–H 자리는 '계산 불가'로 보고한다."
+      },
+      "mop": "runs/imatinib/mopac/route2_sm1.mop",
+      "sdf": "runs/imatinib/mopac/route2_sm1.sdf",
+      "status": "입력만 생성 (MOPAC 미설치)"
+    },
+    {
+      "name": "route2_sm4",
       "smiles": "O=C(O)c1ccc(CBr)cc1",
       "pka": {
         "oh_sites": [
@@ -74,12 +87,12 @@
         "verdict": "O–H 1자리에 대해 PM6 pKa 계산 가능",
         "rule": "pKa는 O–H 자리에 대해서만 계산한다. N–H 자리는 '계산 불가'로 보고한다."
       },
-      "mop": "runs/imatinib/mopac/route1_sm4.mop",
-      "sdf": "runs/imatinib/mopac/route1_sm4.sdf",
+      "mop": "runs/imatinib/mopac/route2_sm4.mop",
+      "sdf": "runs/imatinib/mopac/route2_sm4.sdf",
       "status": "입력만 생성 (MOPAC 미설치)"
     },
     {
-      "name": "route2_sm2",
+      "name": "route3_sm2",
       "smiles": "Cc1ccc(N)cc1NC(=O)OC(C)(C)C",
       "pka": {
         "oh_sites": [],
@@ -90,8 +103,8 @@
         "verdict": "계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다",
         "rule": "pKa는 O–H 자리에 대해서만 계산한다. N–H 자리는 '계산 불가'로 보고한다."
       },
-      "mop": "runs/imatinib/mopac/route2_sm2.mop",
-      "sdf": "runs/imatinib/mopac/route2_sm2.sdf",
+      "mop": "runs/imatinib/mopac/route3_sm2.mop",
+      "sdf": "runs/imatinib/mopac/route3_sm2.sdf",
       "status": "입력만 생성 (MOPAC 미설치)"
     }
   ]

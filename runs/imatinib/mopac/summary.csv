@@ -1,7 +1,8 @@
 name,smiles,status,heat_of_formation_kcal,homo_ev,lumo_ev,dipole_debye,pka_verdict
 "이마티닙","Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1","입력만 생성 (MOPAC 미설치)","","","","","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"
-"route1_sm1","CN1CCNCC1","입력만 생성 (MOPAC 미설치)","","","","","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"
+"route1_sm1","COC(=O)c1ccc(CN2CCN(C)CC2)cc1","입력만 생성 (MOPAC 미설치)","","","","","해당 없음 — 산성 O–H도 N–H도 없음"
 "route1_sm2","Cc1ccc(N)cc1N","입력만 생성 (MOPAC 미설치)","","","","","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"
 "route1_sm3","Clc1nccc(-c2cccnc2)n1","입력만 생성 (MOPAC 미설치)","","","","","해당 없음 — 산성 O–H도 N–H도 없음"
-"route1_sm4","O=C(O)c1ccc(CBr)cc1","입력만 생성 (MOPAC 미설치)","","","","","O–H 1자리에 대해 PM6 pKa 계산 가능"
-"route2_sm2","Cc1ccc(N)cc1NC(=O)OC(C)(C)C","입력만 생성 (MOPAC 미설치)","","","","","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"
+"route2_sm1","CN1CCNCC1","입력만 생성 (MOPAC 미설치)","","","","","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"
+"route2_sm4","O=C(O)c1ccc(CBr)cc1","입력만 생성 (MOPAC 미설치)","","","","","O–H 1자리에 대해 PM6 pKa 계산 가능"
+"route3_sm2","Cc1ccc(N)cc1NC(=O)OC(C)(C)C","입력만 생성 (MOPAC 미설치)","","","","","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"
