@@ -284,10 +284,15 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             status = "**사용함**"
         else:
             full = e["detail"]
-            short = e.get("short_detail") or (
-                full if len(full) <= 40 else full.split(",")[0].split(" —")[0] + " …")
-            status = f"미수행 — {short}"
-            if short != full:
+            # The cell is a pointer, not a summary.  A truncated sentence here
+            # printed as "… " and, worse, carried shell flags through pandoc's
+            # smart punctuation, which turns `--` into an en dash and makes the
+            # command silently wrong to copy.  The full wording goes below the
+            # table, where commands can be set in code spans.
+            if len(full) <= 40:
+                status = f"미수행 — {full}"
+            else:
+                status = "미수행 — 사유는 표 아래 항목"
                 details.append((e["name"], full))
         a(f"| {e['name']} | {e['role']} | {status} | {e['github']} |")
     a("")
@@ -301,7 +306,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         a(f"이번 실행에서는 {', '.join(used)} 모두 동작했다.")
     a("")
     for name, full in details:
-        a(f"- **{name}** 상태(공주님 노트북 기준): {full}")
+        a(f"- **{name}** 상태(공주님 노트북 기준): {_code_spans(full)}")
     if details:
         a("")
     s = results["search"]
@@ -560,25 +565,20 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             # it per route spends a page on numbers the report has already said
             # are not predictions.
             a(f"이 경로의 {len(priors)}단계에 해당하는 반응군 전형값은 "
-              "`references/class_priors.json`에 있다. 모델 출력이 아니므로 "
-              "본문에 옮기지 않는다.")
+              "`references/class_priors.json`에 있다. 모델 출력이 아니고 값마다 "
+              "서지를 달 수 없어 본문에 옮기지 않는다.")
             a("")
             priors = []
         if priors:
-            a(f"참고 — 위 {len(priors)}단계에 해당하는 **반응군 문헌 전형값 "
-              "(모델 출력이 아니다)**")
-            a("")
-            a("| 단계 | 반응군 | 전형값 | 적용한 감점 | 출처 |")
-            a("|---|---|---|---|---|")
-            for st, prior in priors:
-                pen = "; ".join(prior.get("penalties") or []) or "없음"
-                a(f"| {st['index']} | `{st['rxn_class']}` "
-                  f"| {prior['class_typical_percent']} % → {prior['value_percent']} % "
-                  f"| {pen} | `references/class_priors.json` |")
-            a("")
-            a("이 표의 값은 **이 기질에 대한 예측이 아니다.** 해당 반응군에서 문헌이 "
-              "흔히 보고하는 분리수율 범위이며, 기질에 있는 작용기만큼 감점한 값이다. "
-              "곱해서 전체 수율을 만들거나 경로를 고르는 근거로 쓰지 않는다.")
+            # The numbers in class_priors.json are textbook/review ranges
+            # collected per reaction class; the file carries a general reading
+            # list but no author-journal-year-volume-page citation behind any
+            # single value.  A number in this report has to be traceable to a
+            # source, so these stay in the file and out of the report rather
+            # than appearing with a filename where a citation belongs.
+            a(f"이 경로의 {len(priors)}단계에 해당하는 반응군 전형값은 "
+              "`references/class_priors.json`에 있다. 모델 출력이 아니고 값마다 "
+              "서지를 달 수 없어 본문에 옮기지 않는다.")
             a("")
         if route["rank"] == 1:
             lit_rows = _literature_yield_table(route)
@@ -824,14 +824,24 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                 seen.append(st["refs"])
     a("문헌 — " + " · ".join(r.rstrip(".") for r in seen) + ".")
     a("")
-    # The six repository URLs are already in the model table of section 2, with
-    # each model's role beside it.  Repeating them here cost four lines and
-    # pushed the report past its 20-page ceiling, so this points there instead.
-    a("모델 저장소 주소는 2절의 모델 표에 모델별로 적어 두었다.")
-    a("")
+    # The six repository URLs live in the model table of section 2, with each
+    # model's role beside them.  Neither the list nor a pointer to it belongs
+    # here: both cost a page the report does not have, and the table is two
+    # pages into the document where a reader meets it first anyway.
 
     _write(L, out_path)
     return out_path
+
+
+def _code_spans(text: str) -> str:
+    """Wrap shell fragments in a sentence in backticks.
+
+    pandoc's smart punctuation rewrites `--flag` as an en dash in running text,
+    so a command copied out of the report fails.  Inside a code span it is left
+    alone.
+    """
+    return re.sub(r"(?<![`\w])((?:uv|pip|conda|python3?|git|docker)\s[^,，()]*)",
+                  lambda m: "`" + m.group(1).rstrip() + "`", text)
 
 
 def _cell(key: str, value: str | None) -> str:

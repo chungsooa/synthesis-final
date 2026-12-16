@@ -21,7 +21,7 @@
 작성 모델이 쓴 것은 `<!-- WRITE: -->`로 표시된 29개 자리의 문장뿐이다. 첫 쪽의 '문장 작성' 줄은 누가 썼는지를 그대로 적는다.
 
 **제출본의 문장은 Solar Pro 4가 써야 한다.** 2026-12-16에 공주님 노트북의
-opencode + `upstage/solar-pro4`로 1차 재생성을 돌렸고(1분 28초, `check_numbers.py` 통과),
+opencode + `upstage/solar-pro4`로 1차 재생성을 돌렸고(Solar 실행 1분 28초, 그 뒤 WSL에서 `check_numbers.py`를 따로 돌려 통과),
 그 결과를 읽고 나온 지적은 보고서가 아니라 스킬 쪽에 반영했다. 분량 상한과 명사형
 종결어미는 `references/writing_style.md`에, 나머지는 `make_report.py`와
 `imatinib/tool_status.json`에 들어갔다. 그러므로 **수정된 뼈대로 한 번 더 돌려야 한다.**

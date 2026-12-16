@@ -385,7 +385,10 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
         # A species whose numbers came from a real EPI Suite lookup is marked
         # with *, because the figure otherwise shows a lookup and a surrogate
         # with the same marker and the reader cannot tell them apart.
-        star = "*" if str(r.get("source", "")).startswith("episuite-lookup") else ""
+        # † rather than *: the caption is emitted as Markdown italic text, and
+        # a bare * there is read as emphasis, which ate the mark and left a
+        # stray * at the end of the paragraph.
+        star = "\u2020" if str(r.get("source", "")).startswith("episuite-lookup") else ""
         if star:
             looked_up.append(f"{_short(r.get('smiles'))} (단계 {step})")
         body = _short(r.get("smiles")) + star
@@ -516,7 +519,7 @@ def _episuite_provenance_sentence(looked_up: list[str], n: int) -> str:
         return "녹는점과 끓는점은 EPI Suite MPBPWIN을 대신한 " + surrogate_note
     if len(looked_up) == n:
         return ("녹는점과 끓는점은 모두 EPI Suite v4.11 MPBPWIN으로 직접 조회한 값이다.")
-    return (f"이름 뒤에 *가 붙은 {len(looked_up)}종({', '.join(looked_up)})은 "
+    return (f"이름 뒤에 \u2020가 붙은 {len(looked_up)}종({', '.join(looked_up)})은 "
             "EPI Suite v4.11 MPBPWIN으로 직접 조회한 값이고, 나머지 "
             f"{n - len(looked_up)}종은 " + surrogate_note)
 

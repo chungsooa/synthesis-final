@@ -66,12 +66,12 @@ N-알킬화다. 세 반응은 신뢰도와 선택성 문제가 각각 달라서,
 | ASKCOS context_recommender | 반응 조건 | **사용함** | https://gitlab.com/mlpds_mit/askcosv2/context_recommender |
 | Parrot | 반응 조건 | **사용함** | https://github.com/wangxr0526/Parrot |
 | rxn_yields (Yield-BERT) | 산출율 | **사용함** | https://github.com/rxn4chemistry/rxn_yields |
-| SynthEx | 복잡한 표적에 대한 에이전트형 경로 탐색 | 미수행 — 설치됨(uv sync --python 3.11 --frozen) … | https://github.com/schwallergroup/synthex/tree/submission |
+| SynthEx | 복잡한 표적에 대한 에이전트형 경로 탐색 | 미수행 — 사유는 표 아래 항목 | https://github.com/schwallergroup/synthex/tree/submission |
 | DRFP | differential reaction fingerprint + gradient boosting yield model | **사용함** | https://github.com/reymond-group/drfp |
 
 이번 실행에서 실제로 동작한 모델은 AiZynthFinder, ASKCOS context_recommender, Parrot, rxn_yields (Yield-BERT), DRFP이다. SynthEx는 위 표의 사유로 목표 분자에 돌리지 못했다.
 
-- **SynthEx** 상태(공주님 노트북 기준): 설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음
+- **SynthEx** 상태(공주님 노트북 기준): 설치됨(`uv sync --python 3.11 --frozen`), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음
 
 경로 탐색은 두 가지로 했다. 주 결과는 **aizynthfinder 4.4.1**를 실제로 돌린 것이고(명령: `aizynthcli --config ~/aizynth_data/config.yml --smiles "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1"`, 재고 `ZINC (aizynthfinder 공개 자료)`), 대조군은 모델 가중치 없이 돌아가는 내장 템플릿 플래너다(`offline-template-planner`, 템플릿 48종, 재고 모형 `surrogate-heuristic`, 최대 깊이 7, 확장 6408회).
 
@@ -418,14 +418,7 @@ SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것�
 
 **전체 수율은 내지 않았다.** 2단계 중 2단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.
 
-참고 — 위 2단계에 해당하는 **반응군 문헌 전형값 (모델 출력이 아니다)**
-
-| 단계 | 반응군 | 전형값 | 적용한 감점 | 출처 |
-|---|---|---|---|---|
-| 1 | `aminolysis` | 72 % → 67 % | -5 pp: second free aniline NH2: competing acylation / N-arylation | `references/class_priors.json` |
-| 2 | `snar` | 75 % → 70 % | -5 pp: second free aniline NH2: competing acylation / N-arylation | `references/class_priors.json` |
-
-이 표의 값은 **이 기질에 대한 예측이 아니다.** 해당 반응군에서 문헌이 흔히 보고하는 분리수율 범위이며, 기질에 있는 작용기만큼 감점한 값이다. 곱해서 전체 수율을 만들거나 경로를 고르는 근거로 쓰지 않는다.
+이 경로의 2단계에 해당하는 반응군 전형값은 `references/class_priors.json`에 있다. 모델 출력이 아니고 값마다 서지를 달 수 없어 본문에 옮기지 않는다.
 
 **문헌이 보고한 수율 — 이 보고서가 낸 값이 아니다**
 
@@ -439,9 +432,10 @@ SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것�
 단계별 값을 곱해 그럴듯한 전체 수율을 만들 수는 있지만, 곱할 값 자체가 모델이 낸 것이
 아니라 반응군 전형값이므로 그렇게 만든 숫자는 어느 모델도 내놓지 않은 값이다. 그런 숫자로 경로 순위를 매기면 근거 없는 비교가 된다.
 
-전형값을 아예 숨기지는 않았다. 위의 별도 표에 반응군·전형값·감점 내역·출처를 적어
-두었고, 그 표의 값은 이 기질에 대한 예측이 아니라 해당 반응군에서 문헌이 흔히 보고하는
-범위다. 수율 모델이 왜 값을 내지 못했는지는 아래 적용범위 판정에서 다룬다.
+전형값을 아예 버리지도 않았다. `references/class_priors.json`에 반응군·전형값·감점
+내역을 남겨 두었다. 다만 그 값들은 교재와 총설에서 흔히 인용되는 범위일 뿐 값마다
+서지를 댈 수 없어 본문에는 옮기지 않았다. 수율 모델이 왜 값을 내지 못했는지는 아래
+적용범위 판정에서 다룬다.
 
 문헌 보고값과의 비교도 조심해야 한다. 이 경로의 2단계와 같은 C-N 결합을 Deadman 총설은
 84 %로 보고하지만, 그 반응은 BrettPhos 팔라듐 전촉매를 쓴 Buchwald-Hartwig이고 이
@@ -482,8 +476,7 @@ SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것�
 점에서 비슷해 보이지만 팔라듐도 리간드도 염기도 첨가제도 격자에 없다. 반응군이 같다는
 것만으로 수율로 읽으면 안 되는 이유가 여기 있다. 모델은 반응의 메커니즘을 배운 것이
 아니라 그 격자 안에서 성분 조합이 수율을 어떻게 바꾸는지를 배웠고, 격자 밖에서는 그
-학습이 근거가 되지 않는다. 그래서 두 단계 모두 '예측하지 못함'으로 적고, 표에 보이는
-67 %와 70 %는 모델 출력이 아니라 반응군 전형값임을 명시했다.
+학습이 근거가 되지 않는다. 그래서 두 단계 모두 '예측하지 못함'으로 적었다.
 
 
 ### 5.2 경로 2
@@ -498,7 +491,7 @@ SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것�
 
 **전체 수율은 내지 않았다.** 3단계 중 3단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.
 
-이 경로의 3단계에 해당하는 반응군 전형값은 `references/class_priors.json`에 있다. 모델 출력이 아니므로 본문에 옮기지 않는다.
+이 경로의 3단계에 해당하는 반응군 전형값은 `references/class_priors.json`에 있다. 모델 출력이 아니고 값마다 서지를 달 수 없어 본문에 옮기지 않는다.
 
 이 경로의 3단계도 모두 적용범위 밖이다. 단계별 판정 수치는 실행 결과물의 `results.json`에 있다.
 
@@ -520,7 +513,7 @@ SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것�
 
 **전체 수율은 내지 않았다.** 4단계 중 4단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.
 
-이 경로의 4단계에 해당하는 반응군 전형값은 `references/class_priors.json`에 있다. 모델 출력이 아니므로 본문에 옮기지 않는다.
+이 경로의 4단계에 해당하는 반응군 전형값은 `references/class_priors.json`에 있다. 모델 출력이 아니고 값마다 서지를 달 수 없어 본문에 옮기지 않는다.
 
 이 경로의 4단계도 모두 적용범위 밖이다. 단계별 판정 수치는 실행 결과물의 `results.json`에 있다.
 
@@ -677,7 +670,7 @@ Yield-BERT는 서열 모델이라 입력 순서가 바뀌면 다른 서열로 �
 
 ![그림 12. 경로 1에 등장하는 화학종 6종의 녹는점·끓는점과 각 단계의 권장 반응온도](../runs/imatinib/figures/temperature_vs_phase_route1.png){width=80%}
 
-*그림 12. 경로 1에 등장하는 화학종 6종의 녹는점·끓는점과 각 단계의 권장 반응온도. 권장 반응온도가 녹는점보다 낮은 화학종: Cc1ccc(N)cc1N (단계 1), COC(=O)c1ccc(CN2CCN(C)CC2)cc1 (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1) 외 3종. 다만 이 비교는 순물질 기준이고 용매에 녹는 것은 계산에 넣지 않았으므로, 용액 반응에서는 문제가 되지 않는 경우가 대부분이다. 무용매 조건일 때만 실제 제약이 된다. 추정 끓는점이 500°C를 넘어 Joback 기여도법의 신뢰 범위를 벗어난 화학종: Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2). 기여도법은 작은 분자로 맞춘 방법이라 큰 분자에서는 외삽이다. 이름 뒤에 *가 붙은 1종(Cc1ccc(N)cc1N (단계 1))은 EPI Suite v4.11 MPBPWIN으로 직접 조회한 값이고, 나머지 5종은 Joback 기여도법(끓는점)과 Stein-Brown 보정(녹는점)으로 낸 대체 추정이며 측정값이 아니다. 12종 대조군에서 끓는점 평균절대오차 13.9°C, 녹는점 28.7°C였다. 분해 온도는 어느 방법으로도 추정하지 않았으므로, 끓는점 아래라는 것이 그 온도에서 안전하다는 뜻은 아니다.*
+*그림 12. 경로 1에 등장하는 화학종 6종의 녹는점·끓는점과 각 단계의 권장 반응온도. 권장 반응온도가 녹는점보다 낮은 화학종: Cc1ccc(N)cc1N (단계 1), COC(=O)c1ccc(CN2CCN(C)CC2)cc1 (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1) 외 3종. 다만 이 비교는 순물질 기준이고 용매에 녹는 것은 계산에 넣지 않았으므로, 용액 반응에서는 문제가 되지 않는 경우가 대부분이다. 무용매 조건일 때만 실제 제약이 된다. 추정 끓는점이 500°C를 넘어 Joback 기여도법의 신뢰 범위를 벗어난 화학종: Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2). 기여도법은 작은 분자로 맞춘 방법이라 큰 분자에서는 외삽이다. 이름 뒤에 †가 붙은 1종(Cc1ccc(N)cc1N (단계 1))은 EPI Suite v4.11 MPBPWIN으로 직접 조회한 값이고, 나머지 5종은 Joback 기여도법(끓는점)과 Stein-Brown 보정(녹는점)으로 낸 대체 추정이며 측정값이 아니다. 12종 대조군에서 끓는점 평균절대오차 13.9°C, 녹는점 28.7°C였다. 분해 온도는 어느 방법으로도 추정하지 않았으므로, 끓는점 아래라는 것이 그 온도에서 안전하다는 뜻은 아니다.*
 
 | 단계 | 화학종 | 녹는점 (°C) | 끓는점 (°C) | 반응온도 (°C) | 기여도 적용률 | 출처 |
 |---|---|---|---|---|---|---|
@@ -797,7 +790,7 @@ tert-뷰틸에서야 떨어진다.** 즉 이 지표는 아주 큰 입체 장애�
 | 하네스 | 결과 |
 |---|---|
 | Claude Code (Opus 5) | 실행함. 경로 3종, 모델 5종, 문장 자리 29개 |
-| opencode + solar-pro4 (이 스킬, 1차) | 실행함. 1분 28초, Write 1회, 외부 모델 재실행 없음 |
+| opencode + solar-pro4 (이 스킬, 1차) | 실행함. 1분 28초, 도구 호출 24회 중 Write 1회, 외부 모델 재실행 없음 |
 | opencode + solar-pro4 (이전 과제의 다른 스킬) | 실행함. 숫자 출처 없고 재현 불가 |
 | pi, feynman | 미실행 |
 
@@ -806,8 +799,9 @@ Python이 없는 Windows 환경을 전제로 모델의 웹 검색에 경로와 �
 두 번 하면 다른 답이 나오고, 숫자에 출처를 붙일 수 없었다. 지금은 숫자를 코드가 만들고
 모델은 그것을 해석하는 문장만 쓴다.
 
-1차 실행이 이 설계를 그대로 확인해 주었다. Solar Pro 4는 파일을 22번 읽고 1번 썼을 뿐
-외부 예측 모델을 다시 돌리지 않았고, 1분 28초 만에 `check_numbers.py`를 통과했다.
+1차 실행이 이 설계를 그대로 확인해 주었다. Solar Pro 4는 도구 24번 중 읽기 20번·탐색
+3번에 쓴 것은 1번뿐이었고 외부 예측 모델을 다시 돌리지 않았다. 1분 28초는 Solar 실행만의
+시간이며, `check_numbers.py`는 그 뒤 공주님이 WSL에서 따로 돌려 통과를 확인했다.
 그 결과를 읽고 고친 것도 전부 보고서가 아니라 스킬 쪽이다. 문장이 뼈대보다 25 % 길어진
 것과 종결어미가 평서형이던 것은 `writing_style.md`의 분량 상한과 기본 어조를 고쳐
 바로잡았다. 채점 기준이 요구하는 경로가 이것이다.
@@ -850,6 +844,4 @@ python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
 ## 부록 C. 참고 문헌
 
 문헌 — Deadman et al., Org. Biomol. Chem. 2013, 11, 1766 · Salvatore et al., Tetrahedron 2001, 57, 7785 · Brown & Bostrom, J. Med. Chem. 2016, 59, 4443 · Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187 · Greene & Wuts, Protective Groups in Organic Synthesis, 5th ed.
-
-모델 저장소 주소는 2절의 모델 표에 모델별로 적어 두었다.
 
