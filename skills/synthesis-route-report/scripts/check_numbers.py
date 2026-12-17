@@ -125,7 +125,7 @@ def collect_known(paths: list[str]) -> tuple[set[str], list[str]]:
 def artefact_paths(results: str, models: str | None, extra: list[str]) -> list[str]:
     run_dir = os.path.dirname(os.path.abspath(results))
     paths = [results]
-    for sub in ("episuite", "mopac", "geometry", "figures"):
+    for sub in ("episuite", "mopac", "geometry", "figures", "mapping"):
         paths += sorted(glob.glob(os.path.join(run_dir, sub, "*.json")))
         paths += sorted(glob.glob(os.path.join(run_dir, sub, "*.csv")))
     if models:

@@ -1,0 +1,64 @@
+{
+  "_status": "실행함",
+  "_what": "RXNMapper(attention-guided atom mapping, USPTO 학습)로 경로의 각 단계에 원자매핑을 붙인 결과. confidence는 모델이 낸 값을 그대로 옮긴 것이며 이 보고서가 보정하지 않았다.",
+  "_model": "rxnmapper (albert_heads_8_uspto_all_1310k, 패키지 동봉 체크포인트)",
+  "_where": "보고서 생성 환경(작업 컨테이너), CPU",
+  "_trap": "torch 2.16.0+cu132의 weights_only 기본값 때문에 rxnmapper 패키지에 들어 있는 구형 체크포인트가 열리지 않아, 그 로드에 한해 weights_only=False로 열었다.",
+  "_trap2": "체크포인트를 불러올 때 predictions.* 키 7개가 UNEXPECTED로 보고된다. 매핑에 쓰는 것은 인코더이고 그 키들은 사전학습 헤드라서 쓰이지 않는다.",
+  "elapsed_s": 0.08,
+  "route": 1,
+  "steps": [
+    {
+      "step": 1,
+      "reaction": "에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드)",
+      "reaction_smiles": "Cc1ccc(N)cc1N.COC(=O)c1ccc(CN2CCN(C)CC2)cc1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+      "mapped_rxn": "CO[C:7](=[O:8])[c:9]1[cH:10][cH:11][c:12]([CH2:13][N:14]2[CH2:15][CH2:16][N:17]([CH3:18])[CH2:19][CH2:20]2)[cH:21][cH:22]1.[CH3:1][c:2]1[cH:3][cH:4][c:5]([NH2:6])[cH:23][c:24]1[NH2:25]>>[CH3:1][c:2]1[cH:3][cH:4][c:5]([NH:6][C:7](=[O:8])[c:9]2[cH:10][cH:11][c:12]([CH2:13][N:14]3[CH2:15][CH2:16][N:17]([CH3:18])[CH2:19][CH2:20]3)[cH:21][cH:22]2)[cH:23][c:24]1[NH2:25]",
+      "confidence": 0.8977,
+      "reacting_atoms": [
+        {
+          "map_num": 6,
+          "element": "N",
+          "gained": [
+            7
+          ],
+          "lost": []
+        },
+        {
+          "map_num": 7,
+          "element": "C",
+          "gained": [
+            6
+          ],
+          "lost": []
+        }
+      ],
+      "reacting_summary": "N6 (+7), C7 (+6)"
+    },
+    {
+      "step": 2,
+      "reaction": "방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘)",
+      "reaction_smiles": "Clc1nccc(-c2cccnc2)n1.Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+      "mapped_rxn": "[CH3:1][c:2]1[cH:3][cH:4][c:5]([NH:6][C:7](=[O:8])[c:9]2[cH:10][cH:11][c:12]([CH2:13][N:14]3[CH2:15][CH2:16][N:17]([CH3:18])[CH2:19][CH2:20]3)[cH:21][cH:22]2)[cH:23][c:24]1[NH2:25].Cl[c:26]1[n:27][cH:28][cH:29][c:30](-[c:31]2[cH:32][cH:33][cH:34][n:35][cH:36]2)[n:37]1>>[CH3:1][c:2]1[cH:3][cH:4][c:5]([NH:6][C:7](=[O:8])[c:9]2[cH:10][cH:11][c:12]([CH2:13][N:14]3[CH2:15][CH2:16][N:17]([CH3:18])[CH2:19][CH2:20]3)[cH:21][cH:22]2)[cH:23][c:24]1[NH:25][c:26]1[n:27][cH:28][cH:29][c:30](-[c:31]2[cH:32][cH:33][cH:34][n:35][cH:36]2)[n:37]1",
+      "confidence": 0.906,
+      "reacting_atoms": [
+        {
+          "map_num": 25,
+          "element": "N",
+          "gained": [
+            26
+          ],
+          "lost": []
+        },
+        {
+          "map_num": 26,
+          "element": "C",
+          "gained": [
+            25
+          ],
+          "lost": []
+        }
+      ],
+      "reacting_summary": "N25 (+26), C26 (+25)"
+    }
+  ]
+}

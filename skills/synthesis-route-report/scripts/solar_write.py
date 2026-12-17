@@ -74,7 +74,8 @@ def _post(payload: dict, api_key: str, timeout: int) -> dict:
 
 
 def ask(hint: str, context: str, style: str, api_key: str,
-        timeout: int = 120, retries: int = 3) -> str:
+        timeout: int = 120, retries: int = 3,
+        reasoning_effort: str | None = None) -> str:
     user = (
         "## 문체 규칙\n\n" + style +
         "\n\n## 보고서 맥락 (바로 앞부분)\n\n" + context +
@@ -89,6 +90,11 @@ def ask(hint: str, context: str, style: str, api_key: str,
         ],
         "temperature": 0.2,
     }
+    # Solar Pro 4 has reasoning off unless reasoning_effort is sent.  It is a
+    # setting that changes the output, so the report records which value was
+    # used rather than leaving it to the default.
+    if reasoning_effort:
+        payload["reasoning_effort"] = reasoning_effort
     last: Exception | None = None
     for attempt in range(1, retries + 1):
         try:
@@ -116,6 +122,11 @@ def main() -> int:
     ap.add_argument("--context-chars", type=int, default=3500,
                     help="각 슬롯에 함께 보낼 앞부분 길이")
     ap.add_argument("--timeout", type=int, default=120)
+    ap.add_argument("--reasoning-effort",
+                    choices=["none", "minimal", "low", "medium", "high",
+                             "xhigh", "max"],
+                    help="Solar Pro 4의 reasoning_effort. 주지 않으면 모형 기본값"
+                         "(꺼짐)이다. none·minimal은 꺼짐, low 이상이 켜짐이다.")
     ap.add_argument("--dry-run", action="store_true",
                     help="호출하지 않고 슬롯 수와 힌트만 보여준다")
     args = ap.parse_args()
@@ -145,7 +156,10 @@ def main() -> int:
         Path(__file__).resolve().parent.parent / "references" / "writing_style.md")
     style = style_path.read_text(encoding="utf-8")
     print(f"문체 규칙: {style_path}")
-    print(f"모델: {MODEL}\n")
+    print(f"모델: {MODEL}")
+    print("reasoning_effort: "
+          + (args.reasoning_effort or "주지 않음 (Solar Pro 4 기본값은 꺼짐)"))
+    print(f"슬롯마다 함께 보내는 앞부분: {args.context_chars}자\n")
 
     # Rebuild the document left to right so each slot sees the prose already
     # written above it, not just the generated scaffold.
@@ -160,7 +174,8 @@ def main() -> int:
         hint = m.group("hint")
         print(f"[{i}/{len(slots)}] {hint[:70]}...", flush=True)
         try:
-            prose = ask(hint, context, style, api_key, args.timeout)
+            prose = ask(hint, context, style, api_key, args.timeout,
+                        reasoning_effort=args.reasoning_effort)
         except RuntimeError as exc:
             # Leave the slot in place rather than inventing prose: a visible
             # gap is recoverable, a fabricated paragraph is not.

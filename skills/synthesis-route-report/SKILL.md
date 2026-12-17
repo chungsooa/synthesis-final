@@ -133,7 +133,7 @@ AiZynthFinder가 반응군을 `0.0 Unrecognized`로 돌려주면, 이 스킬이 
 
 ### 2.2 추가 분석 — 가산점 항목
 
-세 가지 모두 독립 실행이고, 결과는 보고서 8장으로 들어간다.
+네 가지 모두 독립 실행이고, 결과는 보고서 8장으로 들어간다.
 
 ```bash
 R=runs/<물질slug>
@@ -146,10 +146,14 @@ python3 -W ignore skills/synthesis-route-report/scripts/extras/mopac_runner.py \
 # 3D 구조 + 반응점 상대 접근성 (Jmol / DS Visualizer로 열 .sdf 포함)
 python3 -W ignore skills/synthesis-route-report/scripts/extras/accessibility_3d.py \
   --results $R/results.json --out $R/geometry
+# RXNMapper 원자매핑 → 단계별 매핑 신뢰도와 결합이 바뀐 원자
+python3 -W ignore skills/synthesis-route-report/scripts/extras/atom_mapping.py \
+  --results $R/results.json --out $R/mapping
 ```
 
 MOPAC 실행 파일은 `MOPAC_EXE` 환경변수로 받는다. 없으면 입력 파일만 만들고
-"MOPAC 미설치로 계산 미수행"으로 기록한다.
+"MOPAC 미설치로 계산 미수행"으로 기록한다. 원자매핑은 `pip install "rxnmapper[rdkit]"`가
+필요하고, 없으면 `atom_mapping.json`에 "미실행"과 사유만 남는다.
 
 ### 2.3 근거 그림
 
@@ -452,7 +456,7 @@ skills/synthesis-route-report/
     ├── retro/                    역합성 (templates, stock, planner)
     ├── conditions/               조건 추천 (rules, 외부 모델 어댑터)
     ├── yields/                   산출율 (DRFP 학습·예측, 적용범위, Yield-BERT 어댑터)
-    └── extras/                   MOPAC, EPI Suite 대체, 3D 접근성
+    └── extras/                   MOPAC, EPI Suite 대체, 3D 접근성, 원자매핑
 ```
 
 ---

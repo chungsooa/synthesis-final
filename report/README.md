@@ -5,7 +5,7 @@
 | `imatinib-보고서.docx` | 20쪽. 어느 모델이 문장을 썼는지는 보고서 첫 쪽의 '문장 작성' 줄에 적힌다 |
 | `imatinib-보고서.pdf` | 같은 내용의 PDF |
 | `imatinib-보고서.md` | 보고서 원본 Markdown |
-| `imatinib-보고서.scaffold.md` | 문장을 채우기 전의 뼈대. 표·그림·숫자는 이미 들어 있고 문장 자리 29개가 비어 있다 |
+| `imatinib-보고서.scaffold.md` | 문장을 채우기 전의 뼈대. 표·그림·숫자는 이미 들어 있고 문장 자리 30개가 비어 있다 |
 
 ## 경로 1은 실제 모델 출력이다
 
@@ -18,7 +18,7 @@
 ## 이 보고서가 만들어진 방식
 
 표, 그림, 숫자, 출처 표기는 전부 파이프라인이 생성했다. 작성 모델이 만든 것이 아니다.
-작성 모델이 쓴 것은 `> **[WRITE n]**`로 표시된 29개 자리의 문장뿐이다. 첫 쪽의 '문장 작성' 줄은 누가 썼는지를 그대로 적는다.
+작성 모델이 쓴 것은 `> **[WRITE n]**`로 표시된 30개 자리의 문장뿐이다. 첫 쪽의 '문장 작성' 줄은 누가 썼는지를 그대로 적는다.
 
 **제출본의 문장은 Solar Pro 4가 써야 한다.** 2026-12-16에 공주님 노트북의
 opencode + `upstage/solar-pro4`로 1차 재생성을 돌렸고(Solar 실행 1분 28초, 그 뒤 WSL에서 `check_numbers.py`를 따로 돌려 통과),
@@ -62,6 +62,8 @@ python3 -W ignore $S/extras/episuite_estimate.py  --results $R/results.json --ou
   --episuite-lookup extra/episuite_lookup.json   # 값이 적힌 행만 EPI Suite 조회값을 쓴다
 python3 -W ignore $S/extras/mopac_runner.py       --results $R/results.json --out $R/mopac
 python3 -W ignore $S/extras/accessibility_3d.py   --results $R/results.json --out $R/geometry
+python3 -W ignore $S/extras/atom_mapping.py       --results $R/results.json --out $R/mapping
+# RXNMapper 미설치면 '미실행'으로 기록되고 8.4절이 그 사실을 적는다
 python3 -W ignore $S/figures.py --results $R/results.json \
   --episuite $R/episuite/estimates.json --models models --out $R/figures
 python3 -W ignore $S/make_report.py --results $R/results.json \
@@ -105,8 +107,8 @@ libreoffice --headless --convert-to pdf --outdir . imatinib-보고서.docx
 `extra/episuite_lookup.json`은 EPIWEB(EPI Suite v4.11)에서 손으로 조회한 값을 담는다.
 한 번에 한 종씩 채워도 된다. `bp_c`와 `mp_c`가 `null`인 행은 조회 전이라는 뜻이고,
 그 화학종은 계속 대체 추정(Joback + Stein-Brown)을 쓴다. 8.1절 표의 **출처** 열이
-행마다 `EPI Suite 조회`인지 `대체 추정`인지를 말하고, 그림 12에서는 조회값인 화학종
-이름 뒤에 `*`가 붙는다. 조회값과 대체 추정이 둘 다 있는 화학종은 그 차이가
+행마다 `EPI Suite 조회`인지 `대체 추정`인지를 말하고, 조회값과 추정이 섞여 있을 때만
+그림 12에서 조회값인 화학종 이름 뒤에 `†`가 붙는다. 조회값과 대체 추정이 둘 다 있는 화학종은 그 차이가
 `runs/*/episuite/estimates.json`의 `surrogate_gap_bp_c`·`surrogate_gap_mp_c`에 남고,
 8.1절 표 아래 한 줄로 나온다.
 

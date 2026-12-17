@@ -197,17 +197,17 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     fig = [0]
     figures = figures or {}
     WIDTHS = {
-        "engine_status": "100%",
-        "yield_vs_literature": "68%",
-        "applicability": "72%",
-        "temperature_vs_phase": "80%",
-        "model_benchmarks": "68%",
-        "parity": "72%",
-        "input_sensitivity": "72%",
-        "condition_agreement": "82%",
+        "engine_status": "94%",
+        "yield_vs_literature": "64%",
+        "applicability": "68%",
+        "temperature_vs_phase": "66%",
+        "model_benchmarks": "58%",
+        "parity": "58%",
+        "input_sensitivity": "60%",
+        "condition_agreement": "80%",
     }
 
-    def figure(path: str, caption: str, width: str = "85%") -> None:
+    def figure(path: str, caption: str, width: str = "80%") -> None:
         fig[0] += 1
         # The alt text is the caption's first sentence.  Cutting mid-word left
         # figures labelled with a broken fragment, so a long one is cut at the
@@ -240,7 +240,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         item = figures.get(key)
         if not item or not item.get("path"):
             return False
-        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "85%"))
+        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "80%"))
         return True
 
     a(f"# {results['name']} 합성 경로 예측 보고서")
@@ -749,7 +749,12 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
          "0.90 이상이면 노출, 0.70 미만이면 가려짐으로 읽는다. 단일 입체배좌 "
          "하나만 본 결과라는 한계를 함께 쓸 것.",
          os.path.join(run_dir, "geometry", "accessibility.csv")),
-        ("8.4 하네스별 결과물 비교",
+        ("8.4 원자매핑으로 본 단계별 신뢰도",
+         "위 표를 해설. 결합이 바뀐 원자가 무엇을 뜻하는지, 특히 1단계와 2단계가 "
+         "서로 다른 아닐린 질소를 쓴다는 점을 쓸 것. 신뢰도는 모델이 낸 값이며 "
+         "이 보고서가 보정하지 않았다는 점도 함께. 한 문단.",
+         os.path.join(run_dir, "mapping", "atom_mapping.json")),
+        ("8.5 하네스별 결과물 비교",
          "docs/harness-comparison.md 의 내용을 표로 정리하고 차이의 원인을 해설.",
          None),
     ]:
@@ -788,6 +793,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                  ("homo_ev", "HOMO (eV)"), ("lumo_ev", "LUMO (eV)"),
                  ("dipole_debye", "쌍극자 (D)"), ("pka_verdict", "pKa 판정")]):
                 a(line)
+        elif title.startswith("8.4"):
+            for line in _atom_mapping_table(run_dir):
+                a(line)
         elif title.startswith("8.3"):
             for line in _csv_table(
                 os.path.join(run_dir, "geometry", "accessibility.csv"),
@@ -823,20 +831,18 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         a(ms["command"])
         a("```")
         a("")
-        a("조건·수율 모형의 호출 경로와 체크포인트는 `SKILL.md`의 3절 표에 있다. "
-          "원본 출력은 `imatinib/raw/`에 그대로 두었다.")
+        a("원본 출력은 `imatinib/raw/`에 그대로 두었다.")
         a("")
-    a("보고서 생성 (저장소 최상위에서):")
+    a("보고서 생성 (저장소 최상위에서, SMILES는 위와 같다):")
     a("")
     a("```bash")
     a("python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \\")
-    a(f"  --smiles \"{t.get('smiles', t['input_smiles'])}\" \\")
-    a(f"  --name \"{results['name']}\" --out runs/{os.path.basename(run_dir.rstrip('/'))} \\")
-    a("  --measured imatinib")
+    a(f"  --smiles \"<위 SMILES>\" --name \"{results['name']}\" "
+      f"--out runs/{os.path.basename(run_dir.rstrip('/'))} --measured imatinib")
     a("```")
     a("")
-    a(f"이 실행의 소요 시간: {results['runtime_seconds']} 초. "
-      "나머지 단계는 `report/README.md`에 순서대로 적혀 있다.")
+    a(f"이 실행의 소요 시간: {results['runtime_seconds']} 초. 조건·수율 모형의 호출 "
+      "경로와 체크포인트는 `SKILL.md`의 3절 표에, 나머지 단계는 `report/README.md`에 있다.")
     a("")
     # Appendix B is gone.  Every reaction SMILES is in results.json, and each
     # step of route 1 already has its own reaction scheme in section 3, so the
@@ -908,6 +914,35 @@ def _install_deviations() -> list[str]:
             out.append("  이 경로에서 확인한 것: " + "; ".join(d["caveats"]) + ".")
         if d.get("verified"):
             out.append(f"  {d['verified']}")
+    out.append("")
+    return out
+
+
+def _atom_mapping_table(run_dir: str) -> list[str]:
+    """RXNMapper's atom map per step: confidence and which atoms changed bonds.
+
+    The mapped SMILES themselves are too long for the page; what the reader
+    needs is the confidence and the identity of the atoms that reacted, which
+    is the regiochemical call nothing else in this pipeline makes.
+    """
+    path = os.path.join(run_dir, "mapping", "atom_mapping.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if data.get("_status") != "실행함":
+        return ["> RXNMapper를 돌리지 않았다. "
+                f"사유: {data.get('_reason', '미확인')}", ""]
+    out = ["| 단계 | 반응 | 신뢰도 | 결합이 바뀐 원자 |", "|---|---|---|---|"]
+    for r in data["steps"]:
+        # The full template name wraps over two lines in the docx and the
+        # scheme in section 3 already carries it; the short name is enough here.
+        name = r["reaction"].split("(")[0].strip()
+        out.append(f"| {r['step']} | {name} | {r['confidence']} "
+                   f"| {r['reacting_summary']} |")
+    out.append("")
+    out.append("`N6 (+7)`은 RXNMapper가 6번으로 매긴 질소가 7번 탄소와 새 결합을 "
+               "얻었다는 뜻이다.")
     out.append("")
     return out
 
