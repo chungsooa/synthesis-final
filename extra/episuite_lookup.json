@@ -19,35 +19,35 @@
     {
       "smiles": "COC(=O)c1ccc(CN2CCN(C)CC2)cc1",
       "name": "4-((4-메틸피페라진-1-일)메틸)벤조산 메틸 에스터",
-      "bp_c": null,
-      "mp_c": null,
+      "bp_c": 341.04,
+      "mp_c": 116.99,
       "method": "EPI Suite v4.11 MPBPWIN",
       "measured_or_estimated": "estimated"
     },
     {
       "smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
       "name": "아마이드 중간체",
-      "bp_c": null,
-      "mp_c": null,
+      "bp_c": 537.93,
+      "mp_c": 230.32,
       "method": "EPI Suite v4.11 MPBPWIN",
       "measured_or_estimated": "estimated"
     },
     {
       "smiles": "Clc1nccc(-c2cccnc2)n1",
       "name": "2-클로로-4-(피리딘-3-일)피리미딘",
-      "bp_c": null,
-      "mp_c": null,
+      "bp_c": 317.56,
+      "mp_c": 110.8,
       "method": "EPI Suite v4.11 MPBPWIN",
       "measured_or_estimated": "estimated"
     },
     {
       "smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
       "name": "이마티닙",
-      "bp_c": null,
-      "mp_c": null,
+      "bp_c": 715.75,
+      "mp_c": 313.38,
       "method": "EPI Suite v4.11 MPBPWIN",
       "measured_or_estimated": "estimated"
     }
   ],
-  "_provenance": "1행은 공주님이 EPIWEB에서 조회해 스레드로 알려 준 값(끓는점 270.43 °C, 녹는점 67.32 °C)을 옮겨 적은 것이다. 나머지 4행은 아직 조회 전이라 null이고, 그 화학종은 계속 대체 추정을 쓴다. 공주님이 올린 파일을 받으면 이 파일을 그것으로 덮어쓴다."
+  "_provenance": "공주님이 노트북에 EPI Suite v4.11을 설치해 EPIWEB으로 5종을 직접 조회한 값이다 (2026-12-17). 다섯 종 모두 MPBPWIN 추정 출력이며 실측 일치(Exper. database match) 줄은 없었으므로 measured_or_estimated는 전부 estimated다."
 }

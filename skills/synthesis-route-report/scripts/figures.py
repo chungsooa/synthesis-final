@@ -378,6 +378,10 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
 
     seen_steps = set()
     looked_up: list[str] = []
+    n_lookup = sum(1 for r in rows
+                   if str(r.get("source", "")).startswith("episuite-lookup"))
+    mixed = 0 < n_lookup < len(rows)
+    extrapolated_lookup: list[str] = []
     for i, r in enumerate(rows):
         step = r.get("step")
         head = f"{step}. {name_by_step.get(step, r.get('reaction', ''))}" if step not in seen_steps else ""
@@ -388,10 +392,13 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
         # † rather than *: the caption is emitted as Markdown italic text, and
         # a bare * there is read as emphasis, which ate the mark and left a
         # stray * at the end of the paragraph.
-        star = "\u2020" if str(r.get("source", "")).startswith("episuite-lookup") else ""
-        if star:
+        is_lookup = str(r.get("source", "")).startswith("episuite-lookup")
+        if is_lookup:
             looked_up.append(f"{_short(r.get('smiles'))} (단계 {step})")
-        body = _short(r.get("smiles")) + star
+        # The mark is only on the label when it tells two kinds apart.  With
+        # every species looked up it marks nothing, so the caption says so
+        # instead and the labels stay clean.
+        body = _short(r.get("smiles")) + ("\u2020" if is_lookup and mixed else "")
         labels.append(f"{head}\n{body}" if head else body)
 
         mp, bp = r.get("mp_c"), r.get("bp_c")
@@ -420,8 +427,9 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
             flags.append("추정 모순(녹는점>끓는점)")
             inverted.append(f"{_short(r.get('smiles'))} (단계 {step})")
         if bp is not None and bp > BP_TRUST_LIMIT_C:
-            flags.append("추정 신뢰 범위 밖")
-            extrapolated.append(f"{_short(r.get('smiles'))} (단계 {step})")
+            flags.append("500°C 초과 — 외삽 구간")
+            (extrapolated_lookup if is_lookup else extrapolated).append(
+                f"{_short(r.get('smiles'))} (단계 {step})")
 
         bits = []
         if mp is not None:
@@ -486,9 +494,17 @@ def temperature_vs_phase(results: dict, episuite: list, out: Path,
         verdict.append("추정 녹는점이 추정 끓는점보다 높게 나온 화학종: " + _few(inverted)
                        + ". 물리적으로 불가능한 값이므로 이 행의 추정은 쓰지 않는다.")
     if extrapolated:
-        verdict.append("추정 끓는점이 500°C를 넘어 Joback 기여도법의 신뢰 범위를 벗어난 화학종: "
-                       + _few(extrapolated)
+        verdict.append("대체 추정 끓는점이 500°C를 넘어 Joback 기여도법의 신뢰 범위를 "
+                       "벗어난 화학종: " + _few(extrapolated)
                        + ". 기여도법은 작은 분자로 맞춘 방법이라 큰 분자에서는 외삽이다.")
+    if extrapolated_lookup:
+        # These came from EPI Suite, so the limit is not Joback's.  MPBPWIN is
+        # itself an estimation module (Adapted Stein & Brown for the boiling
+        # point), and the same extrapolation caveat applies to any group method
+        # at this size -- but it must not be attributed to the surrogate.
+        verdict.append("조회한 끓는점이 500°C를 넘는 화학종: " + _few(extrapolated_lookup)
+                       + ". EPI Suite MPBPWIN도 추정 모듈이고 이 크기의 분자는 어느 "
+                       "기여도법으로도 외삽이므로, 이 값은 '매우 높다' 이상으로 읽지 않는다.")
     return {
         "path": path,
         "caption": (

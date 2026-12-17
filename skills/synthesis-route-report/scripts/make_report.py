@@ -735,11 +735,18 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                 # real EPI Suite lookup and part is still the group-contribution
                 # surrogate, which is which matters more than the mass.  The
                 # headers no longer say "추정" for the same reason.
-                [("step", "단계"), ("smiles", "화학종"),
-                 ("mp_c", "녹는점 (°C)"), ("bp_c", "끓는점 (°C)"),
-                 ("step_temperature_c", "반응온도 (°C)"),
-                 ("group_coverage", "기여도 적용률"),
-                 ("source", "출처")], route="1"):
+                ([("step", "단계"), ("smiles", "화학종"),
+                  ("mp_c", "녹는점 (°C)"), ("bp_c", "끓는점 (°C)"),
+                  ("step_temperature_c", "반응온도 (°C)"),
+                  ("source", "출처")]
+                 # 기여도 적용률 only means something for a surrogate row; with
+                 # every row looked up the column is a constant 1.0.
+                 if _episuite_counts(run_dir)[0] == _episuite_counts(run_dir)[1]
+                 else [("step", "단계"), ("smiles", "화학종"),
+                       ("mp_c", "녹는점 (°C)"), ("bp_c", "끓는점 (°C)"),
+                       ("step_temperature_c", "반응온도 (°C)"),
+                       ("group_coverage", "기여도 적용률"),
+                       ("source", "출처")]), route="1"):
                 a(line)
             for line in _episuite_source_legend(run_dir):
                 a(line)
@@ -925,38 +932,29 @@ def _episuite_provenance_hint(run_dir: str) -> str:
 def _episuite_surrogate_gap(run_dir: str) -> list[str]:
     """How far the surrogate was off on the species that were looked up.
 
-    When a species has both an EPI Suite lookup and the group-contribution
-    estimate this report would otherwise have printed, the difference is the
-    only direct check available on the surrogate for molecules of this kind.
-    It is generated here, not written by hand, so it cannot drift.
+    With several species looked up this is a real check on the group-
+    contribution method, so the span is quoted rather than every species: the
+    per-species numbers stay in estimates.json.  The span is read from the
+    file, not recomputed, so check_numbers.py can verify it.
     """
     path = os.path.join(run_dir, "episuite", "estimates.json")
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as fh:
-        rows = [r for r in json.load(fh).get("rows", []) if r.get("route") == 1]
-    seen: set[str] = set()
-    bits: list[str] = []
-    for r in rows:
-        if r["smiles"] in seen:
-            continue
-        gaps = []
-        for field, label in (("bp_c", "끓는점"), ("mp_c", "녹는점")):
-            sur, real = r.get("surrogate_" + field), r.get(field)
-            if sur is None or real is None:
-                continue
-            gap = r.get("surrogate_gap_" + field)
-            gaps.append(f"{label} {gap:g}°C" if gap is not None
-                        else f"{label} {sur:g} → {real:g}")
-        if gaps:
-            seen.add(r["smiles"])
-            bits.append(f"`{r['smiles']}` " + ", ".join(gaps))
-    if not bits:
+        gap = json.load(fh).get("surrogate_gap_vs_lookup")
+    if not gap:
         return []
-    return [" 조회값이 있는 화학종에서 대체 추정이 빗나간 폭은 "
-            + "; ".join(bits)
-            + "이다. 한 종의 결과이므로 평균 오차가 아니라, 두 종류를 같은 자격으로 "
-            "쓰지 않을 근거로만 읽는다."]
+    n = gap["n_species"]
+    bits = []
+    if gap.get("bp_min_c") is not None:
+        bits.append(f"끓는점 {gap['bp_min_c']:g}~{gap['bp_max_c']:g}°C")
+    if gap.get("mp_min_c") is not None:
+        bits.append(f"녹는점 {gap['mp_min_c']:g}~{gap['mp_max_c']:g}°C")
+    tail = ("분자가 클수록 벌어진다. 이 보고서가 대체 추정을 조회값과 같은 자격으로 "
+            "쓰지 않는 근거다." if n > 1 else
+            "한 종의 결과이므로 평균 오차로 읽지 않는다.")
+    return [f" 이 {n}종에서 대체 추정이 조회값과 벌어진 폭은 "
+            + ", ".join(bits) + f"였다. {tail} 종별 값은 `estimates.json`에 있다."]
 
 
 def _episuite_source_legend(run_dir: str) -> list[str]:
@@ -969,9 +967,10 @@ def _episuite_source_legend(run_dir: str) -> list[str]:
         # One paragraph, not three: this legend sits inside a 20-page ceiling.
         out.append(f"출처 열의 'EPI Suite 조회'는 EPI Suite v4.11 MPBPWIN 직접 "
                    "조회값({looked_up}/{total}행), '대체 추정'은 Joback 기여도법"
-                   "(끓는점)과 Stein-Brown 보정(녹는점)의 값이다. 조회하지 못한 "
-                   "화학종은 대체 추정을 그대로 두었다."
+                   "(끓는점)과 Stein-Brown 보정(녹는점)의 값이다."
                    .format(looked_up=looked_up, total=total)
+                   + ("" if looked_up == total else
+                      " 조회하지 못한 화학종은 대체 추정을 그대로 두었다.")
                    + "".join(_episuite_surrogate_gap(run_dir)))
     else:
         out.append("출처 열이 모두 '대체 추정'이다. EPI Suite를 직접 조회한 값은 "

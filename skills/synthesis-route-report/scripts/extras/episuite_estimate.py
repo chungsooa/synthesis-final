@@ -373,6 +373,30 @@ def main() -> None:
             fh.write(",".join('"' + str(r.get(c, "")).replace('"', "'") + '"' for c in cols) + "\n")
 
     bench = benchmark()
+    # Across the species that have both a lookup and the surrogate value, how
+    # far the surrogate was off.  Recorded here so the report can quote the
+    # span without recomputing it, and so check_numbers.py can verify it.
+    gaps = {"bp_c": [], "mp_c": []}
+    seen_smi: set[str] = set()
+    for r in rows:
+        if r["smiles"] in seen_smi:
+            continue
+        for f in ("bp_c", "mp_c"):
+            g = r.get("surrogate_gap_" + f)
+            if g is not None:
+                gaps[f].append(g)
+                seen_smi.add(r["smiles"])
+    surrogate_gap = None
+    if gaps["bp_c"] or gaps["mp_c"]:
+        surrogate_gap = {
+            "n_species": len(seen_smi),
+            "bp_min_c": min(gaps["bp_c"]) if gaps["bp_c"] else None,
+            "bp_max_c": max(gaps["bp_c"]) if gaps["bp_c"] else None,
+            "mp_min_c": min(gaps["mp_c"]) if gaps["mp_c"] else None,
+            "mp_max_c": max(gaps["mp_c"]) if gaps["mp_c"] else None,
+            "_what": ("조회값이 있는 화학종에서 Joback/Stein-Brown 대체 추정이 "
+                      "EPI Suite 조회값과 벌어진 폭(절댓값, °C)."),
+        }
     with open(os.path.join(outdir, "estimates.json"), "w", encoding="utf-8") as fh:
         json.dump({"rows": rows, "low_coverage_warnings": notes,
                    "source": ("EPI Suite 조회값과 대체 추정이 섞여 있다. 행의 source 열을 볼 것"
@@ -382,7 +406,8 @@ def main() -> None:
                    "n_rows_from_episuite": sum(
                        1 for r in rows
                        if str(r.get("source", "")).startswith("episuite-lookup")),
-                   "benchmark": bench},
+                   "benchmark": bench,
+                   "surrogate_gap_vs_lookup": surrogate_gap},
                   fh, indent=2, ensure_ascii=False)
 
     print(f"{len(rows)} entries -> {csv_path}")
