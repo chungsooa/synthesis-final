@@ -42,8 +42,8 @@ MODEL = os.environ.get("SOLAR_MODEL", "solar-pro-4")
 # The slot as make_report.py writes it: an HTML comment carrying the hint, then
 # a visible placeholder line so a half-finished report is obvious on sight.
 SLOT_RE = re.compile(
-    r"<!--\s*WRITE:\s*(?P<hint>.*?)\s*-->\n*(?:>\s*\*\*\[작성 필요\]\*\*.*?\n)?",
-    re.DOTALL,
+    r"^>\s*\*\*\[WRITE\s*\d+\]\*\*\s*(?P<hint>.*?)(?:\s*←[^\n]*)?\n",
+    re.MULTILINE,
 )
 
 SYSTEM = """당신은 유기합성 보고서를 쓰는 한국어 작성자다.

@@ -27,7 +27,13 @@ import re
 import sys
 from typing import Any
 
-SLOT = "<!-- WRITE: {hint} -->"
+# A slot is ONE visible line, not an HTML comment plus a placeholder.  A
+# comment is invisible in the rendered docx, so a writing model that appends
+# its prose instead of replacing the marker leaves the instruction in the
+# finished report and nobody sees it until the PDF is read.  One visible line
+# cannot be missed, and "replace this line" is an instruction a model follows
+# more reliably than "delete the comment above".
+SLOT = "> **[WRITE {n}]** {hint}  ← 이 줄 전체를 본문 문장으로 바꾼다. 줄을 남기지 않는다."
 
 
 def _subject(word: str) -> str:
@@ -145,9 +151,18 @@ def _sensitivity_table() -> list[str]:
     return out
 
 
+_SLOT_N = [0]
+
+
+def reset_slots() -> None:
+    """Restart slot numbering; render() calls this so numbers start at 1."""
+    _SLOT_N[0] = 0
+
+
 def slot(hint: str) -> str:
-    return (f"{SLOT.format(hint=hint)}\n"
-            f"> **[작성 필요]** {hint}\n")
+    """One prose slot, numbered so a half-finished report is countable."""
+    _SLOT_N[0] += 1
+    return SLOT.format(n=_SLOT_N[0], hint=hint) + "\n"
 
 
 def _rel(path: str, base: str) -> str:
@@ -174,6 +189,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
            figures: dict[str, Any] | None = None,
            models_dir: str | None = None,
            writer: str = "초안 (Claude) — Solar Pro 4 재생성 전") -> str:
+    reset_slots()
     base = os.path.dirname(os.path.abspath(out_path))
     t = results["target"]
     L: list[str] = []
@@ -1098,7 +1114,8 @@ def main() -> None:
         models_dir = guess if os.path.isdir(guess) else None
     run_dir = os.path.dirname(os.path.abspath(args.results))
     path = render(results, args.out, run_dir, figures, models_dir, args.writer)
-    n_slots = open(path, encoding="utf-8").read().count("<!-- WRITE:")
+    n_slots = len(re.findall(r"^> \*\*\[WRITE \d+\]\*\*",
+                             open(path, encoding="utf-8").read(), re.M))
     print(f"wrote {path} with {n_slots} prose slots to fill")
 
 

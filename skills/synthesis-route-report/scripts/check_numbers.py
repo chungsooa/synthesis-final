@@ -46,7 +46,7 @@ SKIP_LINE_RE = re.compile(r"^\s*(#{1,6}\s|!\[|\[|>|```|\|?\s*-{3,})")
 
 # The generator's own prose slots: instructions to the writing model, not
 # claims in the finished report.
-SLOT_RE = re.compile(r"<!--\s*WRITE:|\*\*\[작성 필요\]\*\*")
+SLOT_RE = re.compile(r"<!--\s*WRITE:|\*\*\[WRITE\s*\d+\]\*\*|\*\*\[작성 필요\]\*\*")
 
 # Inline code spans.
 CODE_SPAN_RE = re.compile(r"`[^`]*`")
@@ -220,17 +220,24 @@ _WRITER_ORDERS = (
 def check_instructions(report: str) -> list[str]:
     """Lines of the finished report that read as orders to the writing model.
 
-    The scaffold carries hints inside `<!-- WRITE: -->` comments and a
-    `[작성 필요]` placeholder.  Anything of that kind still present once the
-    prose is filled in is a leak -- either an unfilled slot or, as happened in
-    section 4, an instruction that was emitted as body text to begin with.
+    The scaffold marks each prose slot with one visible `> **[WRITE n]**`
+    line.  Anything of that kind still present once the prose is filled in is a
+    leak -- an unfilled slot, a slot the writing model appended to instead of
+    replacing, or an instruction emitted as body text to begin with.  The older
+    `<!-- WRITE: -->` / `[작성 필요]` shapes are matched too.
     """
     bad: list[str] = []
     for i, line in enumerate(open(report, encoding="utf-8"), 1):
         text = line.strip()
         if not text:
             continue
-        if text.startswith("<!-- WRITE:") or "[작성 필요]" in text:
+        # Both marker shapes: the current one-line "[WRITE n]" placeholder and
+        # the older HTML comment, so a report produced by an earlier version of
+        # the scaffold is still caught.  Any leftover HTML comment counts too:
+        # the finished report has no reason to carry one, and an invisible
+        # comment is exactly what slipped through before.
+        if ("[WRITE" in text or "[작성 필요]" in text
+                or "<!--" in text or "-->" in text):
             bad.append(f"{i}: {text[:90]}")
             continue
         # Only flag a standalone directive line, not prose that happens to end

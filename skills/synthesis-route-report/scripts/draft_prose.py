@@ -337,8 +337,8 @@ Python이 없는 Windows 환경을 전제로 모델의 웹 검색에 경로와 �
 ]
 
 SLOT_RE = re.compile(
-    r"<!--\s*WRITE:\s*(?P<hint>.*?)\s*-->\n*(?:>\s*\*\*\[작성 필요\]\*\*.*?\n)?",
-    re.DOTALL)
+    r"^>\s*\*\*\[WRITE\s*\d+\]\*\*\s*(?P<hint>.*?)(?:\s*←[^\n]*)?\n",
+    re.MULTILINE)
 
 src = Path(sys.argv[1])
 text = src.read_text(encoding="utf-8")

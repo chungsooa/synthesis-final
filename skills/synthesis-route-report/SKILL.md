@@ -183,7 +183,7 @@ python3 -W ignore skills/synthesis-route-report/scripts/make_report.py \
 ```
 
 표·그림·출처 표기는 이 스크립트가 결정적으로 만든다. 사람이나 모델이 바꾸지 않는다.
-문장이 들어갈 자리는 `<!-- WRITE: 힌트 -->`로 비어 있다. 5절에서 채운다.
+문장이 들어갈 자리는 `> **[WRITE n]** 힌트 …` 한 줄로 비어 있다. 5절에서 채운다.
 
 ### 2.5 산출물
 
@@ -281,7 +281,30 @@ AiZynthFinder는 기본 설치가 numpy 1.26.4와 충돌하므로 `pyarrow==18.1
 ## 5. 보고서 작성
 
 `$R/evidence.md`와 `$R/figures/figures.json`을 처음부터 끝까지 읽는다.
-그다음 2.4절이 만든 뼈대의 `<!-- WRITE: ... -->` 자리를 채운다.
+그다음 2.4절이 만든 뼈대의 `> **[WRITE n]** …` 자리를 채운다.
+
+**자리 표시 줄은 지운다.** 각 자리는 이렇게 생긴 한 줄이다.
+
+```
+> **[WRITE 7]** 위 표를 해설. …  ← 이 줄 전체를 본문 문장으로 바꾼다. 줄을 남기지 않는다.
+```
+
+줄 전체를 지우고 그 자리에 본문을 써 넣는다. 아래에 문장만 덧붙이고 줄을 남기면
+안 된다. 완성된 파일에 `[WRITE`, `[작성 필요]`, `<!--`, `-->`가 하나라도 남아
+있으면 재현에 실패한 것이다.
+
+**숫자는 뼈대에 적힌 그대로 옮긴다.** 반올림, 자릿수 변경, 범위 표기 변경, 단위
+변환, 평균·합·곱으로 새 숫자 만들기 모두 금지다. `48.0 (321.11 K)`는 그대로 쓴다.
+
+문장을 채운 뒤 검사한다. 두 가지를 모두 통과해야 한다.
+
+```bash
+python3 scripts/check_numbers.py --report report/<물질slug>-보고서.md \
+  --results $R/results.json --models models
+```
+
+"통과. 보고서의 모든 숫자가 근거 파일에서 확인되고, 작성 지시문이 본문에 남아
+있지 않다."가 나와야 한다.
 
 - 목차와 각 절의 내용: `references/report_template.md`
 - 문체 규칙: `references/writing_style.md` — **읽고 그대로 따른다**
@@ -291,12 +314,19 @@ AiZynthFinder는 기본 설치가 numpy 1.26.4와 충돌하므로 `pyarrow==18.1
 
 **Word(docx)로 낸다.** 교수님이 특정 문장에 메모를 달기 때문이다. **20쪽을 넘기지 않는다.**
 
+**`report/` 디렉터리 안에서** 실행한다. 이미지 경로가 그 기준이다.
+
 ```bash
-cd runs/<물질slug>
-pandoc ../../report/<물질slug>-보고서.md \
-  -o ../../report/<물질slug>-보고서.docx \
-  --resource-path=.:figures --toc --toc-depth=2
+cd report
+pandoc -f markdown-implicit_figures <물질slug>-보고서.md \
+  -o <물질slug>-보고서.docx \
+  --reference-doc=../skills/synthesis-route-report/assets/reference.docx
+libreoffice --headless --convert-to pdf --outdir . <물질slug>-보고서.docx
 ```
+
+`-f markdown-implicit_figures`를 빼면 그림 캡션이 두 번 나온다.
+`--reference-doc`을 빼면 여백과 글자 크기가 커져 20쪽을 넘는다.
+`--toc`는 쓰지 않는다. pandoc 목차는 Word가 열 때만 채워지고 PDF에는 빈 제목만 남는다.
 
 PDF가 추가로 필요하면 `libreoffice --headless --convert-to pdf <파일>.docx`를 쓴다.
 
