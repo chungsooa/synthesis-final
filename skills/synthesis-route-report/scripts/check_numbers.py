@@ -207,6 +207,43 @@ def _paragraph_of_line(lines: list[str]) -> dict[int, str]:
     return out
 
 
+# Endings that only make sense as an order to the writing model.  A sentence
+# ending this way in the finished report is an instruction that leaked into the
+# body: the report would be telling its reader what to write.
+_WRITER_ORDERS = (
+    "쓰지 말 것", "쓰지 않는다", "지어내지 말 것", "지어내지 않는다",
+    "채우지 않는다", "채우지 말 것", "합치지 않는다", "남긴다", "명시한다",
+    "적을 것", "쓸 것", "말 것", "변환하고", "작성 필요",
+)
+
+
+def check_instructions(report: str) -> list[str]:
+    """Lines of the finished report that read as orders to the writing model.
+
+    The scaffold carries hints inside `<!-- WRITE: -->` comments and a
+    `[작성 필요]` placeholder.  Anything of that kind still present once the
+    prose is filled in is a leak -- either an unfilled slot or, as happened in
+    section 4, an instruction that was emitted as body text to begin with.
+    """
+    bad: list[str] = []
+    for i, line in enumerate(open(report, encoding="utf-8"), 1):
+        text = line.strip()
+        if not text:
+            continue
+        if text.startswith("<!-- WRITE:") or "[작성 필요]" in text:
+            bad.append(f"{i}: {text[:90]}")
+            continue
+        # Only flag a standalone directive line, not prose that happens to end
+        # this way mid-argument: a leaked hint sits alone as its own paragraph,
+        # usually quoted.
+        # Trailing punctuation and emphasis markers are stripped: a leaked
+        # hint normally ends in a full stop, which defeats a bare endswith.
+        stripped = text.lstrip("> ").rstrip("*_ .。!？?")
+        if stripped.endswith(_WRITER_ORDERS) and text.startswith(">"):
+            bad.append(f"{i}: {text[:90]}")
+    return bad
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -230,6 +267,15 @@ def main() -> int:
     print()
 
     unsourced, metrics = check(args.report, known)
+    leaked = check_instructions(args.report)
+
+    if leaked:
+        print(f"[지시문 유출] 작성 모델에게 주는 지시가 본문에 남은 줄 {len(leaked)}개:")
+        for item in leaked:
+            print(f"  {item}")
+        print("  → 채우지 못한 WRITE 자리이거나, 지시문이 본문으로 출력되고 있다. "
+              "make_report.py에서 그 줄을 빼거나 slot() 힌트로 옮길 것.")
+        print()
 
     if metrics:
         print(f"[자료 미표기] 성능 숫자를 자료 이름 없이 쓴 줄 {len(metrics)}개:")
@@ -247,8 +293,9 @@ def main() -> int:
               "아니면 문장에서 뺄 것.")
         print()
 
-    if not unsourced and not metrics:
-        print("통과. 보고서의 모든 숫자가 근거 파일에서 확인된다.")
+    if not unsourced and not metrics and not leaked:
+        print("통과. 보고서의 모든 숫자가 근거 파일에서 확인되고, "
+              "작성 지시문이 본문에 남아 있지 않다.")
         return 0
     return 1
 

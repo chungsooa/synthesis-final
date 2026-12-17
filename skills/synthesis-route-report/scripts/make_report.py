@@ -478,7 +478,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                     short = tool.split()[0]
                     for j, c in enumerate(block["rows"], 1):
                         a(f"| {short} | {j} | {c['reagent']} | {c['catalyst']} "
-                          f"| {c['base']} | {c['solvent']} | {c['temperature_c']} |")
+                          f"| {c['base']} | {c['solvent']} | {_temp_cell(c)} |")
                 a("")
                 for n in cond["notes"]:
                     a(f"- 주의: {n}")
@@ -523,10 +523,12 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a(slot("조건 전반에 대한 해석 한 문단. 기질 경고가 조건 선택을 어떻게 "
            "제약하는지 구체적으로."))
     a("")
-    a("> ASKCOS·Parrot을 실행했다면 그 결과를 위 표와 **나란히** 싣고, "
-      "내장 지식베이스와 다른 부분을 명시한다. 한쪽으로 합치지 않는다. "
-      "ASKCOS의 온도는 켈빈이므로 섭씨로 변환하고 원본 값을 괄호로 남긴다.")
-    a("")
+    # The instruction that used to stand here ("ASKCOS·Parrot을 실행했다면 …")
+    # was addressed to the writing model but emitted as body text, so the
+    # report told its reader to do things.  Both of its rules are now in the
+    # code instead: _condition_blocks keeps each tool's ranking in its own
+    # 모형 rows rather than merging them, and _temp_cell prints ASKCOS's raw
+    # kelvin beside the converted value.
 
     # ---------------------------------------------------------------- 5
     a("## 5. 산출율")
@@ -775,9 +777,13 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             a(f"원자료: 실행 결과물의 `{os.path.basename(artefact)}`")
             a("")
         elif artefact:
-            a(f"> 이 분석은 실행되지 않았다. `{os.path.basename(artefact)}` 가 없다. "
-              "실행하지 않았다면 그 사실을 쓰고 추정값으로 채우지 않는다.")
+            # Reader-facing fact only.  The instruction that used to ride along
+            # here ("실행하지 않았다면 그 사실을 쓰고 …") is for the writing
+            # model, so it belongs in the WRITE hint below, not in the body.
+            a(f"> 이 분석은 실행되지 않았다. `{os.path.basename(artefact)}`가 없다.")
             a("")
+            hint = ("이 분석을 실행하지 못했다는 사실과 그 뜻을 한 문단. "
+                    "수치를 지어내거나 추정값으로 채우지 말 것. " + hint)
         a(slot(hint))
         a("")
 
@@ -851,6 +857,18 @@ def _code_spans(text: str) -> str:
                   lambda m: "`" + m.group(1).rstrip() + "`", text)
 
 
+def _temp_cell(c: dict[str, Any]) -> str:
+    """The temperature cell, with ASKCOS's raw kelvin beside the conversion.
+
+    ASKCOS reports kelvin.  Showing only the converted number asks the reader
+    to trust an arithmetic step they cannot see; the raw value lets them check
+    it against `imatinib/raw/askcos_raw.json`.
+    """
+    text = str(c.get("temperature_c"))
+    raw_k = c.get("temperature_k_raw")
+    return f"{text} ({raw_k:g} K)" if raw_k is not None else text
+
+
 def _cell(key: str, value: str | None) -> str:
     """One table cell, with the provenance column written in Korean.
 
@@ -877,8 +895,7 @@ def _csv_table(path: str, columns: list[tuple[str, str]],
     table with a typo in it.  Only the interpretation is left as prose.
     """
     if not os.path.exists(path):
-        return [f"> 이 분석의 원자료 `{os.path.basename(path)}`가 없다. "
-                "실행하지 않았다면 그 사실을 쓰고 추정값으로 채우지 않는다.", ""]
+        return [f"> 이 분석의 원자료 `{os.path.basename(path)}`가 없다.", ""]
     rows: list[list[str]] = []
     with open(path, encoding="utf-8", newline="") as fh:
         for rec in csv.DictReader(fh):

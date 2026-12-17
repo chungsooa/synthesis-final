@@ -17,10 +17,10 @@
     "stereocentres": 0,
     "inchikey": "KTUFNOKKBVMGRW-UHFFFAOYSA-N"
   },
-  "generated_at": "2026-12-16T18:28:48Z",
+  "generated_at": "2026-12-17T01:12:27Z",
   "environment": {
     "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39"
+    "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
   },
   "engines": [
     {
@@ -192,6 +192,7 @@
                 "base": "-",
                 "solvent": "메탄올",
                 "temperature_c": 48.0,
+                "temperature_k_raw": 321.11,
                 "time_h": "미확인",
                 "atmosphere": "미확인",
                 "score": 0.0363
@@ -203,6 +204,7 @@
                 "base": "-",
                 "solvent": "THF",
                 "temperature_c": 38.1,
+                "temperature_k_raw": 311.26,
                 "time_h": "미확인",
                 "atmosphere": "미확인",
                 "score": 0.0331
@@ -214,6 +216,7 @@
                 "base": "-",
                 "solvent": "메탄올 + THF",
                 "temperature_c": 31.4,
+                "temperature_k_raw": 304.56,
                 "time_h": "미확인",
                 "atmosphere": "미확인",
                 "score": 0.0168
@@ -276,6 +279,7 @@
                 "base": "-",
                 "solvent": "2-프로판올",
                 "temperature_c": 80.0,
+                "temperature_k_raw": 353.16,
                 "time_h": "미확인",
                 "atmosphere": "미확인",
                 "score": 0.1415
@@ -287,6 +291,7 @@
                 "base": "-",
                 "solvent": "1-뷰탄올",
                 "temperature_c": 98.3,
+                "temperature_k_raw": 371.42,
                 "time_h": "미확인",
                 "atmosphere": "미확인",
                 "score": 0.1151
@@ -298,6 +303,7 @@
                 "base": "-",
                 "solvent": "염산 + 2-프로판올",
                 "temperature_c": 80.0,
+                "temperature_k_raw": 353.19,
                 "time_h": "미확인",
                 "atmosphere": "미확인",
                 "score": 0.0288
@@ -1379,5 +1385,5 @@
       }
     }
   ],
-  "runtime_seconds": 56.7
+  "runtime_seconds": 42.6
 }

@@ -1,0 +1,21 @@
+{
+  "_what": "이 스킬을 서로 다른 하네스에서 돌린 기록. 공주님이 실행 로그에서 직접 센 값이다.",
+  "_why": "보고서 8.4절의 숫자가 어디서 왔는지 재확인할 수 있게 따로 둔다.",
+  "runs": [
+    {
+      "harness": "opencode",
+      "model": "upstage/solar-pro4",
+      "run": 1,
+      "date": "2026-12-16",
+      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "elapsed_minutes": 1,
+      "elapsed_seconds": 28,
+      "elapsed_text": "1분 28초",
+      "tool_calls_total": 24,
+      "tool_calls": {"Read": 20, "Glob": 3, "Write": 1},
+      "reran_external_models": false,
+      "check_numbers": "Solar가 실행한 것이 아니라, 공주님이 그 뒤 WSL에서 따로 돌려 통과를 확인했다",
+      "_note": "1차 보고에서 Read 22로 세었던 것을 공주님이 로그를 다시 세어 20으로 정정했다 (2026-12-17)."
+    }
+  ]
+}

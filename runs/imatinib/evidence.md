@@ -1,6 +1,6 @@
 # Evidence pack: 이마티닙
 
-Generated 2026-12-16T18:28:48Z by the `synthesis-route-report` skill.
+Generated 2026-12-17T01:12:27Z by the `synthesis-route-report` skill.
 Every number below carries its source. Numbers labelled `reaction-class prior` or
 `knowledge-base` are literature-typical values, not model output.
 

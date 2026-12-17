@@ -190,7 +190,11 @@ def _askcos_rows(entry: dict[str, Any]) -> list[dict[str, Any]]:
             "catalyst": "-",
             "base": "-",
             "solvent": " + ".join(name(s) for s in solvents) or "-",
+            # ASKCOS reports kelvin.  The converted value is what the report
+            # reads, and the raw number is carried alongside so the table can
+            # show it and a reader can check the conversion against raw/.
             "temperature_c": round(rec["temperature"] - 273.15, 1),
+            "temperature_k_raw": round(rec["temperature"], 2),
             "time_h": "미확인",
             "atmosphere": "미확인",
             "score": round(rec["score"], 4),
