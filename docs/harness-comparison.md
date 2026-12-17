@@ -74,7 +74,7 @@ python3 skills/synthesis-route-report/scripts/run_pipeline.py \
 
 ### 3.2 opencode + upstage/solar-pro4 — 이전 과제에서 실행함
 
-같은 저장소의 `skills/synthex-solarpro4-pathway`가 이 조합으로 실행된 기록이다.
+같은 저장소의 `skill-practice/synthex-solarpro4-pathway`가 이 조합으로 실행된 기록이다.
 설정은 `C:\Users\DS\.config\opencode\opencode.json`, 모델은 `upstage/solar-pro4`.
 
 그때의 스킬은 **Python이 설치되어 있지 않은 Windows 환경**을 전제로 했고,

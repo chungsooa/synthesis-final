@@ -136,7 +136,7 @@ AiZynthFinder가 내놓은 상위 경로는 믿을 만한 축에 든다. state s
 
 반응군 열은 이 스킬이 변환을 읽고 붙인 분류다. AiZynthFinder의 자체 분류기는 두 단계 모두 `0.0 Unrecognized`를 돌려주었으므로, 반응군 이름을 AiZynthFinder가 말한 것처럼 적지 않는다.
 
-각 단계의 반응 SMILES는 부록 B에 있다.
+각 단계의 반응 SMILES는 실행 결과물의 `results.json`에 있다.
 
 #### 단계 1: 에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드)
 
@@ -387,20 +387,23 @@ SNAr로 닫는다. 단계가 하나 늘어나는 대신 아마이드 결합에�
 - 기질 경고: Free aniline NH2: competes in acylations and coordinates Pd.
 - 기질 경고: Aryl halide: can be hydrodehalogenated under hydrogenation.
 
-조건은 두 모형이 서로 다른 것을 말한다. ASKCOS는 용매와 온도를 내고 시약은 내지
-않는다. Parrot은 시약·촉매·용매를 내고 온도는 내지 않는다. 그래서 두 표를 합치지 않고
-나란히 두었다. 1단계에서 두 모형은 사실상 다른 반응을 제안한다. ASKCOS는 메탄올
-48.0 °C를 1순위로 두는데, 이 조건은 에스터 아민화라기보다 아민과 에스터를 그냥 섞는
-조건에 가깝다. Parrot의 1순위는 톨루엔 속 트라이메틸알루미늄으로, 알루미늄 아마이드를
-만들어 에스터를 직접 아민화하는 고전적인 방법이다. 메틸 에스터를 아릴 아민으로 치려면
-후자 쪽이 화학적으로 맞고, 전자는 온도가 너무 낮다. 2단계에서는 두 모형이 더 가깝다.
-ASKCOS는 2-프로판올 80.0 °C, Parrot은 DMF에 DIPEA를 제안하는데, 둘 다 염기성 조건의
-SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것은 피리미딘 질소를 양성자화해
-고리를 더 활성화시키는 산 촉매 SNAr을 가리킨다. 두 모형 모두 시간과 분위기는 내지 않으므로
-그 두 항목은 '미확인'으로 남겨 두었고, 반응 당량도 ASKCOS의 amt가 단위 없는 상대값이라
-옮기지 않았다. 기질 쪽 제약은 두 가지다. 피페라진의 염기성 질소 둘은 산 촉매 조건에서
-먼저 양성자화되어 산을 소모하고, 다이아민의 자유 아민은 1단계에서 어느 쪽이 반응할지를
-조건으로 통제해야 한다. 어느 모형도 그 선택성을 보지 않는다.
+
+![그림 8. 경로 1의 단계별 조건 추천 비교](../runs/imatinib/figures/condition_agreement_route1.png){width=82%}
+
+*그림 8. 경로 1의 단계별 조건 추천 비교. 왼쪽 ASKCOS context_recommender, 오른쪽 Parrot, 각각 상위 3건이고 선은 두 모형이 공유하는 성분을 잇는다. ASKCOS는 시약·촉매·염기를 내지 않는다. Parrot는 촉매를 내지 않는다. 단계 1, 단계 2에서는 두 모형의 1순위가 성분을 하나도 공유하지 않는다. 같은 반응의 조건을 다르게 고른 것이 아니라 서로 다른 반응을 제안한 것이다. 학습 자료가 다르기 때문이다(ASKCOS는 Reaxys 계열, Parrot은 USPTO). 어느 쪽이 맞는지는 이 그림이 말하지 못하므로 한쪽으로 합치지 않고 둘 다 싣는다.*
+
+두 모형이 내는 항목부터 다르다. ASKCOS는 용매와 온도를, Parrot은 시약·촉매·용매를
+내므로 표를 합치지 않고 나란히 두었다. 위 그림이 보이듯 1단계에서는 1순위가 서로 다른
+반응을 가리킨다. Parrot의 트라이메틸알루미늄/톨루엔은 알루미늄 아마이드를 거쳐 에스터를
+직접 아민화하는 고전적인 방법이고, ASKCOS의 메탄올 48.0 °C는 아민과 에스터를 섞는
+조건에 가까워 메틸 에스터를 아릴 아민으로 치기에는 온도가 낮다. 두 모형의 학습 자료가
+다르기 때문이며, 어느 쪽이 맞는지는 모형이 말해 주지 않는다. 2단계에서는 ASKCOS의
+2-프로판올 80.0 °C와 Parrot의 DMF/DIPEA가 둘 다 염기성 SNAr이라는 점에서 가깝고,
+ASKCOS 3순위의 염산은 피리미딘 질소를 양성자화하는 산 촉매 SNAr을 가리킨다. 시간과
+분위기는 어느 모형도 내지 않아 '미확인'으로 두었고, ASKCOS의 amt는 단위 없는 상대값이라
+당량으로 옮기지 않았다. 기질 쪽 제약은 둘이다. 피페라진의 염기성 질소 둘은 산 촉매
+조건에서 먼저 양성자화되어 산을 소모하고, 다이아민의 자유 아민은 1단계에서 어느 쪽이
+반응할지를 조건으로 통제해야 한다. 어느 모형도 그 선택성을 보지 않는다.
 
 
 ## 5. 산출율
@@ -424,7 +427,7 @@ SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것�
 |---|---|---|---|
 | 2-chloro-4-(pyridin-3-yl)pyrimidine + 아릴 아민 (C-N 결합 형성, 최종 단계) | 84 % | 문헌은 이 결합을 Pd 촉매 Buchwald-Hartwig로 만든다. 이 보고서의 경로는 촉매 없는 SNAr로 제안했다. 2-클로로피리미딘은 SNAr도 가능하나 문헌 수율과는 기구가 다르다. | Deadman et al. 2013 |
 
-전체 인용은 부록 C에 있다.
+전체 인용은 부록 B에 있다.
 
 두 단계 모두 수율 모델이 값을 내지 못했다. 그래서 **전체 수율도 내지 않았다.**
 단계별 값을 곱해 그럴듯한 전체 수율을 만들 수는 있지만, 곱할 값 자체가 모델이 낸 것이
@@ -462,9 +465,9 @@ SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것�
 원시 출력 열의 값은 **수율이 아니다.** 적용범위 밖에서 모델이 그래도 내놓은 숫자이며, 그 숫자를 수율로 옮겨 적지 않았다는 사실을 남기려고 싣는다. 두 모델 모두 Buchwald-Hartwig HTE 격자로만 학습했으므로 같은 게이트를 지난다.
 
 
-![그림 8. 경로 1의 단계별 적용범위 판정](../runs/imatinib/figures/applicability_route1.png){width=72%}
+![그림 9. 경로 1의 단계별 적용범위 판정](../runs/imatinib/figures/applicability_route1.png){width=72%}
 
-*그림 8. 경로 1의 단계별 적용범위 판정. 2단계 중 0단계가 적용범위 안이다. 판정은 두 조건을 모두 만족해야 통과한다. 하나는 입력 성분 구성(할라이드·아민·촉매·리간드·염기·첨가제)이 학습 그리드 어휘에 있을 것, 다른 하나는 학습 반응과의 최대 DRFP Tanimoto 유사도가 0.40 이상일 것이다. 막대는 유사도만 보여주므로 판정 결과는 각 막대 위에 따로 적었다. 근거: Buchwald-Hartwig HTE (Dreher & Doyle) 학습 그리드 어휘와 `models/drfp_bh_domain.json`.*
+*그림 9. 경로 1의 단계별 적용범위 판정. 2단계 중 0단계가 적용범위 안이다. 판정은 두 조건을 모두 만족해야 통과한다. 하나는 입력 성분 구성(할라이드·아민·촉매·리간드·염기·첨가제)이 학습 그리드 어휘에 있을 것, 다른 하나는 학습 반응과의 최대 DRFP Tanimoto 유사도가 0.40 이상일 것이다. 막대는 유사도만 보여주므로 판정 결과는 각 막대 위에 따로 적었다. 근거: Buchwald-Hartwig HTE (Dreher & Doyle) 학습 그리드 어휘와 `models/drfp_bh_domain.json`.*
 
 두 단계 모두 적용범위 밖이다. 최대 Tanimoto 유사도가 0.085와 0.06으로 문턱값 0.40에
 한참 못 미치고, 성분 구성 검사에서도 각각 2개씩 학습 그리드 어휘에 없는 성분이 나왔다.
@@ -533,14 +536,14 @@ SNAr이라는 점에서 일관된다. ASKCOS 3순위에 염산이 들어온 것�
 위 표의 마지막 줄은 **다른 자료**에서 나온 값이다. 앞의 줄들과 나란히 놓고 모델의 우열을 말할 수 없다. HTE 평판 자료는 성분 격자가 고르고 측정이 한 실험실에서 나와 쉽고, ELN 기록은 조건이 제각각이라 어렵다.
 
 
-![그림 9. 수율 모델의 held-out R². 막대마다 자료와 split을 함께 적었다](../runs/imatinib/figures/model_benchmarks.png){width=68%}
+![그림 10. 수율 모델의 held-out R². 막대마다 자료와 split을 함께 적었다](../runs/imatinib/figures/model_benchmarks.png){width=68%}
 
-*그림 9. 수율 모델의 held-out R². 막대마다 자료와 split을 함께 적었다. 위 두 막대는 Buchwald-Hartwig HTE 평판 자료(Dreher & Doyle) FullCV_01 held-out 1,187건이고, 아래 막대는 AstraZeneca ELN 실험 기록 held-out이다. 서로 다른 자료이므로 같은 축 위에 있다고 해서 모델의 우열을 뜻하지 않는다. 같은 split에서 DRFP+XGBoost와 Yield-BERT가 각각 0.9492, 0.9483으로 일치한다는 점이, 높은 값이 누출이 아니라 자료 자체의 균질함에서 온다는 근거다.*
+*그림 10. 수율 모델의 held-out R². 막대마다 자료와 split을 함께 적었다. 위 두 막대는 Buchwald-Hartwig HTE 평판 자료(Dreher & Doyle) FullCV_01 held-out 1,187건이고, 아래 막대는 AstraZeneca ELN 실험 기록 held-out이다. 서로 다른 자료이므로 같은 축 위에 있다고 해서 모델의 우열을 뜻하지 않는다. 같은 split에서 DRFP+XGBoost와 Yield-BERT가 각각 0.9492, 0.9483으로 일치한다는 점이, 높은 값이 누출이 아니라 자료 자체의 균질함에서 온다는 근거다.*
 
 
-![그림 10. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한 측정 수율 대 예측 수율](../runs/imatinib/figures/parity_heldout.png){width=72%}
+![그림 11. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한 측정 수율 대 예측 수율](../runs/imatinib/figures/parity_heldout.png){width=72%}
 
-*그림 10. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한 측정 수율 대 예측 수율. 점선은 완전 일치선이다. DRFP + XGBoost R² 0.9492, Yield-BERT (rxn_yields) R² 0.9483. 두 모델은 서로 독립이지만 같은 split에서 거의 같은 값을 낸다. 이 그림은 모델이 적용범위 안에서는 잘 맞는다는 근거이며, 이마티닙 각 단계가 적용범위 밖이라는 판정과 함께 읽어야 한다. 출처: 이 과제에서 직접 학습·평가한 결과(`models/drfp_bh_metrics.json`, `models/rxn_yields_validation.json`).*
+*그림 11. Buchwald-Hartwig HTE (Dreher & Doyle) FullCV_01 held-out 1,187건에 대한 측정 수율 대 예측 수율. 점선은 완전 일치선이다. DRFP + XGBoost R² 0.9492, Yield-BERT (rxn_yields) R² 0.9483. 두 모델은 서로 독립이지만 같은 split에서 거의 같은 값을 낸다. 이 그림은 모델이 적용범위 안에서는 잘 맞는다는 근거이며, 이마티닙 각 단계가 적용범위 밖이라는 판정과 함께 읽어야 한다. 출처: 이 과제에서 직접 학습·평가한 결과(`models/drfp_bh_metrics.json`, `models/rxn_yields_validation.json`).*
 
 같은 DRFP 지문을 쓰고 같은 계열의 회귀 모델인데 R²가 0.9492와 0.2315로 갈린다.
 모델의 능력 차이가 아니라 자료의 차이다. Buchwald-Hartwig HTE 자료는 한 실험실에서
@@ -591,9 +594,9 @@ DRFP에만 걸려 있어 Yield-BERT가 아마이드 결합에 42.6~52.0 %를 수
 성분 순서가 주원인이고 Pd 원자 표기의 영향은 작다. 반응 1건에서 확인한 결과이므로 평균 효과나 어느 형식이 더 정확한지는 말할 수 없다. 입력은 학습 때와 같은 generate_buchwald_hartwig_rxns 형식을 유지한다.
 
 
-![그림 11. 적용범위 안의 같은 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣었을 때의 Yield-BERT 예측값](../runs/imatinib/figures/input_sensitivity.png){width=72%}
+![그림 12. 적용범위 안의 같은 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣었을 때의 Yield-BERT 예측값](../runs/imatinib/figures/input_sensitivity.png){width=72%}
 
-*그림 11. 적용범위 안의 같은 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣었을 때의 Yield-BERT 예측값. 성분 순서만 바꾸면 6.34~6.54 %p 움직이고, Pd 전촉매 원자 표기만 바꾸면 0.33~0.53 %p 움직인다. 출처: references/input_sensitivity.json (공주님 집 노트북 실측). 반응 1건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말할 수 없다.*
+*그림 12. 적용범위 안의 같은 반응 1건(실제 수율 73.14 %)을 네 가지 표기로 넣었을 때의 Yield-BERT 예측값. 성분 순서만 바꾸면 6.34~6.54 %p 움직이고, Pd 전촉매 원자 표기만 바꾸면 0.33~0.53 %p 움직인다. 출처: references/input_sensitivity.json (공주님 집 노트북 실측). 반응 1건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말할 수 없다.*
 
 같은 체크포인트에 같은 반응을 넣었는데 입력 문자열을 어떻게 적느냐에 따라 예측값이
 76.65 %에서 83.52 %까지 움직인다. 이 반응은 적용범위 **안**에 있고 실제 수율이 73.14 %로
@@ -666,9 +669,9 @@ Yield-BERT는 서열 모델이라 입력 순서가 바뀌면 다른 서열로 �
 ### 8.1 EPI Suite 끓는점·녹는점과 반응 온도
 
 
-![그림 12. 경로 1에 등장하는 화학종 6종의 녹는점·끓는점과 각 단계의 권장 반응온도](../runs/imatinib/figures/temperature_vs_phase_route1.png){width=80%}
+![그림 13. 경로 1에 등장하는 화학종 6종의 녹는점·끓는점과 각 단계의 권장 반응온도](../runs/imatinib/figures/temperature_vs_phase_route1.png){width=80%}
 
-*그림 12. 경로 1에 등장하는 화학종 6종의 녹는점·끓는점과 각 단계의 권장 반응온도. 권장 반응온도가 녹는점보다 낮은 화학종: Cc1ccc(N)cc1N (단계 1), COC(=O)c1ccc(CN2CCN(C)CC2)cc1 (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1) 외 3종. 다만 이 비교는 순물질 기준이고 용매에 녹는 것은 계산에 넣지 않았으므로, 용액 반응에서는 문제가 되지 않는 경우가 대부분이다. 무용매 조건일 때만 실제 제약이 된다. 조회한 끓는점이 500°C를 넘는 화학종: Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2). EPI Suite MPBPWIN도 추정 모듈이고 이 크기의 분자는 어느 기여도법으로도 외삽이므로, 이 값은 '매우 높다' 이상으로 읽지 않는다. 녹는점과 끓는점은 모두 EPI Suite v4.11 MPBPWIN으로 직접 조회한 값이다. 분해 온도는 어느 방법으로도 추정하지 않았으므로, 끓는점 아래라는 것이 그 온도에서 안전하다는 뜻은 아니다.*
+*그림 13. 경로 1에 등장하는 화학종 6종의 녹는점·끓는점과 각 단계의 권장 반응온도. 권장 반응온도가 녹는점보다 낮은 화학종: Cc1ccc(N)cc1N (단계 1), COC(=O)c1ccc(CN2CCN(C)CC2)cc1 (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1) 외 3종. 다만 이 비교는 순물질 기준이고 용매에 녹는 것은 계산에 넣지 않았으므로, 용액 반응에서는 문제가 되지 않는 경우가 대부분이다. 무용매 조건일 때만 실제 제약이 된다. 조회한 끓는점이 500°C를 넘는 화학종: Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 1), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2), Cc1ccc(NC(=O)c2ccc(CN3CCN(C)C… (단계 2). EPI Suite MPBPWIN도 추정 모듈이고 이 크기의 분자는 어느 기여도법으로도 외삽이므로, 이 값은 '매우 높다' 이상으로 읽지 않는다. 녹는점과 끓는점은 모두 EPI Suite v4.11 MPBPWIN으로 직접 조회한 값이다. 분해 온도는 어느 방법으로도 추정하지 않았으므로, 끓는점 아래라는 것이 그 온도에서 안전하다는 뜻은 아니다.*
 
 | 단계 | 화학종 | 녹는점 (°C) | 끓는점 (°C) | 반응온도 (°C) | 출처 |
 |---|---|---|---|---|---|
@@ -833,15 +836,7 @@ python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
 
 이 실행의 소요 시간: 42.6 초. 나머지 단계는 `report/README.md`에 순서대로 적혀 있다.
 
-## 부록 B. 단계별 반응 SMILES
-
-경로 1 단계 1 — `Cc1ccc(N)cc1N.COC(=O)c1ccc(CN2CCN(C)CC2)cc1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`
-
-경로 1 단계 2 — `Clc1nccc(-c2cccnc2)n1.Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
-
-대조군 경로의 반응 SMILES는 실행 결과물의 `results.json`에 있다. 지면을 아끼려고 본문에 옮기지 않았다.
-
-## 부록 C. 참고 문헌
+## 부록 B. 참고 문헌
 
 문헌 — Deadman et al., Org. Biomol. Chem. 2013, 11, 1766 · Salvatore et al., Tetrahedron 2001, 57, 7785 · Brown & Bostrom, J. Med. Chem. 2016, 59, 4443 · Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187 · Greene & Wuts, Protective Groups in Organic Synthesis, 5th ed.
 

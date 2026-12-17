@@ -754,6 +754,166 @@ def input_sensitivity(sens: dict, out: Path) -> dict:
     }
 
 
+def condition_agreement(results: dict, out: Path, route_rank: int = 1) -> dict | None:
+    """Where the two condition models agree and where they do not.
+
+    The condition tables put ASKCOS and Parrot side by side, but a table of
+    solvent names does not show the thing that matters: at step 1 the two
+    models are not ranking variants of one reaction, they are proposing two
+    different chemistries.  Each model's top-3 is drawn as a labelled chip and
+    a link is drawn wherever the same component appears on both sides, so
+    agreement and disagreement are visible at a glance.
+
+    Returns None when the route carries no measured condition output, so a run
+    without ASKCOS/Parrot simply has no such figure rather than a blank one.
+    """
+    route = next((r for r in results.get("routes", [])
+                  if r.get("rank") == route_rank), None)
+    if not route or not route.get("measured"):
+        return None
+    steps = []
+    for i, cond in enumerate(route.get("conditions", [])):
+        if not (cond.get("askcos") and cond.get("parrot")):
+            continue
+        steps.append((route["steps"][i], cond))
+    if not steps:
+        return None
+
+    def _parts(row: dict) -> list[str]:
+        """The components a row actually names, in reading order."""
+        out = []
+        for key in ("reagent", "catalyst", "base", "solvent"):
+            v = str(row.get(key, "-")).strip()
+            if v and v != "-":
+                out += [x.strip() for x in v.split("+") if x.strip()]
+        return out
+
+    def _chip(row: dict) -> str:
+        parts = _parts(row)
+        return " + ".join(parts) if parts else "성분 없음"
+
+    n_steps = len(steps)
+    fig, axes = plt.subplots(n_steps, 1, figsize=(11.2, 2.2 * n_steps))
+    if n_steps == 1:
+        axes = [axes]
+
+    disagree: list[str] = []
+    agree_note: list[str] = []
+    for ax, (st, cond) in zip(axes, steps):
+        ax.set_xlim(0, 10)
+        ax.set_ylim(0.3, 3.9)
+        ax.axis("off")
+        ax.text(0.0, 3.62, f"단계 {st['index']} — {st['template_name']}",
+                fontsize=11, color=INK, fontweight="bold", va="bottom")
+        ax.text(1.55, 3.18, "ASKCOS", fontsize=10, color=BLUE,
+                fontweight="bold", ha="center")
+        ax.text(8.45, 3.18, "Parrot", fontsize=10, color=ORANGE,
+                fontweight="bold", ha="center")
+
+        left = cond["askcos"]["rows"][:3]
+        right = cond["parrot"]["rows"][:3]
+        # Which components the other side mentions anywhere in its top-3: the
+        # link is drawn per component, not per rank, because the models rank
+        # differently even when they propose the same thing.
+        right_parts = {x for r in right for x in _parts(r)}
+        left_parts = {x for r in left for x in _parts(r)}
+
+        ys = [2.6, 1.85, 1.1]
+        for rows, x0, x1, colour, other in (
+                (left, 0.15, 3.0, BLUE, right_parts),
+                (right, 7.0, 9.85, ORANGE, left_parts)):
+            for row, y in zip(rows, ys):
+                shared = [x for x in _parts(row) if x in other]
+                face = colour if shared else SURFACE
+                ax.add_patch(Rectangle((x0, y - 0.3), x1 - x0, 0.6,
+                                       facecolor=face, alpha=0.14 if shared else 1.0,
+                                       edgecolor=colour, linewidth=1.6,
+                                       joinstyle="round", zorder=2))
+                # Rank and content share one baseline.  Stacked, they
+                # collided as soon as the panel height was reduced to fit the
+                # page budget.
+                ax.text(x0 + 0.14, y, f"{row['rank']}.",
+                        fontsize=8.6, color=INK2, va="center", zorder=3)
+                chip = _chip(row)
+                # A long component list ran past the box edge, so it is set
+                # smaller rather than clipped.
+                ax.text(x0 + 0.52, y, chip,
+                        fontsize=8.8 if len(chip) <= 22 else 7.8,
+                        color=INK, va="center", zorder=3)
+
+        # Links between the two sides, drawn where a component is shared.  The
+        # shared names are named once in the middle rather than on every line:
+        # four crossing lines all reading "메탄올" is noise, not information.
+        shared_all: set[str] = set()
+        for row_l, yl in zip(left, ys):
+            for row_r, yr in zip(right, ys):
+                shared = set(_parts(row_l)) & set(_parts(row_r))
+                if not shared:
+                    continue
+                shared_all |= shared
+                ax.plot([3.0, 7.0], [yl, yr], color=AQUA, linewidth=2,
+                        alpha=0.55, zorder=1)
+        top_shared = sorted(set(_parts(left[0])) & set(_parts(right[0])))
+        if shared_all:
+            ax.text(5.0, 3.18, "겹치는 성분: " + " · ".join(sorted(shared_all)),
+                    fontsize=9, color=AQUA, ha="center", fontweight="bold")
+        else:
+            ax.text(5.0, 3.18, "겹치는 성분 없음", fontsize=9, color=INK2,
+                    ha="center")
+        if not top_shared:
+            disagree.append(f"단계 {st['index']}")
+            # Below the chips, not across them: at step 1 the links cross the
+            # middle of the panel and this note landed on top of them.
+            ax.text(5.0, 0.62, "1순위끼리 겹치는 성분 없음", fontsize=9.5,
+                    color=CRITICAL, ha="center", va="center", fontweight="bold")
+        else:
+            agree_note.append(f"단계 {st['index']}: " + " · ".join(top_shared))
+
+    fig.subplots_adjust(hspace=0.16)
+    path = _save(fig, out)
+
+    # What each model leaves blank is part of the disagreement: ASKCOS returns
+    # a solvent and a temperature and no reagent, catalyst or base at all for
+    # these steps, so "the two disagree" is partly "one of them does not say".
+    def _never(rows_of: str, keys: tuple[str, ...]) -> list[str]:
+        out = []
+        for key in keys:
+            vals = {str(r.get(key, "-")).strip()
+                    for _, cond in steps for r in cond[rows_of]["rows"][:3]}
+            if vals <= {"-", ""}:
+                out.append({"reagent": "시약", "catalyst": "촉매",
+                            "base": "염기"}[key])
+        return out
+
+    blanks = []
+    for who, key in (("ASKCOS", "askcos"), ("Parrot", "parrot")):
+        missing = _never(key, ("reagent", "catalyst", "base"))
+        if missing:
+            blanks.append(f"{who}는 {'·'.join(missing)}를 내지 않는다")
+
+    verdict = []
+    if blanks:
+        verdict.append(". ".join(blanks) + ".")
+    if disagree:
+        verdict.append(f"{', '.join(disagree)}에서는 두 모형의 1순위가 성분을 "
+                       "하나도 공유하지 않는다. 같은 반응의 조건을 다르게 고른 것이 "
+                       "아니라 서로 다른 반응을 제안한 것이다.")
+    if agree_note:
+        verdict.append("1순위끼리 겹치는 성분 — " + "; ".join(agree_note) + ".")
+    return {
+        "path": path,
+        "caption": (
+            f"경로 {route_rank}의 단계별 조건 추천 비교. 왼쪽 ASKCOS "
+            "context_recommender, 오른쪽 Parrot, 각각 상위 3건이고 선은 두 "
+            "모형이 공유하는 성분을 잇는다. " + " ".join(verdict) +
+            " 학습 자료가 다르기 때문이다(ASKCOS는 Reaxys 계열, Parrot은 "
+            "USPTO). 어느 쪽이 맞는지는 이 그림이 말하지 못하므로 한쪽으로 "
+            "합치지 않고 둘 다 싣는다."
+        ),
+        "disagree_steps": disagree,
+    }
+
+
 def render_all(results: dict, lit: dict, out_dir: Path,
                episuite: list | None = None, route_rank: int = 1,
                models_dir: Path | None = None,
@@ -773,6 +933,10 @@ def render_all(results: dict, lit: dict, out_dir: Path,
                                  route_rank)
         if t:
             figs["temperature_vs_phase"] = t
+    ca = condition_agreement(results, out_dir / f"condition_agreement_route{route_rank}.png",
+                             route_rank)
+    if ca:
+        figs["condition_agreement"] = ca
     figs["model_benchmarks"] = model_benchmarks(lit, out_dir / "model_benchmarks.png")
     if models_dir:
         par = parity(models_dir, out_dir / "parity_heldout.png")

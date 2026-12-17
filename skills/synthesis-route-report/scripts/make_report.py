@@ -108,7 +108,7 @@ def _literature_yield_table(route: dict[str, Any]) -> list[str]:
         rows.append(f"| {e['description']} | {e['yield_percent']} % "
                     f"| {e.get('note', '—')} | {short} |")
     rows.append("")
-    rows.append("전체 인용은 부록 C에 있다.")
+    rows.append("전체 인용은 부록 B에 있다.")
     return rows
 
 
@@ -204,6 +204,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         "model_benchmarks": "68%",
         "parity": "72%",
         "input_sensitivity": "72%",
+        "condition_agreement": "82%",
     }
 
     def figure(path: str, caption: str, width: str = "85%") -> None:
@@ -422,7 +423,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                   f"| {st['template_reliability']} |")
             a("")
         if route["rank"] == 1:
-            a("각 단계의 반응 SMILES는 부록 B에 있다.")
+            a("각 단계의 반응 SMILES는 실행 결과물의 `results.json`에 있다.")
             a("")
         if not route.get("measured"):
             # A cross-check route gets its evidence in one compact list rather
@@ -536,8 +537,15 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             for al in cond["alerts"]:
                 a(f"- 기질 경고: {al}")
             a("")
+    # The tables above put the two models side by side; this shows what the
+    # tables cannot, which is that at step 1 they are not ranking variants of
+    # one reaction but proposing two different chemistries.
+    shown = evidence_figure("condition_agreement")
     a(slot("조건 전반에 대한 해석 한 문단. 기질 경고가 조건 선택을 어떻게 "
-           "제약하는지 구체적으로."))
+           "제약하는지 구체적으로."
+           + (" 두 모형의 1순위가 어떻게 다른지, 그 차이가 학습 자료 차이에서 "
+              "오는 것임을 위 그림을 가리키며 함께 쓸 것. 어느 쪽이 맞는지는 "
+              "단정하지 말 것." if shown else "")))
     a("")
     # The instruction that used to stand here ("ASKCOS·Parrot을 실행했다면 …")
     # was addressed to the writing model but emitted as body text, so the
@@ -686,11 +694,13 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
            "같은 지문·같은 계열 모델인데 왜 그렇게 다른지. "
            "두 자료를 나란히 놓고 모델의 우열을 말하면 안 된다는 점을 분명히 할 것."))
     a("")
-    a("### 6.2 실패 사례")
+    a("### 6.2 실패 사례와 설치 우회")
     a("")
     a(slot("docs/failures.md 의 항목을 정리. 무엇이 / 어느 단계에서 / 원문 오류 / "
            "보고서에서 빠진 내용 / 대안 순으로."))
     a("")
+    for line in _install_deviations():
+        a(line)
     a("### 6.3 입력 표기에 대한 민감도")
     a("")
     for line in _sensitivity_table():
@@ -828,23 +838,11 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a(f"이 실행의 소요 시간: {results['runtime_seconds']} 초. "
       "나머지 단계는 `report/README.md`에 순서대로 적혀 있다.")
     a("")
-    a("## 부록 B. 단계별 반응 SMILES")
-    a("")
-    for route in results["routes"]:
-        if route["rank"] != 1:
-            continue
-        # Not a numbered list: a reaction SMILES is one unbreakable code span,
-        # so pandoc leaves the list marker alone on its own line and the
-        # appendix costs two extra lines against the 20-page ceiling.
-        for st in route["steps"]:
-            a(f"경로 {route['rank']} 단계 {st['index']} — `{st['reaction_smiles']}`")
-            a("")
-    if len(results["routes"]) > 1:
-        a("대조군 경로의 반응 SMILES는 실행 결과물의 `results.json`에 있다. "
-          "지면을 아끼려고 본문에 옮기지 않았다.")
-        a("")
-
-    a("## 부록 C. 참고 문헌")
+    # Appendix B is gone.  Every reaction SMILES is in results.json, and each
+    # step of route 1 already has its own reaction scheme in section 3, so the
+    # appendix repeated what the report shows twice -- at the cost of the page
+    # that section 4's condition-comparison figure now uses.
+    a("## 부록 B. 참고 문헌")
     a("")
     seen: list[str] = []
     for route in results["routes"]:
@@ -883,6 +881,35 @@ def _temp_cell(c: dict[str, Any]) -> str:
     text = str(c.get("temperature_c"))
     raw_k = c.get("temperature_k_raw")
     return f"{text} ({raw_k:g} K)" if raw_k is not None else text
+
+
+def _install_deviations() -> list[str]:
+    """Tools installed some way other than the documented one.
+
+    Generated from `docs/install_deviations.json` rather than left to the
+    writing model: the whole point of the entry is that someone reproducing
+    the work needs the exact commands, and a paraphrased command is useless.
+    """
+    path = os.path.normpath(os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..", "..", "..", "docs", "install_deviations.json"))
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        items = json.load(fh).get("deviations", [])
+    if not items:
+        return []
+    out = ["**공식 설치 방법과 다르게 설치한 도구**", ""]
+    for d in items:
+        out.append(f"- **{d['tool']}** — {d['official']} {d['used']} {d['why']}")
+        out.append("  절차: " + " → ".join(f"`{x}`" if "`" not in x else x
+                                          for x in d["steps"]))
+        if d.get("caveats"):
+            out.append("  이 경로에서 확인한 것: " + "; ".join(d["caveats"]) + ".")
+        if d.get("verified"):
+            out.append(f"  {d['verified']}")
+    out.append("")
+    return out
 
 
 def _cell(key: str, value: str | None) -> str:
