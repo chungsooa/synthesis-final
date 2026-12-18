@@ -310,6 +310,15 @@ python3 scripts/check_generated.py --scaffold report/<물질slug>-보고서.scaf
 "통과. 생성된 줄이 모두 그대로 있다."가 나와야 한다. 걸리면 `--fix`로 뼈대의
 줄을 되돌린다. 보고서를 손으로 고치지 않는다.
 
+**실행 결과와 반대로 쓰지 않는다.** 4차 실행은 "적용범위 **안**이라 모델 수율을
+비교할 수 없다"고 썼다. 사실은 적용범위 밖이라 모델 수율이 아예 없는 것이고,
+원인과 결과가 뒤집혔다. 숫자도 생성 줄도 건드리지 않아 앞의 두 검사는 통과한다.
+
+```bash
+python3 scripts/check_claims.py --report report/<물질slug>-보고서.md \
+  --results $R/results.json
+```
+
 **숫자는 뼈대에 적힌 그대로 옮긴다.** 반올림, 자릿수 변경, 범위 표기 변경, 단위
 변환, 평균·합·곱으로 새 숫자 만들기 모두 금지다. `48.0 (321.11 K)`는 그대로 쓴다.
 
@@ -334,6 +343,10 @@ python3 scripts/check_numbers.py --report report/<물질slug>-보고서.md \
 
 "통과. 보고서의 모든 숫자가 근거 파일에서 확인되고, 작성 지시문이 본문에 남아
 있지 않다."가 나와야 한다.
+
+**세 검사를 모두 통과해야 제출본이다.** `check_numbers.py`는 숫자를,
+`check_generated.py`는 자리 밖 줄을, `check_claims.py`는 결과와 어긋나는 주장을 본다.
+셋이 보는 것이 서로 다르므로 하나로 대신할 수 없다.
 
 - 목차와 각 절의 내용: `references/report_template.md`
 - 문체 규칙: `references/writing_style.md` — **읽고 그대로 따른다**

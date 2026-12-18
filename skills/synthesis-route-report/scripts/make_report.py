@@ -197,17 +197,17 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     fig = [0]
     figures = figures or {}
     WIDTHS = {
-        "engine_status": "88%",
-        "yield_vs_literature": "84%",
-        "applicability": "82%",
-        "temperature_vs_phase": "80%",
-        "model_benchmarks": "78%",
-        "parity": "78%",
-        "input_sensitivity": "80%",
-        "condition_agreement": "88%",
+        "engine_status": "84%",
+        "yield_vs_literature": "74%",
+        "applicability": "72%",
+        "temperature_vs_phase": "70%",
+        "model_benchmarks": "68%",
+        "parity": "68%",
+        "input_sensitivity": "70%",
+        "condition_agreement": "80%",
     }
 
-    def figure(path: str, caption: str, width: str = "88%") -> None:
+    def figure(path: str, caption: str, width: str = "78%") -> None:
         fig[0] += 1
         # The alt text is the caption's first sentence.  Cutting mid-word left
         # figures labelled with a broken fragment, so a long one is cut at the
@@ -240,7 +240,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         item = figures.get(key)
         if not item or not item.get("path"):
             return False
-        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "88%"))
+        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "78%"))
         return True
 
     a(f"# {results['name']} 합성 경로 예측 보고서")
@@ -271,8 +271,12 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a(slot("이 분자가 무엇이고 어떤 적응증·표적을 갖는지 한 문단."))
     if results["routes"]:
         figure(results["routes"][0]["figures"]["structures"]["target"],
-               f"{results['name']}의 구조", width="75%")
-    a(slot("구조적 특징 한 문단. 어떤 골격이고 어떤 작용기가 있는지."))
+               f"{results['name']}의 구조", width="65%")
+    for line in _structure_notes(results["name"]):
+        a(line)
+    a(slot("구조적 특징 한 문단. 어떤 골격이고 어떤 작용기가 있는지. "
+           "**위 '구조에서 확인한 사실' 항목을 벗어나는 구조 설명을 쓰지 말 것.** "
+           "특히 어느 고리의 질소가 무엇을 활성화하는지는 그 항목대로만 쓴다."))
     a(slot("왜 이 과제의 대상으로 적합한지 한 문단. "
            "포함된 반응 종류와 그것이 시험하는 모델 능력을 연결해서 쓸 것."))
     a("")
@@ -343,7 +347,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
           f"재고 모형 `{s['stock_model']}`, 최대 깊이 {s['max_depth']}, "
           f"확장 {s['expansions']}회).")
     a("")
-    a(slot("돌지 않은 모델이 보고서에 미친 영향을 한 문단으로. "
+    a(slot("돌지 않은 모델이 보고서에 미친 영향을 한두 문장으로. "
+           "사유와 설치 경위는 6.2절에서 쓰므로 여기서는 영향만 쓸 것. "
            "docs/failures.md의 내용을 요약할 것."))
     a("")
 
@@ -400,13 +405,13 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                    f"경로 {route['rank']}의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 "
                    "화살표 옆에 반응과 조건을 적었다. 수율은 모델이 값을 낸 단계에만 "
                    "적히고, 적용범위 밖인 단계는 '예측하지 못함'으로 표시된다",
-                   width="88%")
+                   width="78%")
         a(f"**출발물질 {len(route['starting_materials'])}종**: "
           + ", ".join(f"`{x}`" for x in route["starting_materials"]))
         a("")
         if route["rank"] == 1 and route["figures"]["structures"].get("starting_materials"):
             figure(route["figures"]["structures"]["starting_materials"],
-                   f"경로 {route['rank']}의 출발물질", width="88%")
+                   f"경로 {route['rank']}의 출발물질", width="78%")
         if route.get("measured"):
             a("| 단계 | 반응 | 반응군 | 확장 정책 확률 | AiZynth 자체 분류 |")
             a("|---|---|---|---|---|")
@@ -444,12 +449,21 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             a("")
             figure(route["figures"]["steps"][i]["path"],
                    f"경로 {route['rank']} 단계 {st['index']}. {st['template_name']}",
-                   width="88%")
+                   width="78%")
+            a("- 반응물: " + ", ".join(species_name(r) for r in st["reactants"]))
+            a(f"- 생성물: {species_name(st['product'])}")
             a(f"- 화학적 근거: {st['note']}")
             a(f"- 문헌: {st['refs']}")
             a("")
-            a(slot(f"단계 {st['index']}을 한 문단으로 설명. "
-                   "무엇이 무엇을 공격해 어떤 결합이 생기는지."))
+            hint = (f"단계 {st['index']}을 한 문단으로 설명. "
+                    "무엇이 무엇을 공격해 어떤 결합이 생기는지. "
+                    "**화학종은 위 '반응물'·'생성물' 줄의 이름으로만 부를 것.** "
+                    "거기 없는 이름을 지어내지 말 것.")
+            if any(r.count("N)") + r.count("(N") >= 2 for r in st["reactants"]):
+                hint += (" 반응물에 아민이 둘 있으므로, **어느 아민이 반응하는지 "
+                         "경로 탐색도 조건 추천도 판정하지 않는다**는 사실을 반드시 "
+                         "쓸 것. 8.4절 원자매핑만이 그 판단의 근거다.")
+            a(slot(hint))
             a("")
     if len(results["routes"]) > 1:
         a("### 3.N 경로 비교")
@@ -468,8 +482,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
           "밖이라 모델 수율이 없는 경우다. 반응군 전형값을 곱해 채우지 않았다.")
         a("")
         a(slot("어느 경로를 추천하는지와 그 이유. 단계 수, 출발물질 접근성, "
-               "탐색 근거, 공정 위험을 근거로 쓸 것. **수율을 근거로 들지 말 것**: "
-               "모든 단계가 적용범위 밖이라 비교할 모델 수율이 없다."))
+               "탐색 근거, 공정 위험을 근거로 쓸 것. **수율을 근거로 들지 말 것.** "
+               "그 이유를 쓸 때는 '모든 단계가 적용범위 밖이라 모델 수율이 없다'로 "
+               "쓴다. '적용범위 안'이라고 쓰면 사실과 반대가 된다."))
         a("")
 
     # ---------------------------------------------------------------- 4
@@ -630,7 +645,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                   "단계별 판정 수치는 실행 결과물의 `results.json`에 있다.")
                 a("")
                 a(slot("적용범위 판정 결과를 한 문단으로 해설. "
-                       "반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것."))
+                       "반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것. "
+                       "이 경로의 단계는 모두 적용범위 **밖**이고 그래서 모델 수율이 "
+                       "**없다**. '적용범위 안'이라고 쓰지 말 것."))
                 a("")
                 continue
         a("#### 적용범위 판정")
@@ -680,7 +697,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         if route["rank"] == 1:
             evidence_figure("applicability")
         a(slot("적용범위 판정 결과를 한 문단으로 해설. "
-               "반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것."))
+               "반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것. "
+               "적용범위 **밖**이라 모델 수율이 **없다**고 쓸 것. 반대로 쓰지 말 것."))
         a("")
 
     # ---------------------------------------------------------------- 6
@@ -700,7 +718,11 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a("### 6.2 실패 사례와 설치 우회")
     a("")
     a(slot("docs/failures.md 의 항목을 정리. 무엇이 / 어느 단계에서 / 원문 오류 / "
-           "보고서에서 빠진 내용 / 대안 순으로."))
+           "보고서에서 빠진 내용 / 대안 순으로. **다음을 모두 포함할 것**: "
+           "가중치 내려받기 호스트 차단(zenodo·dropbox·drive), aizynthfinder 설치 중 "
+           "numpy 충돌과 그 해결, 내려받은 파일이 HTML이어서 난 BadGzipFile, "
+           "적용범위 게이트가 한쪽 모델에만 걸려 있던 버그, SynthEx 미수행. "
+           "SynthEx의 사유는 이 절에서만 쓰고 2절에서 한 말을 되풀이하지 말 것."))
     a("")
     for line in _install_deviations():
         a(line)
@@ -719,7 +741,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
 
     a("### 6.4 구조적 한계")
     a("")
-    a(slot("최소한 다음을 다룰 것: 템플릿 기반 탐색의 범위 한계, "
+    a(slot("최소한 다음을 다룰 것: 템플릿 기반 탐색의 범위 한계와 "
+           "파클리탁셀에서 경로 탐색이 실패한 사례, "
            "재고 모형이 실제 카탈로그가 아니라는 점, 수율 모델의 좁은 적용범위, "
            "위치·입체선택성과 보호기 전략을 아무 모델도 검사하지 않는다는 점, "
            "조건 추천이 기질 특이적이지 않고 반응 종류 수준이라는 점."))
@@ -728,7 +751,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     # ---------------------------------------------------------------- 7
     a("## 7. 결론")
     a("")
-    a(slot("추천 경로와 이유."))
+    a(slot("추천 경로와 이유. 수율을 근거로 들지 말 것. 그 이유는 '모든 단계가 "
+           "적용범위 밖이라 모델 수율이 없다'이다. 반대로 쓰지 말 것."))
     a(slot("실험자가 먼저 확인해야 할 것."))
     a(slot("모델 출력 중 그대로 믿어도 되는 부분과 문헌 확인이 필요한 부분."))
     a("")
@@ -750,7 +774,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         ("8.3 3차원 구조와 반응물 접근성",
          "위 표를 해설. 상대 노출도는 같은 작용기를 가진 기준 분자의 SASA로 나눈 값이고 "
          "0.90 이상이면 노출, 0.70 미만이면 가려짐으로 읽는다. 단일 입체배좌 "
-         "하나만 본 결과라는 한계를 함께 쓸 것.",
+         "하나만 본 결과라는 한계와, 이 지표가 무엇을 잡아내는지 확인한 대조군"
+         "(아닐린, 2,6-다이메틸아닐린, 다이-tert-뷰틸 계열)의 결과를 함께 쓸 것. "
+         "대조군 수치는 references/accessibility_validation.json에 있다.",
          os.path.join(run_dir, "geometry", "accessibility.csv")),
         ("8.4 원자매핑으로 본 단계별 신뢰도",
          "위 표를 해설. 결합이 바뀐 원자가 무엇을 뜻하는지, 특히 1단계와 2단계가 "
@@ -759,8 +785,10 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
          os.path.join(run_dir, "mapping", "atom_mapping.json")),
         ("8.5 하네스별 결과물 비교",
          "위 표를 해설. 표와 숫자는 하네스가 달라도 같아야 하고 문장의 길이와 어조는 "
-         "달라도 된다는 점, 그리고 2차 실패와 3차 성공의 차이가 자리 표시 형식을 "
-         "바꾼 데서 왔다는 점을 쓸 것. 표의 숫자를 다시 적지 말 것. 두 문단 이내.",
+         "달라도 된다는 점을 쓸 것. 자리 표시가 HTML 주석이던 때 작성 모델이 그것을 "
+         "지우지 못해 실패했고, 눈에 보이는 한 줄 형식으로 바꾼 뒤의 회차가 한 번에 "
+         "통과했다는 것이 표가 보여주는 변화다. 어느 회차가 어느 형식이었는지는 "
+         "표의 날짜 순서대로만 쓰고, 1차가 한 줄 형식이었다고 쓰지 말 것.",
          None),
     ]:
         a(f"### {title}")
@@ -974,6 +1002,56 @@ def _harness_table() -> list[str]:
     out.append(tail)
     out.append("")
     return out
+
+
+_NAMES: dict[str, str] | None = None
+
+
+def species_name(smiles: str) -> str:
+    """The name of a species, from references/species_names.json.
+
+    Without this the writing model names the molecules itself, and in the 4th
+    run it called a 1,3-diamine "아닐린" and the amide intermediate
+    "N-페닐벤즈아마이드".  Neither is what the SMILES says.  An unnamed species
+    gets its SMILES, never a guess.
+    """
+    global _NAMES
+    if _NAMES is None:
+        path = os.path.normpath(os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "..", "references", "species_names.json"))
+        try:
+            with open(path, encoding="utf-8") as fh:
+                _NAMES = json.load(fh).get("names", {})
+        except OSError:
+            _NAMES = {}
+    name = _NAMES.get(smiles)
+    return f"{name} (`{smiles}`)" if name else f"`{smiles}`"
+
+
+def _structure_notes(target_name: str) -> list[str]:
+    """Structural facts for the target, read from references/target_facts.json.
+
+    The writing model wrote that "the pyridine nitrogen activates pyrimidine
+    C2" in section 1 while section 3 had it right.  A structural claim is a
+    fact with a source like any other, so it comes from the file.
+    """
+    path = os.path.normpath(os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..", "references", "target_facts.json"))
+    try:
+        with open(path, encoding="utf-8") as fh:
+            targets = json.load(fh).get("targets", [])
+    except OSError:
+        return []
+    for t in targets:
+        if t.get("name") == target_name and t.get("structure_notes"):
+            out = ["구조에서 확인한 사실", ""]
+            for n in t["structure_notes"]:
+                out.append(f"- {n['claim']}")
+            out.append("")
+            return out
+    return []
 
 
 def _atom_mapping_table(run_dir: str) -> list[str]:

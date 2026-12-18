@@ -210,6 +210,17 @@ def _paragraph_of_line(lines: list[str]) -> dict[int, str]:
 # Endings that only make sense as an order to the writing model.  A sentence
 # ending this way in the finished report is an instruction that leaked into the
 # body: the report would be telling its reader what to write.
+# Phrases that are about the writing task, never about chemistry.  The 4th
+# Solar run ended section 8.5 with "표의 숫자를 다시 적지 않으며, 두 문단 이내로
+# 적음." -- the hint's own words, restyled into 명사형 so no suffix match could
+# catch them.  These are matched anywhere in the body, not only in blockquotes.
+# Deliberately narrow: "자리 표시" and "지어내지" are things the report itself
+# legitimately says about its own failures, so they are not listed here.
+_META_PHRASES = (
+    "표의 숫자를 다시 적", "문단 이내", "한 문단으로", "두 문단으로",
+    "본문 문장으로", "작성 모델에게", "힌트대로", "줄을 남기지",
+)
+
 _WRITER_ORDERS = (
     "쓰지 말 것", "쓰지 않는다", "지어내지 말 것", "지어내지 않는다",
     "채우지 않는다", "채우지 말 것", "합치지 않는다", "남긴다", "명시한다",
@@ -264,6 +275,11 @@ def check_instructions(report: str) -> list[str]:
         stripped = text.lstrip("> ").rstrip("*_ .。!？?")
         if stripped.endswith(_WRITER_ORDERS) and text.startswith(">"):
             bad.append(f"{i}: {text[:90]}")
+            continue
+        for phrase in _META_PHRASES:
+            if phrase in text:
+                bad.append(f"{i}: {text[:90]}  ← 작성 지시 문구 '{phrase}'")
+                break
     return bad
 
 

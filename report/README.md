@@ -61,6 +61,17 @@ python3 skills/synthesis-route-report/scripts/check_generated.py \
 
 걸리면 `--fix`를 붙여 뼈대의 줄로 되돌린다. 보고서를 손으로 고치지 않는다.
 
+실행 결과와 반대로 쓴 문장도 따로 본다. 4차 실행은 "적용범위 안이라 모델 수율을 비교할 수
+없다"고 썼는데, 사실은 적용범위 밖이라 수율이 없는 것이라 원인과 결과가 뒤집혀 있었다.
+
+```bash
+python3 skills/synthesis-route-report/scripts/check_claims.py \
+  --report report/imatinib-보고서.md --results runs/imatinib/results.json
+```
+
+**제출 전에는 세 검사를 모두 돌린다.** 숫자(`check_numbers`), 자리 밖 줄
+(`check_generated`), 결과와 어긋나는 주장(`check_claims`)은 서로 다른 것을 본다.
+
 ## 문장이 어색할 때
 
 **보고서 파일을 직접 고치지 않는다.** `skills/synthesis-route-report/references/writing_style.md`를
