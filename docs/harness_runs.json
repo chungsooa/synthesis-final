@@ -38,9 +38,14 @@
       "date": "2026-12-17",
       "time": "17:27",
       "machine": "공주님 노트북 (WSL Ubuntu)",
-      "result": "실패 — 옛 뼈대. 사유 미확인",
-      "check_numbers": "불통과",
-      "_note": "공주님이 회차로 세지 않은 실행이다. 실패 사유는 아직 확인하지 못했고 지어내지 않는다."
+      "result": "실패 — 옛 뼈대. check_numbers 2건(자료 미표기 1, 반올림 1)",
+      "check_numbers": "불통과 2건",
+      "_note": "공주님이 회차로 세지 않은 실행이다.",
+      "_findings": [
+        "자료 미표기 — 8.1절 문단이 EPI Suite 조회값을 두고 'Joback 기여도법/Stein-Brown 보정으로 추정'이라고 썼다",
+        "출처 없음 — 6.2절에서 근거의 42.6~52.0 %를 '44–52 %'로 반올림해 근거 파일에 없는 숫자가 됐다"
+      ],
+      "_cause": "그 실행에 쓴 뼈대가 옛 버전이었다(SynthEx가 'package not installed', EPI Suite 조회값 미반영). ZIP을 새로 받지 않고 예전 것을 다시 푼 탓이다."
     },
     {
       "harness": "opencode 2.6.1",
