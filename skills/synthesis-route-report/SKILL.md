@@ -338,7 +338,8 @@ python3 scripts/stamp_writer.py --report report/<물질slug>-보고서.md \
 
 ```bash
 python3 scripts/check_numbers.py --report report/<물질slug>-보고서.md \
-  --results $R/results.json --models models
+  --results $R/results.json --models models \
+  --scaffold report/<물질slug>-보고서.scaffold.md
 ```
 
 "통과. 보고서의 모든 숫자가 근거 파일에서 확인되고, 작성 지시문이 본문에 남아

@@ -33,7 +33,10 @@ from pathlib import Path
 
 SLOT_RE = re.compile(r"^>\s*\*\*\[WRITE\s*\d+\]\*\*")
 # Rewritten on purpose after the scaffold is made.
-EXEMPT = ("- **문장 작성**:", "- **파이프라인 실행 일시**:", "- **실행 일시**:")
+EXEMPT = ("- **문장 작성**:", "- **파이프라인 실행 일시**:", "- **실행 일시**:",
+          # The draft caveat under the byline; stamp_writer.py deletes it once
+          # a real model has written the prose.
+          "  - 제출본의 문장은")
 
 
 def generated_lines(scaffold: str) -> list[str]:

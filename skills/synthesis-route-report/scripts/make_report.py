@@ -151,6 +151,19 @@ def _sensitivity_table() -> list[str]:
     return out
 
 
+# A hint that forbids something gets copied into the body as a sentence that
+# forbids something.  It happened twice: "표의 숫자를 다시 적지 않으며…" in the
+# 4th run and "…1차가 한 줄 형식이었다고 쓰지 않음." in the 5th.  So hints say
+# what to write, never what not to write, and this refuses to build a scaffold
+# that breaks the rule.  General prohibitions live in writing_style.md, which
+# the model reads but does not copy from.
+# Only second-person prohibitions.  A statement of fact that happens to be
+# negative ("어느 아민이 반응하는지 모델이 판정하지 않는다") is content, not an
+# order, and belongs in a hint.
+_BANNED_IN_HINT = ("말 것", "쓰지 않", "적지 않", "면 안 된다", "금지",
+                   "지 말고", "지 말라", "뭉뚱그리지")
+
+
 _SLOT_N = [0]
 
 
@@ -161,6 +174,11 @@ def reset_slots() -> None:
 
 def slot(hint: str) -> str:
     """One prose slot, numbered so a half-finished report is countable."""
+    for banned in _BANNED_IN_HINT:
+        if banned in hint:
+            raise SystemExit(
+                f"힌트에 금지형 '{banned}'이 들어 있다. 힌트는 쓸 것만 말한다. "
+                f"금지는 references/writing_style.md로 옮길 것.\n  {hint[:120]}")
     _SLOT_N[0] += 1
     return SLOT.format(n=_SLOT_N[0], hint=hint) + "\n"
 
@@ -197,17 +215,17 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     fig = [0]
     figures = figures or {}
     WIDTHS = {
-        "engine_status": "84%",
-        "yield_vs_literature": "74%",
-        "applicability": "72%",
-        "temperature_vs_phase": "70%",
-        "model_benchmarks": "68%",
-        "parity": "68%",
-        "input_sensitivity": "70%",
-        "condition_agreement": "80%",
+        "engine_status": "94%",
+        "yield_vs_literature": "90%",
+        "applicability": "88%",
+        "temperature_vs_phase": "86%",
+        "model_benchmarks": "84%",
+        "parity": "84%",
+        "input_sensitivity": "86%",
+        "condition_agreement": "92%",
     }
 
-    def figure(path: str, caption: str, width: str = "78%") -> None:
+    def figure(path: str, caption: str, width: str = "92%") -> None:
         fig[0] += 1
         # The alt text is the caption's first sentence.  Cutting mid-word left
         # figures labelled with a broken fragment, so a long one is cut at the
@@ -240,7 +258,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         item = figures.get(key)
         if not item or not item.get("path"):
             return False
-        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "78%"))
+        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "92%"))
         return True
 
     a(f"# {results['name']} 합성 경로 예측 보고서")
@@ -271,11 +289,11 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a(slot("이 분자가 무엇이고 어떤 적응증·표적을 갖는지 한 문단."))
     if results["routes"]:
         figure(results["routes"][0]["figures"]["structures"]["target"],
-               f"{results['name']}의 구조", width="65%")
+               f"{results['name']}의 구조", width="80%")
     for line in _structure_notes(results["name"]):
         a(line)
     a(slot("구조적 특징 한 문단. 어떤 골격이고 어떤 작용기가 있는지. "
-           "**위 '구조에서 확인한 사실' 항목을 벗어나는 구조 설명을 쓰지 말 것.** "
+           "구조에 대한 설명은 위 '구조에서 확인한 사실' 항목 안에서만 한다. "
            "특히 어느 고리의 질소가 무엇을 활성화하는지는 그 항목대로만 쓴다."))
     a(slot("왜 이 과제의 대상으로 적합한지 한 문단. "
            "포함된 반응 종류와 그것이 시험하는 모델 능력을 연결해서 쓸 것."))
@@ -405,13 +423,13 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                    f"경로 {route['rank']}의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 "
                    "화살표 옆에 반응과 조건을 적었다. 수율은 모델이 값을 낸 단계에만 "
                    "적히고, 적용범위 밖인 단계는 '예측하지 못함'으로 표시된다",
-                   width="78%")
+                   width="92%")
         a(f"**출발물질 {len(route['starting_materials'])}종**: "
           + ", ".join(f"`{x}`" for x in route["starting_materials"]))
         a("")
         if route["rank"] == 1 and route["figures"]["structures"].get("starting_materials"):
             figure(route["figures"]["structures"]["starting_materials"],
-                   f"경로 {route['rank']}의 출발물질", width="78%")
+                   f"경로 {route['rank']}의 출발물질", width="92%")
         if route.get("measured"):
             a("| 단계 | 반응 | 반응군 | 확장 정책 확률 | AiZynth 자체 분류 |")
             a("|---|---|---|---|---|")
@@ -449,7 +467,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             a("")
             figure(route["figures"]["steps"][i]["path"],
                    f"경로 {route['rank']} 단계 {st['index']}. {st['template_name']}",
-                   width="78%")
+                   width="92%")
             a("- 반응물: " + ", ".join(species_name(r) for r in st["reactants"]))
             a(f"- 생성물: {species_name(st['product'])}")
             a(f"- 화학적 근거: {st['note']}")
@@ -458,7 +476,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             hint = (f"단계 {st['index']}을 한 문단으로 설명. "
                     "무엇이 무엇을 공격해 어떤 결합이 생기는지. "
                     "**화학종은 위 '반응물'·'생성물' 줄의 이름으로만 부를 것.** "
-                    "거기 없는 이름을 지어내지 말 것.")
+                    "그 줄에 이름이 없는 화학종은 SMILES로 가리킨다.")
             if any(r.count("N)") + r.count("(N") >= 2 for r in st["reactants"]):
                 hint += (" 반응물에 아민이 둘 있으므로, **어느 아민이 반응하는지 "
                          "경로 탐색도 조건 추천도 판정하지 않는다**는 사실을 반드시 "
@@ -482,9 +500,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
           "밖이라 모델 수율이 없는 경우다. 반응군 전형값을 곱해 채우지 않았다.")
         a("")
         a(slot("어느 경로를 추천하는지와 그 이유. 단계 수, 출발물질 접근성, "
-               "탐색 근거, 공정 위험을 근거로 쓸 것. **수율을 근거로 들지 말 것.** "
-               "그 이유를 쓸 때는 '모든 단계가 적용범위 밖이라 모델 수율이 없다'로 "
-               "쓴다. '적용범위 안'이라고 쓰면 사실과 반대가 된다."))
+               "탐색 근거, 공정 위험 네 가지다. 수율은 근거에서 빠지는데, "
+               "그 까닭은 「모든 단계가 적용범위 밖이라 모델 수율이 없다」이다."))
         a("")
 
     # ---------------------------------------------------------------- 4
@@ -562,8 +579,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a(slot("조건 전반에 대한 해석 한 문단. 기질 경고가 조건 선택을 어떻게 "
            "제약하는지 구체적으로."
            + (" 두 모형의 1순위가 어떻게 다른지, 그 차이가 학습 자료 차이에서 "
-              "오는 것임을 위 그림을 가리키며 함께 쓸 것. 어느 쪽이 맞는지는 "
-              "단정하지 말 것." if shown else "")))
+              "오는 것임을 위 그림을 가리키며 함께 쓸 것. 두 모형의 우열은 "
+              "이 결과로 가릴 수 없다는 점까지가 결론이다." if shown else "")))
     a("")
     # The instruction that used to stand here ("ASKCOS·Parrot을 실행했다면 …")
     # was addressed to the writing model but emitted as body text, so the
@@ -647,7 +664,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                 a(slot("적용범위 판정 결과를 한 문단으로 해설. "
                        "반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것. "
                        "이 경로의 단계는 모두 적용범위 **밖**이고 그래서 모델 수율이 "
-                       "**없다**. '적용범위 안'이라고 쓰지 말 것."))
+                       "**없다**. 그 사실은 「적용범위 밖이라 모델 수율이 없다」로 쓴다."))
                 a("")
                 continue
         a("#### 적용범위 판정")
@@ -698,7 +715,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             evidence_figure("applicability")
         a(slot("적용범위 판정 결과를 한 문단으로 해설. "
                "반응 종류가 같아도 성분 구성이 다르면 왜 수율로 읽을 수 없는지 설명할 것. "
-               "적용범위 **밖**이라 모델 수율이 **없다**고 쓸 것. 반대로 쓰지 말 것."))
+               "그 사실은 「적용범위 밖이라 모델 수율이 없다」로 쓴다."))
         a("")
 
     # ---------------------------------------------------------------- 6
@@ -713,7 +730,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     evidence_figure("parity")
     a(slot("HTE 평판 자료와 ELN 실험 기록 자료의 성능 차이가 무엇을 뜻하는지 한 문단. "
            "같은 지문·같은 계열 모델인데 왜 그렇게 다른지. "
-           "두 자료를 나란히 놓고 모델의 우열을 말하면 안 된다는 점을 분명히 할 것."))
+           "두 자료가 다르므로 이 비교로 말할 수 있는 것은 자료의 난이도 차이까지라는 "
+           "점을 분명히 할 것."))
     a("")
     a("### 6.2 실패 사례와 설치 우회")
     a("")
@@ -722,7 +740,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
            "가중치 내려받기 호스트 차단(zenodo·dropbox·drive), aizynthfinder 설치 중 "
            "numpy 충돌과 그 해결, 내려받은 파일이 HTML이어서 난 BadGzipFile, "
            "적용범위 게이트가 한쪽 모델에만 걸려 있던 버그, SynthEx 미수행. "
-           "SynthEx의 사유는 이 절에서만 쓰고 2절에서 한 말을 되풀이하지 말 것."))
+           "SynthEx의 사유는 이 절에서 한 번만 쓴다."))
     a("")
     for line in _install_deviations():
         a(line)
@@ -734,9 +752,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     evidence_figure("input_sensitivity")
     a(slot("위 표와 그림을 해설. 같은 반응, 같은 체크포인트인데 입력 문자열을 "
            "어떻게 적느냐에 따라 예측값이 움직인다는 사실과, 그 원인이 성분 순서지 "
-           "원자 표기가 아니라는 점을 쓸 것. 반응 한 건의 결과이므로 평균 효과나 "
-           "어느 표기가 더 정확한지는 말하지 말 것. 토크나이저 문제가 아님을 확인한 "
-           "사실도 함께 쓸 것."))
+           "원자 표기가 아니라는 점을 쓸 것. 반응 한 건의 결과이므로 결론은 "
+           "「표기에 민감하다」까지다. 토크나이저 문제가 아님을 확인한 사실도 함께 쓸 것."))
     a("")
 
     a("### 6.4 구조적 한계")
@@ -751,8 +768,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     # ---------------------------------------------------------------- 7
     a("## 7. 결론")
     a("")
-    a(slot("추천 경로와 이유. 수율을 근거로 들지 말 것. 그 이유는 '모든 단계가 "
-           "적용범위 밖이라 모델 수율이 없다'이다. 반대로 쓰지 말 것."))
+    a(slot("추천 경로와 이유. 근거는 단계 수와 출발물질 접근성과 탐색 근거이고, "
+           "수율이 근거에서 빠지는 까닭은 「모든 단계가 "
+           "적용범위 밖이라 모델 수율이 없다」이다."))
     a(slot("실험자가 먼저 확인해야 할 것."))
     a(slot("모델 출력 중 그대로 믿어도 되는 부분과 문헌 확인이 필요한 부분."))
     a("")
@@ -764,12 +782,12 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         ("8.1 EPI Suite 끓는점·녹는점과 반응 온도",
          "위 표를 해설. 각 단계 온도에서 물질이 액체인지 고체인지, 날아갈 위험이 있는지. "
          + _episuite_provenance_hint(run_dir)
-         + " 표에 없는 값을 새로 쓰지 말 것.",
+         + " 해설에 쓰는 값은 위 표에 있는 것뿐이다.",
          os.path.join(run_dir, "episuite", "estimates.csv")),
         ("8.2 MOPAC 양자 계산",
          "위 표를 해설. pKa 판정 열의 뜻을 설명할 것: O–H 자리만 PM6로 계산하고 "
          "N–H는 '계산 불가', 둘 다 없으면 '해당 없음'이다. MOPAC이 실행되지 않았다면 "
-         "입력만 만들어졌다는 사실을 분명히 쓰고 수치를 지어내지 말 것.",
+         "입력만 만들어졌다는 사실을 분명히 쓰고, 수치 자리는 비워 둔 채로 해설한다.",
          os.path.join(run_dir, "mopac", "summary.csv")),
         ("8.3 3차원 구조와 반응물 접근성",
          "위 표를 해설. 상대 노출도는 같은 작용기를 가진 기준 분자의 SASA로 나눈 값이고 "
@@ -788,7 +806,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
          "달라도 된다는 점을 쓸 것. 자리 표시가 HTML 주석이던 때 작성 모델이 그것을 "
          "지우지 못해 실패했고, 눈에 보이는 한 줄 형식으로 바꾼 뒤의 회차가 한 번에 "
          "통과했다는 것이 표가 보여주는 변화다. 어느 회차가 어느 형식이었는지는 "
-         "표의 날짜 순서대로만 쓰고, 1차가 한 줄 형식이었다고 쓰지 말 것.",
+         "한 줄 형식을 처음 쓴 회차는 표에서 그 뒤에 처음 성공한 회차다.",
          None),
     ]:
         a(f"### {title}")
@@ -853,7 +871,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             a(f"> 이 분석은 실행되지 않았다. `{os.path.basename(artefact)}`가 없다.")
             a("")
             hint = ("이 분석을 실행하지 못했다는 사실과 그 뜻을 한 문단. "
-                    "수치를 지어내거나 추정값으로 채우지 말 것. " + hint)
+                    "수치 자리는 비워 둔 채로 해설한다. " + hint)
         a(slot(hint))
         a("")
 
@@ -1156,7 +1174,7 @@ def _episuite_provenance_hint(run_dir: str) -> str:
         return ("모든 행이 EPI Suite v4.11 MPBPWIN 직접 조회값이라는 점을 쓸 것.")
     return (f"위 표 {total}행 가운데 {looked_up}행만 EPI Suite v4.11 MPBPWIN "
             "직접 조회값이고 나머지는 대체 추정이라는 점을, 출처 열을 가리키며 "
-            "반드시 쓸 것. 두 종류를 한 문장에서 뭉뚱그리지 말 것. "
+            "반드시 쓸 것. 조회값과 대체 추정은 각각 다른 문장에서 다룬다. "
             "대체 추정 쪽에는 벤치마크 오차를 함께 쓸 것.")
 
 

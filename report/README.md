@@ -102,7 +102,7 @@ python3 -W ignore $S/make_report.py --results $R/results.json \
   --out report/imatinib-보고서.scaffold.md
 # 문장 채우기 (위 참조), 그다음 점검
 python3 $S/check_numbers.py --report report/imatinib-보고서.md \
-  --results $R/results.json --models models
+  --results $R/results.json --models models --scaffold report/imatinib-보고서.scaffold.md
 ```
 
 ## docx로 바꾸기

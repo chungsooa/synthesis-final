@@ -219,6 +219,8 @@ def _paragraph_of_line(lines: list[str]) -> dict[int, str]:
 _META_PHRASES = (
     "표의 숫자를 다시 적", "문단 이내", "한 문단으로", "두 문단으로",
     "본문 문장으로", "작성 모델에게", "힌트대로", "줄을 남기지",
+    # 5th run: the hint's prohibition restyled into 명사형 at the end of 8.5.
+    "쓰지 않음", "적지 않음", "지어내지 않음", "새로 쓰지", "순서대로만",
 )
 
 _WRITER_ORDERS = (
@@ -244,7 +246,20 @@ def check_draft_byline(path: str) -> None:
             return
 
 
-def check_instructions(report: str) -> list[str]:
+def generated_set(scaffold: str | None) -> set[str]:
+    """Lines the scaffold itself wrote, which the instruction check must skip.
+
+    The pipeline prints sentences like "…AiZynthFinder가 말한 것처럼 적지
+    않는다", and a MOPAC table cell says "보고서 본문에 쓰지 않음".  Those are
+    generated text, not the writing model quoting its brief.
+    """
+    if not scaffold or not os.path.exists(scaffold):
+        return set()
+    with open(scaffold, encoding="utf-8") as fh:
+        return {ln.strip() for ln in fh if ln.strip()}
+
+
+def check_instructions(report: str, generated: set[str] | None = None) -> list[str]:
     """Lines of the finished report that read as orders to the writing model.
 
     The scaffold marks each prose slot with one visible `> **[WRITE n]**`
@@ -276,6 +291,8 @@ def check_instructions(report: str) -> list[str]:
         if stripped.endswith(_WRITER_ORDERS) and text.startswith(">"):
             bad.append(f"{i}: {text[:90]}")
             continue
+        if generated and text.strip() in generated:
+            continue
         for phrase in _META_PHRASES:
             if phrase in text:
                 bad.append(f"{i}: {text[:90]}  ← 작성 지시 문구 '{phrase}'")
@@ -289,6 +306,8 @@ def main() -> int:
     ap.add_argument("--report", required=True, help="the report Markdown file")
     ap.add_argument("--results", required=True, help="the run's results.json")
     ap.add_argument("--models", help="directory holding the trained yield models")
+    ap.add_argument("--scaffold",
+                    help="뼈대 파일. 주면 생성된 줄은 지시문 검사에서 제외한다")
     ap.add_argument("--also", nargs="*", default=[],
                     help="further JSON or CSV files whose numbers count as sourced")
     args = ap.parse_args()
@@ -306,7 +325,7 @@ def main() -> int:
     print()
 
     unsourced, metrics = check(args.report, known)
-    leaked = check_instructions(args.report)
+    leaked = check_instructions(args.report, generated_set(args.scaffold))
     check_draft_byline(args.report)
 
     if leaked:
