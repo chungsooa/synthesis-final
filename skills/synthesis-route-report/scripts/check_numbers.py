@@ -217,6 +217,22 @@ _WRITER_ORDERS = (
 )
 
 
+def check_draft_byline(path: str) -> None:
+    """A notice, not a failure: the draft byline is correct for a draft.
+
+    It is wrong only in the file that gets submitted, and this script cannot
+    know which file that is -- so it says what it sees and leaves the call to
+    the reader.
+    """
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    for line in lines:
+        if line.startswith("- **문장 작성**:") and "초안" in line:
+            print("알림: 머리말이 아직 '초안'이다. 제출본이라면 "
+                  "stamp_writer.py로 작성 모델·하네스·시각을 찍을 것.")
+            return
+
+
 def check_instructions(report: str) -> list[str]:
     """Lines of the finished report that read as orders to the writing model.
 
@@ -275,6 +291,7 @@ def main() -> int:
 
     unsourced, metrics = check(args.report, known)
     leaked = check_instructions(args.report)
+    check_draft_byline(args.report)
 
     if leaked:
         print(f"[지시문 유출] 작성 모델에게 주는 지시가 본문에 남은 줄 {len(leaked)}개:")

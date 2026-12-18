@@ -3,7 +3,7 @@
 - **대상 물질**: 이마티닙 (C29H31N7O)
 - **SMILES**: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1`
 - **InChIKey**: `KTUFNOKKBVMGRW-UHFFFAOYSA-N`
-- **실행 일시**: 2026-12-17T01:12:27Z
+- **파이프라인 실행 일시**: 2026-12-17T01:12:27Z (표·그림·숫자를 만든 시각)
 - **도구 실행 환경**: conda aizynth-env, WSL Ubuntu, CPU — aizynthfinder 4.4.1 등 예측 모델을 실제로 돌린 곳
 - **보고서 생성 환경**: Python 3.13.18, Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39 — 표·그림·숫자를 만든 곳
 - **문장 작성**: 초안 (Claude) — Solar Pro 4 재생성 전 — `synthesis-route-report` 스킬

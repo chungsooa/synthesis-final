@@ -40,6 +40,13 @@ python3 skills/synthesis-route-report/scripts/solar_write.py \
 ```
 
 표와 숫자와 그림은 뼈대에 이미 들어 있으므로 바뀌지 않는다. 문장만 Solar Pro 4의 것이 된다.
+`solar_write.py`는 머리말의 '문장 작성' 줄도 고쳐, 어느 모델이 어느 하네스에서 언제 썼는지를
+찍는다. opencode처럼 다른 하네스로 채웠다면 그 줄은 아직 '초안'이므로 한 번 더 돌린다.
+
+```bash
+python3 skills/synthesis-route-report/scripts/stamp_writer.py \
+  --report report/imatinib-보고서.md --model "Solar Pro 4" --harness "opencode 2.6.1"
+```
 
 ## 문장이 어색할 때
 

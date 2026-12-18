@@ -248,7 +248,10 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a(f"- **대상 물질**: {results['name']} ({t.get('formula', '')})")
     a(f"- **SMILES**: `{t.get('smiles', t['input_smiles'])}`")
     a(f"- **InChIKey**: `{t.get('inchikey', '')}`")
-    a(f"- **실행 일시**: {results['generated_at']}")
+    # Named for what it times: the report now carries two timestamps, this
+    # one and the moment the writing model filled the slots.
+    a(f"- **파이프라인 실행 일시**: {results['generated_at']} "
+      "(표·그림·숫자를 만든 시각)")
     ms = results.get("measured_search")
     if ms:
         a(f"- **도구 실행 환경**: {ms['environment']} — "

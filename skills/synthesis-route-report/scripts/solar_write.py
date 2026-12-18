@@ -27,6 +27,7 @@ urllib and needs no extra package.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -35,6 +36,9 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stamp_writer  # noqa: E402  (same directory, no package)
 
 API_URL = os.environ.get("UPSTAGE_BASE_URL", "https://api.upstage.ai/v1") + "/chat/completions"
 MODEL = os.environ.get("SOLAR_MODEL", "solar-pro-4")
@@ -127,6 +131,10 @@ def main() -> int:
                              "xhigh", "max"],
                     help="Solar Pro 4의 reasoning_effort. 주지 않으면 모형 기본값"
                          "(꺼짐)이다. none·minimal은 꺼짐, low 이상이 켜짐이다.")
+    ap.add_argument("--writer-name", default="Solar Pro 4",
+                    help="머리말에 적을 작성 모델 이름")
+    ap.add_argument("--harness", default="solar_write.py (Upstage API)",
+                    help="머리말에 적을 하네스")
     ap.add_argument("--dry-run", action="store_true",
                     help="호출하지 않고 슬롯 수와 힌트만 보여준다")
     args = ap.parse_args()
@@ -190,7 +198,14 @@ def main() -> int:
 
     dest = Path(args.out)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text("".join(out), encoding="utf-8")
+    # Who wrote the sentences is a fact about this run, so code writes it into
+    # the header rather than leaving the scaffold's draft byline in place.
+    written = "".join(out)
+    if not failures:
+        written = stamp_writer.stamp(
+            written, args.writer_name, args.harness,
+            datetime.datetime.now().strftime("%Y-%m-%d %H:%M"))
+    dest.write_text(written, encoding="utf-8")
     print(f"\n{dest} ({time.time() - t0:.0f}초)")
     if failures:
         print(f"슬롯 {failures}개를 채우지 못해 그대로 남겼다. "
