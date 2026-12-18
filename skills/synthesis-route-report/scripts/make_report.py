@@ -199,8 +199,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     WIDTHS = {
         "engine_status": "94%",
         "yield_vs_literature": "64%",
-        "applicability": "68%",
-        "temperature_vs_phase": "66%",
+        "applicability": "62%",
+        "temperature_vs_phase": "60%",
         "model_benchmarks": "58%",
         "parity": "58%",
         "input_sensitivity": "60%",
@@ -941,22 +941,31 @@ def _harness_table() -> list[str]:
         return []
     # No 소요 column: only one run was timed, and an "미확인" column three
     # rows deep costs a line of the page for nothing.
-    out = ["| 하네스 | 회차 | 날짜 | 결과 |", "|---|---|---|---|"]
+    # Chronological, and with the time of day: two of these runs happened on
+    # the same date and failed for different reasons, so the date alone does
+    # not identify a row.
+    runs = sorted(runs, key=lambda r: (r.get("date", ""), r.get("time", "")))
+    out = ["| 하네스 | 회차 | 실행 시각 | 결과 |", "|---|---|---|---|"]
     for r in runs:
-        name = f"{r.get('harness', '')} + {r.get('model', '')}".strip(" +")
+        # "upstage/solar-pro4" wraps the column onto a second line in the
+        # docx; the provider is already in section 2's model table.
+        model = r.get("model", "").split("/")[-1]
+        name = f"{r.get('harness', '')} + {model}".strip(" +")
         result = r.get("result", "")
         calls = r.get("tool_calls") or {}
         if calls:
             call_text = ", ".join(f"{k} {v}" for k, v in calls.items())
             result = f"성공 — {r['elapsed_text']}, 도구 {r['tool_calls_total']}회({call_text})"
-        out.append(f"| {name} | {r.get('run', '')} | {r.get('date', '')} "
-                   f"| {result} |")
+        when = r.get("date", "")
+        if r.get("time"):
+            when += f" {r['time']}"
+        out.append(f"| {name} | {r.get('run', '')} | {when} | {result} |")
     out.append("")
     note = json.load(open(path, encoding="utf-8")).get("_not_run")
     # The table cannot contain the run that is writing this very report, so
     # the report says so instead of pretending otherwise.
-    tail = ("원자료: `docs/harness_runs.json`. 소요 시간은 작성 모델의 실행만이고, "
-            "이 표는 이 보고서의 문장을 쓴 실행 직전까지의 기록이다.")
+    tail = ("원자료: `docs/harness_runs.json`. 이 표는 이 보고서의 문장을 쓴 "
+            "실행 직전까지의 기록이다.")
     if note:
         tail += " " + note
     out.append(tail)
