@@ -48,6 +48,19 @@ python3 skills/synthesis-route-report/scripts/stamp_writer.py \
   --report report/imatinib-보고서.md --model "Solar Pro 4" --harness "opencode 2.6.1"
 ```
 
+## 자리 밖의 줄이 바뀌지 않았는지 검사
+
+작성 모델은 `> **[WRITE n]**` 자리만 고쳐야 한다. 4차 실행에서 모델이 생성된 문장의
+"모델 수율이 없다"를 "있다"로 바꿔 사실을 뒤집은 적이 있다. 숫자가 그대로라
+`check_numbers.py`로는 잡히지 않으므로 아래를 함께 돌린다.
+
+```bash
+python3 skills/synthesis-route-report/scripts/check_generated.py \
+  --scaffold report/imatinib-보고서.scaffold.md --report report/imatinib-보고서.md
+```
+
+걸리면 `--fix`를 붙여 뼈대의 줄로 되돌린다. 보고서를 손으로 고치지 않는다.
+
 ## 문장이 어색할 때
 
 **보고서 파일을 직접 고치지 않는다.** `skills/synthesis-route-report/references/writing_style.md`를

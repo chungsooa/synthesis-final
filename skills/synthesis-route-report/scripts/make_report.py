@@ -197,17 +197,17 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     fig = [0]
     figures = figures or {}
     WIDTHS = {
-        "engine_status": "94%",
-        "yield_vs_literature": "64%",
-        "applicability": "62%",
-        "temperature_vs_phase": "60%",
-        "model_benchmarks": "58%",
-        "parity": "58%",
-        "input_sensitivity": "60%",
-        "condition_agreement": "80%",
+        "engine_status": "88%",
+        "yield_vs_literature": "84%",
+        "applicability": "82%",
+        "temperature_vs_phase": "80%",
+        "model_benchmarks": "78%",
+        "parity": "78%",
+        "input_sensitivity": "80%",
+        "condition_agreement": "88%",
     }
 
-    def figure(path: str, caption: str, width: str = "80%") -> None:
+    def figure(path: str, caption: str, width: str = "88%") -> None:
         fig[0] += 1
         # The alt text is the caption's first sentence.  Cutting mid-word left
         # figures labelled with a broken fragment, so a long one is cut at the
@@ -240,7 +240,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         item = figures.get(key)
         if not item or not item.get("path"):
             return False
-        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "80%"))
+        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "88%"))
         return True
 
     a(f"# {results['name']} 합성 경로 예측 보고서")
@@ -271,7 +271,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     a(slot("이 분자가 무엇이고 어떤 적응증·표적을 갖는지 한 문단."))
     if results["routes"]:
         figure(results["routes"][0]["figures"]["structures"]["target"],
-               f"{results['name']}의 구조", width="55%")
+               f"{results['name']}의 구조", width="75%")
     a(slot("구조적 특징 한 문단. 어떤 골격이고 어떤 작용기가 있는지."))
     a(slot("왜 이 과제의 대상으로 적합한지 한 문단. "
            "포함된 반응 종류와 그것이 시험하는 모델 능력을 연결해서 쓸 것."))
@@ -400,13 +400,13 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                    f"경로 {route['rank']}의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 "
                    "화살표 옆에 반응과 조건을 적었다. 수율은 모델이 값을 낸 단계에만 "
                    "적히고, 적용범위 밖인 단계는 '예측하지 못함'으로 표시된다",
-                   width="78%")
+                   width="88%")
         a(f"**출발물질 {len(route['starting_materials'])}종**: "
           + ", ".join(f"`{x}`" for x in route["starting_materials"]))
         a("")
         if route["rank"] == 1 and route["figures"]["structures"].get("starting_materials"):
             figure(route["figures"]["structures"]["starting_materials"],
-                   f"경로 {route['rank']}의 출발물질", width="70%")
+                   f"경로 {route['rank']}의 출발물질", width="88%")
         if route.get("measured"):
             a("| 단계 | 반응 | 반응군 | 확장 정책 확률 | AiZynth 자체 분류 |")
             a("|---|---|---|---|---|")
@@ -444,7 +444,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             a("")
             figure(route["figures"]["steps"][i]["path"],
                    f"경로 {route['rank']} 단계 {st['index']}. {st['template_name']}",
-                   width="72%")
+                   width="88%")
             a(f"- 화학적 근거: {st['note']}")
             a(f"- 문헌: {st['refs']}")
             a("")
