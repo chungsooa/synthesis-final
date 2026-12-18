@@ -755,7 +755,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
          "이 보고서가 보정하지 않았다는 점도 함께. 한 문단.",
          os.path.join(run_dir, "mapping", "atom_mapping.json")),
         ("8.5 하네스별 결과물 비교",
-         "docs/harness-comparison.md 의 내용을 표로 정리하고 차이의 원인을 해설.",
+         "위 표를 해설. 표와 숫자는 하네스가 달라도 같아야 하고 문장의 길이와 어조는 "
+         "달라도 된다는 점, 그리고 2차 실패와 3차 성공의 차이가 자리 표시 형식을 "
+         "바꾼 데서 왔다는 점을 쓸 것. 표의 숫자를 다시 적지 말 것. 두 문단 이내.",
          None),
     ]:
         a(f"### {title}")
@@ -792,6 +794,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                  ("heat_of_formation_kcal", "생성열 (kcal/mol)"),
                  ("homo_ev", "HOMO (eV)"), ("lumo_ev", "LUMO (eV)"),
                  ("dipole_debye", "쌍극자 (D)"), ("pka_verdict", "pKa 판정")]):
+                a(line)
+        elif title.startswith("8.5"):
+            for line in _harness_table():
                 a(line)
         elif title.startswith("8.4"):
             for line in _atom_mapping_table(run_dir):
@@ -914,6 +919,47 @@ def _install_deviations() -> list[str]:
             out.append("  이 경로에서 확인한 것: " + "; ".join(d["caveats"]) + ".")
         if d.get("verified"):
             out.append(f"  {d['verified']}")
+    out.append("")
+    return out
+
+
+def _harness_table() -> list[str]:
+    """The harness comparison table, built from docs/harness_runs.json.
+
+    This used to be the writing model's own table.  A table of counts and
+    timings is a number, and numbers in this report come from a file, not
+    from a model: the writer now only explains what the rows mean.
+    """
+    path = os.path.normpath(os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..", "..", "..", "docs", "harness_runs.json"))
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        runs = json.load(fh).get("runs", [])
+    if not runs:
+        return []
+    # No 소요 column: only one run was timed, and an "미확인" column three
+    # rows deep costs a line of the page for nothing.
+    out = ["| 하네스 | 회차 | 날짜 | 결과 |", "|---|---|---|---|"]
+    for r in runs:
+        name = f"{r.get('harness', '')} + {r.get('model', '')}".strip(" +")
+        result = r.get("result", "")
+        calls = r.get("tool_calls") or {}
+        if calls:
+            call_text = ", ".join(f"{k} {v}" for k, v in calls.items())
+            result = f"성공 — {r['elapsed_text']}, 도구 {r['tool_calls_total']}회({call_text})"
+        out.append(f"| {name} | {r.get('run', '')} | {r.get('date', '')} "
+                   f"| {result} |")
+    out.append("")
+    note = json.load(open(path, encoding="utf-8")).get("_not_run")
+    # The table cannot contain the run that is writing this very report, so
+    # the report says so instead of pretending otherwise.
+    tail = ("원자료: `docs/harness_runs.json`. 소요 시간은 작성 모델의 실행만이고, "
+            "이 표는 이 보고서의 문장을 쓴 실행 직전까지의 기록이다.")
+    if note:
+        tail += " " + note
+    out.append(tail)
     out.append("")
     return out
 
