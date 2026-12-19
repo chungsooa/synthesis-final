@@ -117,6 +117,47 @@ def _repo_root() -> str:
                                          "..", "..", ".."))
 
 
+def _dsv_hint(run_dir: str) -> str:
+    """What to say about the 3D-viewer captures, when there are any."""
+    if not _dsv_figures(run_dir):
+        return ""
+    return ("3D 뷰어 화면이 함께 실려 있으므로, 표의 상대 노출도와 그 화면에서 "
+            "보이는 것이 어떻게 맞물리는지 한 문장을 더할 것. 화면의 구조는 표의 "
+            "SASA를 잰 입체배좌와 같은 파일이다.")
+
+
+def _trim_border(src: str, dest_dir: str) -> str:
+    """Crop the viewer's empty background off a screen capture.
+
+    A 3D viewer saves the whole canvas, so a capture arrives with a wide band
+    of background above and below the molecule.  On the page that band is
+    blank paper against a 20-page limit.  The crop is the image's own uniform
+    border and nothing else; if there is none, or PIL is missing, the original
+    is used unchanged.
+    """
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        return src
+    try:
+        img = Image.open(src).convert("RGB")
+        bg = Image.new("RGB", img.size, img.getpixel((0, 0)))
+        box = ImageChops.difference(img, bg).getbbox()
+        if not box:
+            return src
+        pad = 12
+        box = (max(0, box[0] - pad), max(0, box[1] - pad),
+               min(img.width, box[2] + pad), min(img.height, box[3] + pad))
+        if (box[2] - box[0]) * (box[3] - box[1]) >= 0.97 * img.width * img.height:
+            return src
+        os.makedirs(dest_dir, exist_ok=True)
+        out = os.path.join(dest_dir, "trimmed_" + os.path.basename(src))
+        img.crop(box).save(out)
+        return out
+    except Exception:  # noqa: BLE001
+        return src
+
+
 def _dsv_figures(run_dir: str) -> list[tuple[str, str]]:
     """Screen captures of the section 8.3 conformers, taken in a 3D viewer.
 
@@ -153,6 +194,7 @@ def _dsv_figures(run_dir: str) -> list[tuple[str, str]]:
         img_path = img if os.path.isabs(img) else os.path.join(root, img)
         if not os.path.exists(img_path):
             continue
+        img_path = _trim_border(img_path, os.path.join(run_dir, "figures"))
         sdf = cap.get("sdf", "")
         row = next((r for r in rows if r.get("sdf") == sdf), None)
         bits = [
@@ -162,12 +204,14 @@ def _dsv_figures(run_dir: str) -> list[tuple[str, str]]:
         if row:
             bits.append(
                 f"경로 {row['route']} {row['step']}단계 {row['role']}이고, 표시한 "
-                f"원자는 {row['element']}{row['reactive_atom_index'] + 1}번, "
+                f"원자는 {row['element']}{row['reactive_atom_index'] + 1}이며 "
                 f"SASA {row['sasa_A2']} Å², 상대 노출도 "
-                f"{row['relative_accessibility']}다."
+                f"{row['relative_accessibility']}이다."
             )
         if cap.get("display"):
-            bits.append(f"표시 방식: {cap['display']}.")
+            # The declaration's sentences already end in a full stop; adding
+            # one here printed "구분했다.." in the caption.
+            bits.append(f"표시 방식: {cap['display'].rstrip('.')}.")
         if cap.get("note"):
             bits.append(cap["note"])
         bits.append(
@@ -908,7 +952,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
          "0.90 이상이면 노출, 0.70 미만이면 가려짐으로 읽는다. 단일 입체배좌 "
          "하나만 본 결과라는 한계와, 이 지표가 무엇을 잡아내는지 확인한 대조군"
          "(아닐린, 2,6-다이메틸아닐린, 다이-tert-뷰틸 계열)의 결과를 함께 쓸 것. "
-         "대조군 수치는 references/accessibility_validation.json에 있다.",
+         "대조군 수치는 references/accessibility_validation.json에 있다. "
+         + _dsv_hint(run_dir),
          os.path.join(run_dir, "geometry", "accessibility.csv")),
         ("8.4 원자매핑으로 본 단계별 신뢰도",
          "위 표를 해설. 결합이 바뀐 원자가 무엇을 뜻하는지, 특히 1단계와 2단계가 "
@@ -980,7 +1025,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
             # rather than asserted.
             evidence_figure("accessibility_controls")
             for dsv_path, dsv_caption in _dsv_figures(run_dir):
-                figure(dsv_path, dsv_caption, width="72%")
+                figure(dsv_path, dsv_caption, width="54%")
         if artefact and os.path.exists(artefact):
             # The body names the file, not the path it happened to sit at in
             # this run: a reader opening the repository should not be sent to

@@ -581,9 +581,19 @@
 
 *그림 15. 상대 노출도 지표의 대조군. 아닐린을 기준(1.000)으로 ortho 치환기를 키우며 같은 방법으로 계산했다. 메틸과 아이소프로필에서는 값이 거의 움직이지 않고 2,6-다이-tert-뷰틸아닐린에서야 0.673로 떨어진다. 그러므로 8.3절의 '노출됨'은 '입체적으로 전혀 문제가 없다'가 아니라 'tert-뷰틸급 장애는 없다'로 읽어야 한다. 출처: references/accessibility_validation.json (ETKDGv3 고정 시드 + MMFF, 단일 입체배좌, rdFreeSASA).*
 
+
+![그림 16. BIOVIA Discovery Studio Visualizer v25.1.0.24284로 연 `route1_step2_nucleophile.sdf`의 입체배좌](../runs/imatinib/figures/trimmed_dsv_route1_step2_nucleophile_N6.png){width=54%}
+
+*그림 16. BIOVIA Discovery Studio Visualizer v25.1.0.24284로 연 `route1_step2_nucleophile.sdf`의 입체배좌. 경로 1 2단계 친핵체이고, 표시한 원자는 N6이며 SASA 5.12 Å², 상대 노출도 1.123이다. 표시 방식: 분자 전체를 CPK(공간채움)로 표시하고 단색으로 칠한 뒤, 반응점 질소 N6만 초록색으로 구분했다. 초록색 질소가 2단계에서 피리미딘 C2를 공격하는 아닐린 질소이고, 분자 표면에 드러나 있다. 8.3절 표의 SASA를 잰 파일과 같은 파일이므로 표의 숫자와 같은 구조다. 출처: 직접 캡처, 선언은 `extra/dsv_captures.json`.*
+
+
+![그림 17. BIOVIA Discovery Studio Visualizer v25.1.0.24284로 연 `route1_step2_electrophile.sdf`의 입체배좌](../runs/imatinib/figures/trimmed_dsv_route1_step2_electrophile_C2.png){width=54%}
+
+*그림 17. BIOVIA Discovery Studio Visualizer v25.1.0.24284로 연 `route1_step2_electrophile.sdf`의 입체배좌. 경로 1 2단계 친전자체이고, 표시한 원자는 C2이며 SASA 6.7 Å², 상대 노출도 0.971이다. 표시 방식: 분자 전체를 CPK(공간채움)로 표시하고 원소별 색을 유지한 채, 반응점 탄소 C2만 자홍색으로 구분했다. 자홍색 C2가 2단계 SNAr에서 치환되는 탄소이고, 바로 옆 초록색이 이탈기 염소, 양옆 파란색이 피리미딘 고리 질소다. 8.3절 표의 SASA를 잰 파일과 같은 파일이므로 표의 숫자와 같은 구조다. 출처: 직접 캡처, 선언은 `extra/dsv_captures.json`.*
+
 원자료: 실행 결과물의 `accessibility.csv`
 
-> **[WRITE 28]** 위 표를 해설. 상대 노출도는 같은 작용기를 가진 기준 분자의 SASA로 나눈 값이고 0.90 이상이면 노출, 0.70 미만이면 가려짐으로 읽는다. 단일 입체배좌 하나만 본 결과라는 한계와, 이 지표가 무엇을 잡아내는지 확인한 대조군(아닐린, 2,6-다이메틸아닐린, 다이-tert-뷰틸 계열)의 결과를 함께 쓸 것. 대조군 수치는 references/accessibility_validation.json에 있다.  ← 이 줄 전체를 본문 문장으로 바꾼다. 줄을 남기지 않는다.
+> **[WRITE 28]** 위 표를 해설. 상대 노출도는 같은 작용기를 가진 기준 분자의 SASA로 나눈 값이고 0.90 이상이면 노출, 0.70 미만이면 가려짐으로 읽는다. 단일 입체배좌 하나만 본 결과라는 한계와, 이 지표가 무엇을 잡아내는지 확인한 대조군(아닐린, 2,6-다이메틸아닐린, 다이-tert-뷰틸 계열)의 결과를 함께 쓸 것. 대조군 수치는 references/accessibility_validation.json에 있다. 3D 뷰어 화면이 함께 실려 있으므로, 표의 상대 노출도와 그 화면에서 보이는 것이 어떻게 맞물리는지 한 문장을 더할 것. 화면의 구조는 표의 SASA를 잰 입체배좌와 같은 파일이다.  ← 이 줄 전체를 본문 문장으로 바꾼다. 줄을 남기지 않는다.
 
 
 ### 8.4 원자매핑으로 본 단계별 신뢰도
@@ -609,6 +619,8 @@
 | opencode 2.6.1 + solar-pro4 | — | 2026-12-17 17:27 | 실패 — 옛 뼈대. check_numbers 2건(자료 미표기 1, 반올림 1) |
 | opencode 2.6.1 + solar-pro4 | 2 | 2026-12-18 01:17 | 실패 — 자리 표시 주석 28개를 지우지 않음 |
 | opencode 2.6.1 + solar-pro4 | 3 | 2026-12-18 11:33 | 성공 — 한 줄 자리 표시 형식에서 1회에 전부 치환 |
+| opencode 2.6.1 + solar-pro4 | 4 | 2026-12-18 12:06 | 성공 — 자리는 전부 채웠으나 자리 밖 생성 줄 5곳을 고쳤고 주장 4곳이 결과와 반대였다 |
+| opencode 2.6.1 + solar-pro4 | 5 | 2026-12-18 13:52 | 성공 — 세 검사 통과, 다만 힌트의 금지 문구를 문장으로 옮긴 곳이 세 군데 남았다 |
 
 원자료: `docs/harness_runs.json`. 이 표는 이 보고서의 문장을 쓴 실행 직전까지의 기록이다. pi, feynman 등 다른 하네스는 돌리지 않았고 추측으로 채우지 않았다.
 
