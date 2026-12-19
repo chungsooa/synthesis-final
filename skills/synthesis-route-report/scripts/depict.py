@@ -98,27 +98,77 @@ def draw_grid(smiles_list: Iterable[str], path: str, legends: Iterable[str] | No
     return path
 
 
+# Pixels per bond.  Every scheme is drawn at this scale, so an atom label is
+# the same size in step 1 and step 2 however wide the reaction is -- a fixed
+# canvas made the wider step shrink until its labels smudged.
+BOND_PX = 26
+# Drawing-units -> pixels.  RDKit's standard bond length is 1.5 units.
+_UNITS_TO_PX = BOND_PX / 1.5
+
+
+def _reaction_extent(rxn) -> tuple[float, float]:
+    """Total width and max height of a reaction's molecules, in draw units."""
+    width = height = 0.0
+    mols = list(rxn.GetReactants()) + list(rxn.GetProducts())
+    for mol in mols:
+        conf = mol.GetConformer()
+        xs = [conf.GetAtomPosition(i).x for i in range(mol.GetNumAtoms())]
+        ys = [conf.GetAtomPosition(i).y for i in range(mol.GetNumAtoms())]
+        width += (max(xs) - min(xs)) if xs else 0.0
+        height = max(height, (max(ys) - min(ys)) if ys else 0.0)
+    # "+" between reactants, the arrow, and a margin either side.
+    width += 2.5 * (len(mols) - 1) + 3.0
+    return width, height + 2.0
+
+
+def _trim(path: str) -> None:
+    """Crop the white margin RDKit leaves around the drawing."""
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:  # pragma: no cover - Pillow ships with the env
+        return
+    img = Image.open(path).convert("RGB")
+    bg = Image.new("RGB", img.size, (255, 255, 255))
+    box = ImageChops.difference(img, bg).getbbox()
+    if not box:
+        return
+    pad = 10
+    box = (max(0, box[0] - pad), max(0, box[1] - pad),
+           min(img.width, box[2] + pad), min(img.height, box[3] + pad))
+    img.crop(box).save(path)
+
+
 def draw_reaction(reaction_smiles: str, path: str, above_arrow: str = "",
-                  below_arrow: str = "", size: tuple[int, int] = (1200, 380)) -> str:
-    """Draw one step as reactants -> product.
+                  below_arrow: str = "", size: tuple[int, int] | None = None) -> str:
+    """Draw one step as reactants -> product, at a fixed bond length.
 
     The condition text is drawn by RDKit's reaction renderer as the arrow
     annotation when it is short enough; longer text is returned to the caller to
     place in the figure caption instead, because RDKit clips it silently.
+
+    `size` overrides the computed canvas; leave it out.
     """
     rxn = AllChem.ReactionFromSmarts(reaction_smiles, useSmiles=True)
     if rxn is None:
         raise ValueError(f"unparseable reaction SMILES: {reaction_smiles!r}")
     for mol in list(rxn.GetReactants()) + list(rxn.GetProducts()):
         AllChem.Compute2DCoords(mol)
+    if size is None:
+        # Generous canvas: RDKit shrinks the drawing to fit, which would undo
+        # the fixed bond length.  The white margin is cropped afterwards.
+        w_units, h_units = _reaction_extent(rxn)
+        size = (int(w_units * _UNITS_TO_PX * 2.2) + 400,
+                int(h_units * _UNITS_TO_PX * 2.2) + 300)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     drawer = rdMolDraw2D.MolDraw2DCairo(*size)
     opts = drawer.drawOptions()
     opts.addStereoAnnotation = True
+    opts.fixedBondLength = BOND_PX
     drawer.DrawReaction(rxn)
     drawer.FinishDrawing()
     with open(path, "wb") as fh:
         fh.write(drawer.GetDrawingText())
+    _trim(path)
     return path
 
 

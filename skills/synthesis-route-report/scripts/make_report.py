@@ -112,6 +112,110 @@ def _literature_yield_table(route: dict[str, Any]) -> list[str]:
     return rows
 
 
+def _repo_root() -> str:
+    return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                         "..", "..", ".."))
+
+
+def _dsv_figures(run_dir: str) -> list[tuple[str, str]]:
+    """Screen captures of the section 8.3 conformers, taken in a 3D viewer.
+
+    `extras/accessibility_3d.py` writes one `.sdf` per reactive site, holding
+    the very conformer its SASA was measured on.  Opening that file in
+    Discovery Studio Visualizer and capturing the screen gives a picture of the
+    same structure the table argues from -- but only if the capture says which
+    file it came from.  So a capture is declared in `extra/dsv_captures.json`
+    with the `.sdf` it was taken from, and the caption is built here from that
+    declaration plus the measured row, never typed into the image's file name.
+    """
+    root = _repo_root()
+    decl = os.path.join(root, "extra", "dsv_captures.json")
+    if not os.path.exists(decl):
+        return []
+    try:
+        with open(decl, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return []
+    rows: list[dict[str, Any]] = []
+    acc = os.path.join(run_dir, "geometry", "accessibility.json")
+    if os.path.exists(acc):
+        try:
+            with open(acc, encoding="utf-8") as fh:
+                rows = json.load(fh).get("rows", [])
+        except (OSError, json.JSONDecodeError):
+            rows = []
+    out: list[tuple[str, str]] = []
+    for cap in data.get("captures", []):
+        img = cap.get("file")
+        if not img:
+            continue
+        img_path = img if os.path.isabs(img) else os.path.join(root, img)
+        if not os.path.exists(img_path):
+            continue
+        sdf = cap.get("sdf", "")
+        row = next((r for r in rows if r.get("sdf") == sdf), None)
+        bits = [
+            f"{cap.get('program', '3D 뷰어')}로 연 "
+            f"`{sdf}`의 입체배좌."
+        ]
+        if row:
+            bits.append(
+                f"경로 {row['route']} {row['step']}단계 {row['role']}이고, 표시한 "
+                f"원자는 {row['element']}{row['reactive_atom_index'] + 1}번, "
+                f"SASA {row['sasa_A2']} Å², 상대 노출도 "
+                f"{row['relative_accessibility']}다."
+            )
+        if cap.get("display"):
+            bits.append(f"표시 방식: {cap['display']}.")
+        if cap.get("note"):
+            bits.append(cap["note"])
+        bits.append(
+            "8.3절 표의 SASA를 잰 파일과 같은 파일이므로 표의 숫자와 같은 구조다. "
+            f"출처: {cap.get('source', '직접 캡처')}, 선언은 "
+            "`extra/dsv_captures.json`."
+        )
+        out.append((img_path, " ".join(bits)))
+    return out
+
+
+def _in_domain_check() -> list[str]:
+    """What the yield models do when the applicability gate lets them through.
+
+    Every step of every route in this report is outside the gate, so section 5
+    is a page of "예측하지 못함".  A reader has no way to tell, from that page
+    alone, whether the models were run at all.  This block shows the one
+    reaction the same checkpoint was run on *inside* the domain -- the 2x2 of
+    section 6.3 -- so the verdict reads as a measurement and not as an excuse.
+    The numbers are the file's own; nothing new is derived here.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "..", "references", "input_sensitivity.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        sens = json.load(fh)
+    best = next((g for g in sens.get("grid", [])
+                 if g.get("component_order") == "학습 형식"
+                 and g.get("pd_notation") == "원문 표기"), None)
+    if best is None:
+        return []
+    return [
+        "**적용범위 안에서는 같은 모델이 수율을 낸다**",
+        "",
+        "| 반응 | 적용범위 판정 | 실제 수율 | 같은 체크포인트의 예측 |",
+        "|---|---|---|---|",
+        f"| {sens['reaction']} | 적용범위 내 | "
+        f"{sens['measured_yield_percent']} % | {best['predicted_percent']} % |",
+        "",
+        f"체크포인트는 `{sens['checkpoint']}`로 아래 경로들에 쓴 것과 같고, 입력은 "
+        "학습 때와 같은 형식이다. 같은 모델을 이 보고서의 단계들에 돌린 결과가 "
+        "아래의 '예측하지 못함'이며, 판정 수치는 각 경로의 적용범위 표에 있다. "
+        "이 반응의 네 가지 입력 형식과 그 차이는 6.3절에 있다.",
+        "",
+    ]
+
+
 def _sensitivity_table() -> list[str]:
     """The measured effect of input spelling on the yield model.
 
@@ -216,16 +320,18 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     figures = figures or {}
     WIDTHS = {
         "engine_status": "94%",
-        "yield_vs_literature": "90%",
-        "applicability": "88%",
-        "temperature_vs_phase": "86%",
-        "model_benchmarks": "84%",
-        "parity": "84%",
-        "input_sensitivity": "86%",
-        "condition_agreement": "92%",
+        "yield_vs_literature": "64%",
+        "applicability": "68%",
+        "temperature_vs_phase": "66%",
+        "model_benchmarks": "58%",
+        "parity": "58%",
+        "input_sensitivity": "60%",
+        "condition_agreement": "80%",
+        "accessibility_controls": "62%",
+        "mopac_frontier": "70%",
     }
 
-    def figure(path: str, caption: str, width: str = "92%") -> None:
+    def figure(path: str, caption: str, width: str = "80%") -> None:
         fig[0] += 1
         # The alt text is the caption's first sentence.  Cutting mid-word left
         # figures labelled with a broken fragment, so a long one is cut at the
@@ -258,7 +364,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         item = figures.get(key)
         if not item or not item.get("path"):
             return False
-        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "92%"))
+        figure(item["path"], item.get("caption", key), width=WIDTHS.get(key, "80%"))
         return True
 
     a(f"# {results['name']} 합성 경로 예측 보고서")
@@ -423,13 +529,16 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                    f"경로 {route['rank']}의 역합성 트리. 목표 분자가 위, 전구체가 아래이며 "
                    "화살표 옆에 반응과 조건을 적었다. 수율은 모델이 값을 낸 단계에만 "
                    "적히고, 적용범위 밖인 단계는 '예측하지 못함'으로 표시된다",
-                   width="92%")
+                   # The measured route's tree is the report's main structure
+                   # figure and stays large; the two control routes are read
+                   # for shape, not for reading every condition off the page.
+                   width="88%" if route.get("measured") else "60%")
         a(f"**출발물질 {len(route['starting_materials'])}종**: "
           + ", ".join(f"`{x}`" for x in route["starting_materials"]))
         a("")
         if route["rank"] == 1 and route["figures"]["structures"].get("starting_materials"):
             figure(route["figures"]["structures"]["starting_materials"],
-                   f"경로 {route['rank']}의 출발물질", width="92%")
+                   f"경로 {route['rank']}의 출발물질", width="76%")
         if route.get("measured"):
             a("| 단계 | 반응 | 반응군 | 확장 정책 확률 | AiZynth 자체 분류 |")
             a("|---|---|---|---|---|")
@@ -462,12 +571,13 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                    "생기는지를 한 문단으로. 단계마다 한두 문장이면 된다."))
             a("")
             continue
+        scheme_widths = _scheme_widths(route)
         for i, st in enumerate(route["steps"]):
             a(f"#### 단계 {st['index']}: {st['template_name']}")
             a("")
             figure(route["figures"]["steps"][i]["path"],
                    f"경로 {route['rank']} 단계 {st['index']}. {st['template_name']}",
-                   width="92%")
+                   width=scheme_widths[i])
             a("- 반응물: " + ", ".join(species_name(r) for r in st["reactants"]))
             a(f"- 생성물: {species_name(st['product'])}")
             a(f"- 화학적 근거: {st['note']}")
@@ -592,6 +702,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     # ---------------------------------------------------------------- 5
     a("## 5. 산출율")
     a("")
+    for line in _in_domain_check():
+        a(line)
     for route in results["routes"]:
         a(f"### 5.{route['rank']} 경로 {route['rank']}")
         a("")
@@ -649,7 +761,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                 a("")
             a(slot("이 경로의 단계들이 왜 수율 모델의 적용범위 밖인지, 그래서 전체 수율을 "
                    "내지 않았다는 사실이 무엇을 뜻하는지 한 문단. 문헌 보고값이 있는 "
-                   "단계라도 출발물질이나 이탈기가 다르면 직접 비교할 수 없다는 점도 함께."))
+                   "단계라도 출발물질이나 이탈기가 다르면 직접 비교할 수 없다는 점도 함께. "
+                   "5절 첫 표의 적용범위 안 반응에서는 같은 체크포인트가 수율을 냈고 "
+                   "이 경로에서는 판정만 냈다는 대비를 한 문장으로 쓸 것."))
             a("")
         if not route.get("measured"):
             verdicts = []
@@ -786,8 +900,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
          os.path.join(run_dir, "episuite", "estimates.csv")),
         ("8.2 MOPAC 양자 계산",
          "위 표를 해설. pKa 판정 열의 뜻을 설명할 것: O–H 자리만 PM6로 계산하고 "
-         "N–H는 '계산 불가', 둘 다 없으면 '해당 없음'이다. MOPAC이 실행되지 않았다면 "
-         "입력만 만들어졌다는 사실을 분명히 쓰고, 수치 자리는 비워 둔 채로 해설한다.",
+         "N–H는 '계산 불가', 둘 다 없으면 '해당 없음'이다. "
+         + _mopac_hint(run_dir),
          os.path.join(run_dir, "mopac", "summary.csv")),
         ("8.3 3차원 구조와 반응물 접근성",
          "위 표를 해설. 상대 노출도는 같은 작용기를 가진 기준 분자의 SASA로 나눈 값이고 "
@@ -844,6 +958,9 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                  ("homo_ev", "HOMO (eV)"), ("lumo_ev", "LUMO (eV)"),
                  ("dipole_debye", "쌍극자 (D)"), ("pka_verdict", "pKa 판정")]):
                 a(line)
+            for line in _mopac_provenance(run_dir):
+                a(line)
+            evidence_figure("mopac_frontier")
         elif title.startswith("8.5"):
             for line in _harness_table():
                 a(line)
@@ -858,6 +975,12 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                  ("sasa_A2", "SASA (Å²)"), ("reference_sasa_A2", "기준 SASA (Å²)"),
                  ("relative_accessibility", "상대 노출도")], route="1"):
                 a(line)
+            # The section's one sentence of interpretation ("노출됨은 tert-뷰틸급
+            # 장애가 없다는 뜻") is a control-panel result, so the panel is shown
+            # rather than asserted.
+            evidence_figure("accessibility_controls")
+            for dsv_path, dsv_caption in _dsv_figures(run_dir):
+                figure(dsv_path, dsv_caption, width="72%")
         if artefact and os.path.exists(artefact):
             # The body names the file, not the path it happened to sit at in
             # this run: a reader opening the repository should not be sent to
@@ -1072,6 +1195,35 @@ def _structure_notes(target_name: str) -> list[str]:
     return []
 
 
+def _png_width(path: str) -> int | None:
+    try:
+        from PIL import Image
+    except ImportError:  # pragma: no cover
+        return None
+    try:
+        with Image.open(path) as img:
+            return img.width
+    except OSError:
+        return None
+
+
+def _scheme_widths(route: dict, cap: int = 86) -> list[str]:
+    """Display widths that give every step the same atom size.
+
+    The schemes are drawn at a fixed bond length, so a wider reaction makes a
+    wider image.  Printing them all at the same percentage would shrink the
+    wider one -- step 2's labels smudged that way.  Scaling each by its own
+    pixel width keeps the chemistry the same size on the page.
+    """
+    steps = route.get("figures", {}).get("steps", [])
+    widths = [_png_width(st["path"]) for st in steps]
+    widest = max((w for w in widths if w), default=None)
+    if not widest:
+        return [f"{cap}%"] * len(steps)
+    return [f"{max(40, round(cap * w / widest))}%" if w else f"{cap}%"
+            for w in widths]
+
+
 def _atom_mapping_table(run_dir: str) -> list[str]:
     """RXNMapper's atom map per step: confidence and which atoms changed bonds.
 
@@ -1254,6 +1406,58 @@ def _mopac_validation_table() -> list[str]:
                    f"{r['result_type']} | {r['method']} |")
     out += ["", f"판정 규칙: {v['rule']}", ""]
     return out
+
+
+def _mopac_hint(run_dir: str) -> str:
+    """What section 8.2's writer is asked for, depending on what MOPAC did.
+
+    Writing "MOPAC이 실행되지 않았다면 ..." into the hint made the writing model
+    reason about a case that did not happen; the branch belongs here, where the
+    output files say which case it is.
+    """
+    path = os.path.join(run_dir, "mopac", "summary.json")
+    done = 0
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                done = len([r for r in json.load(fh).get("rows", []) if r.get("ok")])
+        except (OSError, json.JSONDecodeError):
+            done = 0
+    if done:
+        return ("생성열과 HOMO·LUMO 간격에서 읽을 수 있는 것을 쓰고, 그림의 간격이 "
+                "가장 좁은 구조가 왜 그런지 한 문장. 값은 단일 구조 PM6 계산이고 "
+                "용매 효과가 들어 있지 않다는 한계도 함께. 한 문단.")
+    return ("이 실행에서는 입력 `.mop`만 만들어졌다는 사실과 그 뜻을 한 문단. "
+            "수치 자리는 비워 둔 채로 해설한다.")
+
+
+def _mopac_provenance(run_dir: str) -> list[str]:
+    """Where the section 8.2 numbers came from, and on which build.
+
+    The version is read out of MOPAC's own output by the runner, so the line
+    cannot drift from the numbers in the table above it.
+    """
+    path = os.path.join(run_dir, "mopac", "summary.json")
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, encoding="utf-8") as fh:
+            summary = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return []
+    rows = summary.get("rows", [])
+    done = [r for r in rows if r.get("ok")]
+    if not done:
+        return []
+    version = summary.get("mopac_version")
+    version_text = f"MOPAC v{version}" if isinstance(version, str) else "MOPAC"
+    return [
+        f"위 {len(done)}종은 이 보고서를 만든 실행에서 {version_text}로 직접 계산했다. "
+        f"키워드는 `{summary.get('keywords', '')}`이고, 입력 구조는 RDKit "
+        "ETKDGv3(고정 시드) + MMFF 최적화 결과다. 원본 `.mop`·`.out`·`.arc`는 "
+        "실행 결과물의 `mopac/`에 그대로 두었다.",
+        "",
+    ]
 
 
 def _benchmark_table(models_dir: str | None) -> list[str]:

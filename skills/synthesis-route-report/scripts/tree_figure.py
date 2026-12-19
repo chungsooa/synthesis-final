@@ -25,7 +25,9 @@ RDLogger.DisableLog("rdApp.*")
 
 MOL_W, MOL_H = 300, 230
 H_GAP = 34
-V_GAP = 120
+# Room for the condition text, which is now set at print-readable size and
+# can run to three lines.
+V_GAP = 210
 MARGIN = 40
 LABEL_COLOUR = (25, 25, 25)
 ARROW_COLOUR = (70, 70, 70)
@@ -158,14 +160,18 @@ def draw_tree(route: dict[str, Any], path: str, labels: list[str] | None = None,
 
     canvas = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(canvas)
-    f_label = _font(15)
-    f_small = _font(13)
-    f_title = _font(22)
+    # The tree is printed at about 55 % of its pixel width, so 15 px text came
+    # out smaller than the body type.  These sizes read at print scale.
+    f_label = _font(21)
+    f_small = _font(19)
+    f_title = _font(27)
+    line_step = 26
 
     if title:
         draw.text((MARGIN, MARGIN // 2), title, font=f_title, fill=LABEL_COLOUR)
 
     # edges first, so the molecule tiles sit on top of them
+    labels: list[tuple[Node, int, int, int]] = []
     for node in nodes:
         if not node.children:
             continue
@@ -183,18 +189,7 @@ def draw_tree(route: dict[str, Any], path: str, labels: list[str] | None = None,
                 fill=ARROW_COLOUR,
             )
         if node.label:
-            box_left = max(MARGIN, min(xs) - 10)
-            box_width = max(240, max(xs) - min(xs))
-            lines = _wrap(node.label, f_label, box_width)
-            text_y = bar_y - 10 - len(lines) * 18
-            text_w = max(int(f_label.getlength(line)) for line in lines)
-            # the parent's connector passes through here, so clear the strip first
-            draw.rectangle(
-                [box_left - 6, text_y - 4, box_left + text_w + 6, text_y + len(lines) * 18 + 2],
-                fill="white",
-            )
-            for i, line in enumerate(lines):
-                draw.text((box_left, text_y + i * 18), line, font=f_label, fill=LABEL_COLOUR)
+            labels.append((node, bar_y, min(xs), max(xs)))
 
     for node in nodes:
         tile = _mol_image(node.smiles, highlight=not node.children)
@@ -204,8 +199,25 @@ def draw_tree(route: dict[str, Any], path: str, labels: list[str] | None = None,
             outline=(205, 205, 205), width=1,
         )
         if not node.children:
-            draw.text((node.x + 6, node.y + MOL_H - 20), "출발물질",
+            draw.text((node.x + 6, node.y + MOL_H - 26), "출발물질",
                       font=f_small, fill=STOCK_COLOUR)
+
+    # Condition text last: the tiles are opaque, so a label drawn before them
+    # disappeared under the molecule above it.
+    for node, bar_y, x_min, x_max in labels:
+        box_left = max(MARGIN, x_min - 10)
+        box_width = max(240, x_max - x_min)
+        lines = _wrap(node.label, f_label, box_width)
+        text_y = bar_y - 12 - len(lines) * line_step
+        text_w = max(int(f_label.getlength(line)) for line in lines)
+        draw.rectangle(
+            [box_left - 6, text_y - 5, box_left + text_w + 6,
+             text_y + len(lines) * line_step + 3],
+            fill="white",
+        )
+        for i, line in enumerate(lines):
+            draw.text((box_left, text_y + i * line_step), line,
+                      font=f_label, fill=LABEL_COLOUR)
 
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     canvas.save(path)

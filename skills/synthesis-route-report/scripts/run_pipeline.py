@@ -200,7 +200,7 @@ def _short_conditions(rec: dict[str, Any]) -> str:
         return "no curated conditions"
     c = rec["conditions"][0]
     bits = [b for b in (c["reagent"], c["catalyst"], c["base"], c["solvent"]) if b and b != "-"]
-    return f"{', '.join(bits)}, {c['temperature_c']} C, {c['time_h']} h"
+    return f"{', '.join(bits)}, {c['temperature_c']} °C, {c['time_h']} h"
 
 
 def _step_yield_label(estimate: dict[str, Any]) -> str:
@@ -268,7 +268,7 @@ def _measured_route(root: str, outdir: str, name: str,
 
     rdir = os.path.join(outdir, "route_measured")
     short = [
-        (c["askcos"]["rows"][0]["solvent"] + f", {c['askcos']['rows'][0]['temperature_c']} C"
+        (c["askcos"]["rows"][0]["solvent"] + f", {c['askcos']['rows'][0]['temperature_c']} °C"
          if c["askcos"]["rows"] else "조건 미출력")
         for c in conditions
     ]
@@ -400,7 +400,10 @@ def run(smiles: str, name: str, outdir: str, max_depth: int, max_routes: int,
         ]
         try:
             tree_figure.draw_tree(route, tree_path, tree_labels,
-                                  title=f"{name} 역합성 트리 (경로 {ri + 1})")
+                                  # rank, not loop index: with the measured
+                                  # route taking rank 1, the control routes
+                                  # start at 2 and the title said 1.
+                                  title=f"{name} 역합성 트리 (경로 {ri + 1 + offset})")
             figures["tree"] = tree_path
         except Exception as exc:  # noqa: BLE001
             say(f"  route {ri + 1 + offset}: tree figure failed: {type(exc).__name__}: {exc}")

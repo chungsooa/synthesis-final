@@ -1,4 +1,4 @@
-route3 step4 친전자체
+route1 step2 친전자체
      RDKit          3D
 
  19 20  0  0  0  0  0  0  0  0999 V2000
@@ -42,7 +42,31 @@ route3 step4 친전자체
  10 18  1  0
  12 19  1  0
 M  END
+>  <SASA>  (1) 
+193.44017597540198
+
 >  <reactive_atom_index>  (1) 
 1
+
+>  <reactive_atom_number_1based>  (1) 
+2
+
+>  <reactive_atom_element>  (1) 
+C
+
+>  <reactive_atom_label>  (1) 
+C2
+
+>  <role>  (1) 
+친전자체
+
+>  <sasa_A2>  (1) 
+6.7
+
+>  <relative_accessibility>  (1) 
+0.971
+
+>  <conformer_method>  (1) 
+ETKDGv3 randomSeed=0xBEEF + MMFF (lowest of 8)
 
 $$$$

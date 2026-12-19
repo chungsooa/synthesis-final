@@ -754,6 +754,143 @@ def input_sensitivity(sens: dict, out: Path) -> dict:
     }
 
 
+def _species_label(smiles: str | None, fallback: str) -> str:
+    """A readable name for a SMILES, from the same file the report uses."""
+    if not smiles:
+        return fallback
+    path = (Path(__file__).resolve().parent.parent / "references"
+            / "species_names.json")
+    if not path.exists():
+        return fallback
+    try:
+        names = json.loads(path.read_text(encoding="utf-8")).get("names", {})
+    except (OSError, json.JSONDecodeError):
+        return fallback
+    return names.get(smiles, fallback)
+
+
+def mopac_frontier(summary: dict, out: Path) -> dict | None:
+    """PM6 frontier orbitals of the target and the starting materials.
+
+    Section 8.2's table carries four numbers per structure and a reader cannot
+    see the pattern in it.  One axis, electron volts, two marks per structure
+    (HOMO and LUMO) joined by the gap: the picture says which starting material
+    is the electron-poor one, which is the chemistry the SNAr step turns on.
+    """
+    rows = [r for r in summary.get("rows", [])
+            if r.get("homo_ev") is not None and r.get("lumo_ev") is not None]
+    if len(rows) < 2:
+        return None
+    rows.sort(key=lambda r: r["lumo_ev"] - r["homo_ev"])
+    labels = [_species_label(r.get("smiles"), r.get("name", "")) for r in rows]
+    labels = [lab if len(lab) <= 22 else lab[:21] + "…" for lab in labels]
+    homo = [r["homo_ev"] for r in rows]
+    lumo = [r["lumo_ev"] for r in rows]
+    y = list(range(len(rows)))
+
+    fig, ax = plt.subplots(figsize=(9.6, 0.62 * len(rows) + 2.4))
+    for i, (h, l) in enumerate(zip(homo, lumo)):
+        ax.plot([h, l], [i, i], color=GRID, linewidth=3, zorder=1,
+                solid_capstyle="round")
+        ax.annotate(f"{l - h:.2f} eV", ((h + l) / 2, i), textcoords="offset points",
+                    xytext=(0, 9), ha="center", fontsize=9.4, color=INK2)
+    ax.scatter(homo, y, s=90, color=BLUE, zorder=3, edgecolor=SURFACE,
+               linewidth=2, label="HOMO")
+    ax.scatter(lumo, y, s=90, color=ORANGE, zorder=3, edgecolor=SURFACE,
+               linewidth=2, label="LUMO")
+    for i, (h, l) in enumerate(zip(homo, lumo)):
+        ax.annotate(f"{h:.2f}", (h, i), textcoords="offset points", xytext=(-8, -4),
+                    ha="right", fontsize=9.4, color=INK)
+        ax.annotate(f"{l:.2f}", (l, i), textcoords="offset points", xytext=(8, -4),
+                    ha="left", fontsize=9.4, color=INK)
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=9.8)
+    ax.set_xlabel("궤도 에너지 (eV)")
+    ax.set_xlim(min(homo) - 1.8, max(lumo) + 1.8)
+    ax.set_ylim(-0.8, len(rows) - 0.2)
+    ax.xaxis.grid(True, color=GRID, linewidth=1)
+    ax.set_axisbelow(True)
+    _style(ax)
+    ax.legend(frameon=False, loc="lower right", fontsize=9.6)
+    version = summary.get("mopac_version")
+    ax.set_title(f"PM6 프런티어 궤도 — 간격이 가장 좁은 것은 "
+                 f"{labels[0]} ({lumo[0] - homo[0]:.2f} eV)",
+                 fontsize=12, color=INK, loc="left", pad=16)
+    narrowest = rows[0]
+    path = _save(fig, out)
+    return {
+        "path": path,
+        "caption": (
+            f"MOPAC{' v' + version if version else ''} PM6로 계산한 HOMO·LUMO와 그 "
+            "간격. 목표 분자와 세 경로의 출발물질을 같은 키워드"
+            f"(`{summary.get('keywords', '')}`)로 계산했다. 간격이 가장 좁은 것은 "
+            f"{_species_label(narrowest.get('smiles'), narrowest.get('name', ''))}"
+            f"({narrowest['lumo_ev'] - narrowest['homo_ev']:.2f} eV)다. "
+            "값은 단일 구조의 PM6 계산이며 용매 효과를 넣지 않았다. "
+            "출처: 실행 결과물의 `mopac/summary.json`."
+        ),
+    }
+
+
+def accessibility_controls(panel: dict, out: Path) -> dict | None:
+    """What the relative-accessibility index can and cannot see.
+
+    Section 8.3 reports two exposed sites and a sentence saying the index only
+    catches very large hindrance.  The sentence is the control panel's result,
+    so the panel itself is the figure: aniline at 1.000, ortho methyl and
+    isopropyl barely moving, di-tert-butyl falling off the cliff.
+    """
+    rows = [r for r in panel.get("panel", [])
+            if r.get("relative_accessibility") is not None]
+    if len(rows) < 2:
+        return None
+    th = panel.get("thresholds", {})
+    exposed = th.get("exposed_at_or_above", 0.9)
+    buried = th.get("buried_below", 0.7)
+    labels = [(r["molecule"].replace("아닐린", "\n아닐린").strip()
+               if r["molecule"] != "아닐린" else r["molecule"]) for r in rows]
+    values = [r["relative_accessibility"] for r in rows]
+    colours = [GOOD if v >= exposed else (CRITICAL if v < buried else WARNING)
+               for v in values]
+
+    fig, ax = plt.subplots(figsize=(9.0, 4.6))
+    ax.bar(range(len(values)), values, width=0.5, color=colours,
+           edgecolor=SURFACE, linewidth=2)
+    for i, v in enumerate(values):
+        ax.text(i, v + 0.02, f"{v:.3f}", ha="center", va="bottom",
+                fontsize=11, color=INK, fontweight="bold")
+    ax.axhline(exposed, color=INK2, linewidth=1.6, linestyle=(0, (5, 3)))
+    ax.axhline(buried, color=INK2, linewidth=1.6, linestyle=(0, (5, 3)))
+    ax.text(len(values) - 0.42, exposed, f" 노출 기준 {exposed}", fontsize=9.4,
+            color=INK2, va="center")
+    ax.text(len(values) - 0.42, buried, f" 가려짐 기준 {buried}", fontsize=9.4,
+            color=INK2, va="center")
+    ax.set_xticks(list(range(len(values))))
+    ax.set_xticklabels(labels, fontsize=9.6)
+    ax.set_xlim(-0.6, len(values) + 0.6)
+    ax.set_ylim(0, 1.25)
+    ax.set_ylabel("상대 노출도 (아닐린 = 1.000)")
+    ax.yaxis.grid(True, color=GRID, linewidth=1)
+    ax.set_axisbelow(True)
+    _style(ax)
+    ax.set_title("ortho 치환기를 키워도 지표는 tert-뷰틸에서야 움직인다",
+                 fontsize=12, color=INK, loc="left", pad=16)
+    path = _save(fig, out)
+    smallest = min(rows, key=lambda r: r["relative_accessibility"])
+    return {
+        "path": path,
+        "caption": (
+            "상대 노출도 지표의 대조군. 아닐린을 기준(1.000)으로 ortho 치환기를 "
+            "키우며 같은 방법으로 계산했다. 메틸과 아이소프로필에서는 값이 거의 "
+            f"움직이지 않고 {smallest['molecule']}에서야 "
+            f"{smallest['relative_accessibility']:.3f}로 떨어진다. 그러므로 8.3절의 "
+            "'노출됨'은 '입체적으로 전혀 문제가 없다'가 아니라 'tert-뷰틸급 장애는 "
+            "없다'로 읽어야 한다. 출처: references/accessibility_validation.json "
+            "(ETKDGv3 고정 시드 + MMFF, 단일 입체배좌, rdFreeSASA)."
+        ),
+    }
+
+
 def condition_agreement(results: dict, out: Path, route_rank: int = 1) -> dict | None:
     """Where the two condition models agree and where they do not.
 
@@ -854,20 +991,24 @@ def condition_agreement(results: dict, out: Path, route_rank: int = 1) -> dict |
                 ax.plot([3.0, 7.0], [yl, yr], color=AQUA, linewidth=2,
                         alpha=0.55, zorder=1)
         top_shared = sorted(set(_parts(left[0])) & set(_parts(right[0])))
-        if shared_all:
-            ax.text(5.0, 3.18, "겹치는 성분: " + " · ".join(sorted(shared_all)),
-                    fontsize=9, color=AQUA, ha="center", fontweight="bold")
-        else:
-            ax.text(5.0, 3.18, "겹치는 성분 없음", fontsize=9, color=INK2,
-                    ha="center")
-        if not top_shared:
-            disagree.append(f"단계 {st['index']}")
-            # Below the chips, not across them: at step 1 the links cross the
-            # middle of the panel and this note landed on top of them.
-            ax.text(5.0, 0.62, "1순위끼리 겹치는 성분 없음", fontsize=9.5,
-                    color=CRITICAL, ha="center", va="center", fontweight="bold")
-        else:
+        # One heading, not two.  It used to say "겹치는 성분: 메탄올" over every
+        # rank while a red line underneath said the 1순위 shared nothing: the
+        # same panel made two claims.  Now the heading says which ranks share.
+        lower_only = sorted(shared_all - set(top_shared))
+        if top_shared:
+            head, colour = ("1순위끼리 겹치는 성분: " + " · ".join(top_shared)
+                            + (f" (2·3순위에서 더 겹침: {' · '.join(lower_only)})"
+                               if lower_only else ""), AQUA)
             agree_note.append(f"단계 {st['index']}: " + " · ".join(top_shared))
+        elif lower_only:
+            head, colour = ("1순위끼리는 겹치는 성분 없음 — 2·3순위에서만 겹침: "
+                            + " · ".join(lower_only), CRITICAL)
+            disagree.append(f"단계 {st['index']}")
+        else:
+            head, colour = ("1순위부터 3순위까지 겹치는 성분 없음", CRITICAL)
+            disagree.append(f"단계 {st['index']}")
+        ax.text(5.0, 3.18, head, fontsize=9, color=colour, ha="center",
+                fontweight="bold")
 
     fig.subplots_adjust(hspace=0.16)
     path = _save(fig, out)
@@ -904,8 +1045,9 @@ def condition_agreement(results: dict, out: Path, route_rank: int = 1) -> dict |
         "path": path,
         "caption": (
             f"경로 {route_rank}의 단계별 조건 추천 비교. 왼쪽 ASKCOS "
-            "context_recommender, 오른쪽 Parrot, 각각 상위 3건이고 선은 두 "
-            "모형이 공유하는 성분을 잇는다. " + " ".join(verdict) +
+            "context_recommender, 오른쪽 Parrot, 각각 상위 3건이고 선은 순위에 "
+            "상관없이 두 모형이 공유하는 성분을 잇는다. 각 단계의 머리말은 "
+            "1순위끼리 겹치는지를 따로 말한다. " + " ".join(verdict) +
             " 학습 자료가 다르기 때문이다(ASKCOS는 Reaxys 계열, Parrot은 "
             "USPTO). 어느 쪽이 맞는지는 이 그림이 말하지 못하므로 한쪽으로 "
             "합치지 않고 둘 다 싣는다."
@@ -917,7 +1059,8 @@ def condition_agreement(results: dict, out: Path, route_rank: int = 1) -> dict |
 def render_all(results: dict, lit: dict, out_dir: Path,
                episuite: list | None = None, route_rank: int = 1,
                models_dir: Path | None = None,
-               sensitivity: dict | None = None) -> dict:
+               sensitivity: dict | None = None,
+               mopac: dict | None = None) -> dict:
     figs: dict[str, dict] = {}
     figs["engine_status"] = engine_status(results, out_dir / "engine_status.png")
     y = yield_vs_literature(results, lit, out_dir / f"yield_vs_literature_route{route_rank}.png",
@@ -946,11 +1089,28 @@ def render_all(results: dict, lit: dict, out_dir: Path,
         sen = input_sensitivity(sensitivity, out_dir / "input_sensitivity.png")
         if sen:
             figs["input_sensitivity"] = sen
+    if mopac:
+        mf = mopac_frontier(mopac, out_dir / "mopac_frontier.png")
+        if mf:
+            figs["mopac_frontier"] = mf
+    acc_panel = _default_accessibility()
+    if acc_panel:
+        acc = accessibility_controls(acc_panel, out_dir / "accessibility_controls.png")
+        if acc:
+            figs["accessibility_controls"] = acc
     return figs
 
 
 def _default_lit() -> dict:
     here = Path(__file__).resolve().parent.parent / "references" / "literature_yields.json"
+    return json.loads(here.read_text(encoding="utf-8"))
+
+
+def _default_accessibility() -> dict | None:
+    here = (Path(__file__).resolve().parent.parent / "references"
+            / "accessibility_validation.json")
+    if not here.exists():
+        return None
     return json.loads(here.read_text(encoding="utf-8"))
 
 
@@ -972,6 +1132,7 @@ def main() -> int:
     p.add_argument("--models", help="directory holding the trained yield models")
     p.add_argument("--sensitivity",
                    help="override references/input_sensitivity.json")
+    p.add_argument("--mopac", help="mopac/summary.json from the extras step")
     p.add_argument("--self-check", action="store_true")
     args = p.parse_args()
 
@@ -1001,8 +1162,13 @@ def main() -> int:
         models_dir = guess if guess.is_dir() else None
     sens = (json.loads(Path(args.sensitivity).read_text(encoding="utf-8"))
             if args.sensitivity else _default_sensitivity())
+    mopac = None
+    if args.mopac and Path(args.mopac).exists():
+        mopac = json.loads(Path(args.mopac).read_text(encoding="utf-8"))
+    elif args.mopac:
+        print(f"WARNING: {args.mopac} not found; section 8.2 gets no figure")
     figs = render_all(results, lit, Path(args.out), episuite, args.route, models_dir,
-                      sensitivity=sens)
+                      sensitivity=sens, mopac=mopac)
     manifest = Path(args.out) / "figures.json"
     manifest.write_text(json.dumps(figs, ensure_ascii=False, indent=2), encoding="utf-8")
     for key, fig in figs.items():

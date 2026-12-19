@@ -91,12 +91,15 @@ python3 -W ignore $S/run_pipeline.py \
   --measured imatinib      # ← 집 노트북에서 실제로 돌린 출력. 이게 경로 1이 된다
 python3 -W ignore $S/extras/episuite_estimate.py  --results $R/results.json --out $R/episuite \
   --episuite-lookup extra/episuite_lookup.json   # 값이 적힌 행만 EPI Suite 조회값을 쓴다
+MOPAC_EXE=$(which mopac) \
 python3 -W ignore $S/extras/mopac_runner.py       --results $R/results.json --out $R/mopac
+# conda install -c conda-forge mopac 으로 넣는다. 없으면 .mop 입력만 만들어진다
 python3 -W ignore $S/extras/accessibility_3d.py   --results $R/results.json --out $R/geometry
 python3 -W ignore $S/extras/atom_mapping.py       --results $R/results.json --out $R/mapping
 # RXNMapper 미설치면 '미실행'으로 기록되고 8.4절이 그 사실을 적는다
 python3 -W ignore $S/figures.py --results $R/results.json \
-  --episuite $R/episuite/estimates.json --models models --out $R/figures
+  --episuite $R/episuite/estimates.json --mopac $R/mopac/summary.json \
+  --models models --out $R/figures
 python3 -W ignore $S/make_report.py --results $R/results.json \
   --figures $R/figures/figures.json --models models \
   --out report/imatinib-보고서.scaffold.md
@@ -104,6 +107,9 @@ python3 -W ignore $S/make_report.py --results $R/results.json \
 python3 $S/check_numbers.py --report report/imatinib-보고서.md \
   --results $R/results.json --models models --scaffold report/imatinib-보고서.scaffold.md
 ```
+
+재현에 ASKCOS·AiZynthFinder·Parrot 서버는 필요 없다. `--measured imatinib`이
+저장소의 `imatinib/`에 든 실제 실행 출력을 읽기 때문이다. 자세한 것은 SKILL.md 2.1절.
 
 ## docx로 바꾸기
 

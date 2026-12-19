@@ -17,10 +17,10 @@
     "stereocentres": 0,
     "inchikey": "KTUFNOKKBVMGRW-UHFFFAOYSA-N"
   },
-  "generated_at": "2026-12-17T01:12:27Z",
+  "generated_at": "2026-12-19T19:46:37Z",
   "environment": {
     "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39"
   },
   "engines": [
     {
@@ -70,8 +70,8 @@
     "engine": "offline-template-planner",
     "stock_model": "surrogate-heuristic",
     "n_templates": 48,
-    "max_depth": 7,
-    "expansions": 6408,
+    "max_depth": 6,
+    "expansions": 3171,
     "search_exhausted": true,
     "solved": true
   },
@@ -493,11 +493,11 @@
         "steps": [
           {
             "path": "runs/imatinib/route_measured/schemes/step_01.png",
-            "caption": "Step 1: 에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드) - 메탄올, 48.0 C - predicted yield 예측하지 못함"
+            "caption": "Step 1: 에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드) - 메탄올, 48.0 °C - predicted yield 예측하지 못함"
           },
           {
             "path": "runs/imatinib/route_measured/schemes/step_02.png",
-            "caption": "Step 2: 방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘) - 2-프로판올, 80.0 C - predicted yield 예측하지 못함"
+            "caption": "Step 2: 방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘) - 2-프로판올, 80.0 °C - predicted yield 예측하지 못함"
           }
         ],
         "structures": {
@@ -865,15 +865,15 @@
         "steps": [
           {
             "path": "runs/imatinib/route_2/schemes/step_01.png",
-            "caption": "Step 1: N-alkylation (amine + alkyl halide) - alkyl halide (1.1 eq), K2CO3 (2 eq), MeCN or DMF, 50-80 C, 4-16 h - predicted yield 예측하지 못함"
+            "caption": "Step 1: N-alkylation (amine + alkyl halide) - alkyl halide (1.1 eq), K2CO3 (2 eq), MeCN or DMF, 50-80 °C, 4-16 h - predicted yield 예측하지 못함"
           },
           {
             "path": "runs/imatinib/route_2/schemes/step_02.png",
-            "caption": "Step 2: Amide coupling (acid + amine) - HATU (1.1 eq), DIPEA (3 eq), DIPEA, DMF, 20-25 C, 2-16 h - predicted yield 예측하지 못함"
+            "caption": "Step 2: Amide coupling (acid + amine) - HATU (1.1 eq), DIPEA (3 eq), DIPEA, DMF, 20-25 °C, 2-16 h - predicted yield 예측하지 못함"
           },
           {
             "path": "runs/imatinib/route_2/schemes/step_03.png",
-            "caption": "Step 3: SNAr on chloropyrimidine / chloroazine - DIPEA (2 eq), n-BuOH or i-PrOH, 80-110 C, 4-24 h - predicted yield 예측하지 못함"
+            "caption": "Step 3: SNAr on chloropyrimidine / chloroazine - DIPEA (2 eq), n-BuOH or i-PrOH, 80-110 °C, 4-24 h - predicted yield 예측하지 못함"
           }
         ],
         "structures": {
@@ -1345,19 +1345,19 @@
         "steps": [
           {
             "path": "runs/imatinib/route_3/schemes/step_01.png",
-            "caption": "Step 1: N-alkylation (amine + alkyl halide) - alkyl halide (1.1 eq), K2CO3 (2 eq), MeCN or DMF, 50-80 C, 4-16 h - predicted yield 예측하지 못함"
+            "caption": "Step 1: N-alkylation (amine + alkyl halide) - alkyl halide (1.1 eq), K2CO3 (2 eq), MeCN or DMF, 50-80 °C, 4-16 h - predicted yield 예측하지 못함"
           },
           {
             "path": "runs/imatinib/route_3/schemes/step_02.png",
-            "caption": "Step 2: Amide coupling (acid + amine) - HATU (1.1 eq), DIPEA (3 eq), DIPEA, DMF, 20-25 C, 2-16 h - predicted yield 예측하지 못함"
+            "caption": "Step 2: Amide coupling (acid + amine) - HATU (1.1 eq), DIPEA (3 eq), DIPEA, DMF, 20-25 °C, 2-16 h - predicted yield 예측하지 못함"
           },
           {
             "path": "runs/imatinib/route_3/schemes/step_03.png",
-            "caption": "Step 3: Boc deprotection (retro: install Boc) - TFA (20-50% v/v), DCM, 0 to 25 C, 0.5-3 h - predicted yield 예측하지 못함"
+            "caption": "Step 3: Boc deprotection (retro: install Boc) - TFA (20-50% v/v), DCM, 0 to 25 °C, 0.5-3 h - predicted yield 예측하지 못함"
           },
           {
             "path": "runs/imatinib/route_3/schemes/step_04.png",
-            "caption": "Step 4: SNAr on chloropyrimidine / chloroazine - DIPEA (2 eq), n-BuOH or i-PrOH, 80-110 C, 4-24 h - predicted yield 예측하지 못함"
+            "caption": "Step 4: SNAr on chloropyrimidine / chloroazine - DIPEA (2 eq), n-BuOH or i-PrOH, 80-110 °C, 4-24 h - predicted yield 예측하지 못함"
           }
         ],
         "structures": {
@@ -1385,5 +1385,5 @@
       }
     }
   ],
-  "runtime_seconds": 42.6
+  "runtime_seconds": 47.2
 }

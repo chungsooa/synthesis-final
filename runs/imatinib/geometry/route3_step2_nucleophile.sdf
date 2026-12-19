@@ -71,7 +71,31 @@ route3 step2 친핵체
  16 33  1  0
  16 34  1  0
 M  END
+>  <SASA>  (1) 
+316.33059386433268
+
 >  <reactive_atom_index>  (1) 
 5
+
+>  <reactive_atom_number_1based>  (1) 
+6
+
+>  <reactive_atom_element>  (1) 
+N
+
+>  <reactive_atom_label>  (1) 
+N6
+
+>  <role>  (1) 
+친핵체
+
+>  <sasa_A2>  (1) 
+4.71
+
+>  <relative_accessibility>  (1) 
+0.953
+
+>  <conformer_method>  (1) 
+ETKDGv3 randomSeed=0xBEEF + MMFF (lowest of 8)
 
 $$$$

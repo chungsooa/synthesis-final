@@ -1,5 +1,6 @@
 {
-  "mopac_executable": null,
+  "mopac_executable": "/opt/mopac/bin/mopac",
+  "mopac_version": "23.2.5",
   "keywords": "PM6 EF PRECISE GNORM=0.1 CHARGE={charge} SINGLET",
   "pka_rule": "O–H만 계산. N–H는 '계산 불가'. 둘 다 없으면 '해당 없음'.",
   "rows": [
@@ -15,9 +16,18 @@
         "verdict": "계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다",
         "rule": "pKa는 O–H 자리에 대해서만 계산한다. N–H 자리는 '계산 불가'로 보고한다."
       },
-      "mop": "runs/imatinib/mopac/____.mop",
-      "sdf": "runs/imatinib/mopac/____.sdf",
-      "status": "입력만 생성 (MOPAC 미설치)"
+      "mop": "runs/imatinib/mopac/target.mop",
+      "sdf": "runs/imatinib/mopac/target.sdf",
+      "ok": true,
+      "heat_of_formation_kcal": 85.15559,
+      "homo_ev": -8.451,
+      "lumo_ev": -0.711,
+      "dipole_debye": 6.44,
+      "mopac_version": "23.2.5",
+      "error": null,
+      "returncode": 0,
+      "out_file": "runs/imatinib/mopac/target.out",
+      "status": "완료"
     },
     {
       "name": "route1_sm1",
@@ -30,7 +40,16 @@
       },
       "mop": "runs/imatinib/mopac/route1_sm1.mop",
       "sdf": "runs/imatinib/mopac/route1_sm1.sdf",
-      "status": "입력만 생성 (MOPAC 미설치)"
+      "ok": true,
+      "heat_of_formation_kcal": -59.04889,
+      "homo_ev": -8.583,
+      "lumo_ev": -0.531,
+      "dipole_debye": 2.058,
+      "mopac_version": "23.2.5",
+      "error": null,
+      "returncode": 0,
+      "out_file": "runs/imatinib/mopac/route1_sm1.out",
+      "status": "완료"
     },
     {
       "name": "route1_sm2",
@@ -46,7 +65,16 @@
       },
       "mop": "runs/imatinib/mopac/route1_sm2.mop",
       "sdf": "runs/imatinib/mopac/route1_sm2.sdf",
-      "status": "입력만 생성 (MOPAC 미설치)"
+      "ok": true,
+      "heat_of_formation_kcal": 10.02122,
+      "homo_ev": -7.989,
+      "lumo_ev": 0.652,
+      "dipole_debye": 2.708,
+      "mopac_version": "23.2.5",
+      "error": null,
+      "returncode": 0,
+      "out_file": "runs/imatinib/mopac/route1_sm2.out",
+      "status": "완료"
     },
     {
       "name": "route1_sm3",
@@ -59,7 +87,16 @@
       },
       "mop": "runs/imatinib/mopac/route1_sm3.mop",
       "sdf": "runs/imatinib/mopac/route1_sm3.sdf",
-      "status": "입력만 생성 (MOPAC 미설치)"
+      "ok": true,
+      "heat_of_formation_kcal": 75.70444,
+      "homo_ev": -10.109,
+      "lumo_ev": -1.444,
+      "dipole_debye": 4.855,
+      "mopac_version": "23.2.5",
+      "error": null,
+      "returncode": 0,
+      "out_file": "runs/imatinib/mopac/route1_sm3.out",
+      "status": "완료"
     },
     {
       "name": "route2_sm1",
@@ -74,7 +111,16 @@
       },
       "mop": "runs/imatinib/mopac/route2_sm1.mop",
       "sdf": "runs/imatinib/mopac/route2_sm1.sdf",
-      "status": "입력만 생성 (MOPAC 미설치)"
+      "ok": true,
+      "heat_of_formation_kcal": -0.13904,
+      "homo_ev": -8.744,
+      "lumo_ev": 2.618,
+      "dipole_debye": 2.747,
+      "mopac_version": "23.2.5",
+      "error": null,
+      "returncode": 0,
+      "out_file": "runs/imatinib/mopac/route2_sm1.out",
+      "status": "완료"
     },
     {
       "name": "route2_sm4",
@@ -89,7 +135,16 @@
       },
       "mop": "runs/imatinib/mopac/route2_sm4.mop",
       "sdf": "runs/imatinib/mopac/route2_sm4.sdf",
-      "status": "입력만 생성 (MOPAC 미설치)"
+      "ok": true,
+      "heat_of_formation_kcal": -69.48654,
+      "homo_ev": -10.131,
+      "lumo_ev": -1.232,
+      "dipole_debye": 2.613,
+      "mopac_version": "23.2.5",
+      "error": null,
+      "returncode": 0,
+      "out_file": "runs/imatinib/mopac/route2_sm4.out",
+      "status": "완료"
     },
     {
       "name": "route3_sm2",
@@ -105,7 +160,16 @@
       },
       "mop": "runs/imatinib/mopac/route3_sm2.mop",
       "sdf": "runs/imatinib/mopac/route3_sm2.sdf",
-      "status": "입력만 생성 (MOPAC 미설치)"
+      "ok": true,
+      "heat_of_formation_kcal": -103.79923,
+      "homo_ev": -8.191,
+      "lumo_ev": 0.321,
+      "dipole_debye": 2.168,
+      "mopac_version": "23.2.5",
+      "error": null,
+      "returncode": 0,
+      "out_file": "runs/imatinib/mopac/route3_sm2.out",
+      "status": "완료"
     }
   ]
 }

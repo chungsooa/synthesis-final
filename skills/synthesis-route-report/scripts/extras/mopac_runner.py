@@ -89,7 +89,13 @@ def write_mop(mol: Chem.Mol, path: str, name: str, aqueous: bool = False) -> str
 
 _HOF_RE = re.compile(r"FINAL HEAT OF FORMATION\s*=\s*(-?\d+\.\d+)\s*KCAL")
 _HOMO_RE = re.compile(r"HOMO LUMO ENERGIES \(EV\)\s*=\s*(-?\d+\.\d+)\s+(-?\d+\.\d+)")
-_DIPOLE_RE = re.compile(r"DIPOLE\s+[\d.\-\s]+?(\d+\.\d+)\s*$", re.MULTILINE)
+# The dipole lives in a four-row block (POINT-CHG., HYBRID, SUM); the number
+# the report wants is the TOTAL of the SUM row.  A regex over the whole block
+# matched the header instead and left the field empty on every molecule.
+_DIPOLE_RE = re.compile(
+    r"DIPOLE\s+X\s+Y\s+Z\s+TOTAL.*?^\s*SUM\s+\S+\s+\S+\s+\S+\s+(\d+\.\d+)\s*$",
+    re.MULTILINE | re.DOTALL)
+_VERSION_RE = re.compile(r"MOPAC\s+v([0-9][0-9.]*)")
 
 
 def parse_out(path: str) -> dict[str, Any]:
@@ -107,6 +113,9 @@ def parse_out(path: str) -> dict[str, Any]:
         "homo_ev": float(homo_lumo.group(1)) if homo_lumo else None,
         "lumo_ev": float(homo_lumo.group(2)) if homo_lumo else None,
         "dipole_debye": float(dipole.group(1)) if dipole else None,
+        # The version the numbers came from, read out of the output itself
+        # rather than from whatever is on PATH now.
+        "mopac_version": (m.group(1) if (m := _VERSION_RE.search(text)) else None),
         "error": None if ok else "could not find FINAL HEAT OF FORMATION in the output",
     }
 
@@ -178,7 +187,12 @@ def main() -> None:
         if smiles in seen:
             continue
         seen.add(smiles)
+        # A Korean target name collapsed to `____`, so every file of the target
+        # molecule had the same unreadable stem.  Non-ASCII names fall back to
+        # a plain ASCII stem.
         slug = re.sub(r"[^A-Za-z0-9_.-]", "_", name)[:48]
+        if not re.search(r"[A-Za-z0-9]", slug):
+            slug = "target" if name == results.get("name") else f"molecule{len(rows) + 1}"
         row: dict[str, Any] = {"name": name, "smiles": smiles, "pka": pka_sites(smiles)}
         mol = embed_3d(smiles)
         if mol is None:
@@ -200,8 +214,10 @@ def main() -> None:
         rows.append(row)
         print(f"  {name:24s} {row['status']}  |  pKa: {row['pka']['verdict']}")
 
+    versions = sorted({r.get("mopac_version") for r in rows if r.get("mopac_version")})
     summary = {
         "mopac_executable": exe,
+        "mopac_version": versions[0] if len(versions) == 1 else (versions or None),
         "keywords": (AQUEOUS_KEYWORDS if args.aqueous else DEFAULT_KEYWORDS),
         "pka_rule": "O–H만 계산. N–H는 '계산 불가'. 둘 다 없으면 '해당 없음'.",
         "rows": rows,

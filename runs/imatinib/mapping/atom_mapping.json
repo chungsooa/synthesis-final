@@ -5,7 +5,7 @@
   "_where": "보고서 생성 환경(작업 컨테이너), CPU",
   "_trap": "torch 2.16.0+cu132의 weights_only 기본값 때문에 rxnmapper 패키지에 들어 있는 구형 체크포인트가 열리지 않아, 그 로드에 한해 weights_only=False로 열었다.",
   "_trap2": "체크포인트를 불러올 때 predictions.* 키 7개가 UNEXPECTED로 보고된다. 매핑에 쓰는 것은 인코더이고 그 키들은 사전학습 헤드라서 쓰이지 않는다.",
-  "elapsed_s": 0.08,
+  "elapsed_s": 1.72,
   "route": 1,
   "steps": [
     {

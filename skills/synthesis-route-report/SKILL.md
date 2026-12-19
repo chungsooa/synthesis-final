@@ -97,6 +97,13 @@ python3 -W ignore skills/synthesis-route-report/scripts/run_pipeline.py \
   --measured imatinib
 ```
 
+**`--measured`로 돌리면 모델을 띄우지 않아도 같은 보고서가 나온다.** 경로·조건·수율
+판정은 그 디렉터리에 저장된 출력(`raw/`, `askcos_raw.json`, `parrot_raw.csv`,
+`yield_raw.json`)을 읽어서 쓰고, 새로 호출하지 않는다. 그래서 AiZynthFinder도 ASKCOS
+서버도 Parrot 체크포인트도 없는 기계에서 이 저장소만 받아 재현할 수 있다. 같은 실행에서
+직접 계산하는 것은 DRFP 적용범위 판정(`models/`의 학습된 모델)과 8장의 추가 분석뿐이다.
+모델을 **새로** 돌려 다른 물질에 적용하려면 `--measured` 없이 2.1절대로 환경변수를 준다.
+
 그 디렉터리에 있어야 하는 파일은 다음과 같다. 이마티닙 실행본이 저장소의 `imatinib/`에
 그대로 들어 있으니 형식은 그것을 보면 된다.
 
@@ -131,6 +138,19 @@ AiZynthFinder가 반응군을 `0.0 Unrecognized`로 돌려주면, 이 스킬이 
 | `GEMINI_API_KEY` | SynthEx용. **값을 저장소나 대화에 쓰지 않는다.** |
 | `FAILURES_MD` | 실패 기록 파일 (기본값 `docs/failures.md`) |
 
+**ASKCOS를 띄우는 방법은 둘 중 아무거나 된다.** 이 스킬은 HTTP로만 이야기하므로
+`ASKCOS_CONTEXT_URL`이 `POST /api/v2/condition/FP`에 응답하기만 하면 설치 방법을
+가리지 않는다.
+
+1. **공식 Docker 스택** — `askcosv2` 배포본의 `docker compose up`으로 띄운다. 수업에서
+   쓴 방법이고, 게이트웨이가 붙은 주소(예: `http://localhost/api/v2/condition/FP`)를
+   그대로 쓰면 된다.
+2. **WSL에서 uvicorn 직접 실행** — `context_recommender` 저장소만 받아
+   `uvicorn app.main:app --port 9901`로 띄운다. Docker가 없는 환경에서 쓴 방법이고,
+   이 보고서의 조건 값은 이렇게 띄운 서버에서 받았다.
+
+둘 중 무엇으로 띄웠는지는 결과를 바꾸지 않지만, 보고서 6.2절에는 실제로 쓴 쪽을 적는다.
+
 ### 2.2 추가 분석 — 가산점 항목
 
 네 가지 모두 독립 실행이고, 결과는 보고서 8장으로 들어간다.
@@ -151,8 +171,19 @@ python3 -W ignore skills/synthesis-route-report/scripts/extras/atom_mapping.py \
   --results $R/results.json --out $R/mapping
 ```
 
-MOPAC 실행 파일은 `MOPAC_EXE` 환경변수로 받는다. 없으면 입력 파일만 만들고
-"MOPAC 미설치로 계산 미수행"으로 기록한다. 원자매핑은 `pip install "rxnmapper[rdkit]"`가
+MOPAC 실행 파일은 `MOPAC_EXE` 환경변수로 받는다. 비워 두면 `PATH`에서 `mopac`을
+찾고, 그것도 없으면 입력 파일만 만들고 "MOPAC 미설치로 계산 미수행"으로 기록한다.
+conda로 넣는 것이 가장 간단하다.
+
+```bash
+conda install -c conda-forge mopac        # 23.2.x
+export MOPAC_EXE=$(which mopac)           # conda 환경 안에서는 생략해도 된다
+```
+
+conda를 쓸 수 없으면 conda-forge 패키지(`linux-64/mopac-<버전>.conda`)를 받아 풀고
+`bin/mopac`을 가리켜도 된다. 그때는 같은 패키지의 `lib/`를 `LD_LIBRARY_PATH`에 넣는다.
+버전은 `.out` 머리말에서 읽어 `summary.json`의 `mopac_version`에 남기므로, 표의 숫자와
+버전이 따로 놀 수 없다. 원자매핑은 `pip install "rxnmapper[rdkit]"`가
 필요하고, 없으면 `atom_mapping.json`에 "미실행"과 사유만 남는다.
 
 ### 2.3 근거 그림
@@ -161,11 +192,13 @@ MOPAC 실행 파일은 `MOPAC_EXE` 환경변수로 받는다. 없으면 입력 �
 python3 -W ignore skills/synthesis-route-report/scripts/figures.py \
   --results $R/results.json \
   --episuite $R/episuite/estimates.json \
+  --mopac $R/mopac/summary.json \
   --models models \
   --out $R/figures
 ```
 
-그림 6종이 나온다. 각 그림의 캡션은 `$R/figures/figures.json`에 들어 있고,
+`--episuite`와 `--mopac`은 그 단계를 돌렸을 때만 주면 되고, 없으면 그 그림만 빠진다.
+그림은 최대 9종이 나온다. 각 그림의 캡션은 `$R/figures/figures.json`에 들어 있고,
 **캡션을 그대로 보고서에 쓴다.** 캡션에 근거가 적혀 있기 때문이다.
 
 | 그림 | 무엇을 보여주는가 |
@@ -176,6 +209,10 @@ python3 -W ignore skills/synthesis-route-report/scripts/figures.py \
 | `temperature_vs_phase_routeN.png` | 권장 반응온도와 각 화학종의 추정 녹는점·끓는점 |
 | `model_benchmarks.png` | 자료별 모델 성능 (자료 이름을 막대마다 붙인다) |
 | `parity_heldout.png` | held-out 1,187건의 측정 수율 대 예측 수율 |
+| `input_sensitivity.png` | 같은 반응을 네 가지로 적었을 때의 예측 차이 |
+| `condition_agreement_routeN.png` | 조건 모형 둘이 겹치는 성분과 겹치지 않는 성분 |
+| `mopac_frontier.png` | PM6 HOMO·LUMO와 그 간격 (8.2절) |
+| `accessibility_controls.png` | 상대 노출도 지표의 대조군 — 무엇을 잡아내는가 (8.3절) |
 
 ### 2.4 보고서 뼈대 생성
 
@@ -344,6 +381,44 @@ python3 scripts/check_numbers.py --report report/<물질slug>-보고서.md \
 
 "통과. 보고서의 모든 숫자가 근거 파일에서 확인되고, 작성 지시문이 본문에 남아
 있지 않다."가 나와야 한다.
+
+#### 3D 뷰어 화면을 8.3절에 넣기
+
+`extras/accessibility_3d.py`가 쓰는 `$R/geometry/*.sdf`는 **표의 SASA를 잰 바로 그
+입체배좌**다(ETKDGv3 고정 시드 + MMFF). 파일 안에 `reactive_atom_label`(예: `N6`),
+`reactive_atom_number_1based`, `relative_accessibility`가 속성으로 들어 있다. Jmol이나
+Discovery Studio Visualizer로 열어 그 원자를 표시한 화면을 캡처한 뒤, 저장소의
+`extra/dsv_captures.json`에 선언하면 보고서 8.3절에 그림으로 들어간다.
+
+```json
+{"captures": [
+  {"file": "extra/dsv/route1_step2_nucleophile.png",
+   "sdf": "route1_step2_nucleophile.sdf",
+   "program": "Discovery Studio Visualizer 2024",
+   "display": "반응점 질소만 spacefill, 나머지는 stick",
+   "source": "직접 캡처"}
+]}
+```
+
+캡션은 선언과 측정 결과(`geometry/accessibility.json`)에서 코드가 만든다. 선언에 없는
+캡처나 파일이 없는 캡처는 그냥 빠진다.
+
+#### 하네스를 바꿔 다시 쓰게 했을 때
+
+같은 뼈대를 다른 하네스(opencode, Codex 등)로 채웠으면 **제출본을 덮어쓰지 말고**
+`report/<물질slug>-보고서.<하네스>.md`로 저장한 뒤 둘을 비교한다.
+
+```bash
+python3 scripts/compare_writers.py \
+  --scaffold report/<물질slug>-보고서.scaffold.md \
+  --a report/<물질slug>-보고서.md        --label-a "Solar Pro 4" \
+  --b report/<물질slug>-보고서.codex.md  --label-b "Codex"
+```
+
+생성 줄(표·캡션·숫자)이 둘 다 뼈대와 같으면 통과한다. 그것이 8.5절의 주장
+"표와 숫자는 하네스가 달라도 같다"의 근거다. 회차는 `docs/harness_runs.json`에 한 줄씩
+적고(`harness`, `model`, `run`, `date`, `time`, `machine`, `result`), 8.5절 표는
+그 파일에서 만들어진다. `result` 문구에 `[WRITE`를 넣지 않는다 — 검사기가 지시문으로 읽는다.
 
 **세 검사를 모두 통과해야 제출본이다.** `check_numbers.py`는 숫자를,
 `check_generated.py`는 자리 밖 줄을, `check_claims.py`는 결과와 어긋나는 주장을 본다.

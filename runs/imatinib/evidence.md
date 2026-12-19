@@ -1,6 +1,6 @@
 # Evidence pack: 이마티닙
 
-Generated 2026-12-17T01:12:27Z by the `synthesis-route-report` skill.
+Generated 2026-12-19T19:46:37Z by the `synthesis-route-report` skill.
 Every number below carries its source. Numbers labelled `reaction-class prior` or
 `knowledge-base` are literature-typical values, not model output.
 
@@ -24,7 +24,7 @@ Every number below carries its source. Numbers labelled `reaction-class prior` o
 | SynthEx | 복잡한 표적에 대한 에이전트형 경로 탐색 | not used - 설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음 | https://github.com/schwallergroup/synthex/tree/submission |
 | DRFP | differential reaction fingerprint + gradient boosting yield model | used | https://github.com/reymond-group/drfp |
 
-Route search engine: `offline-template-planner` (48 curated retro templates, stock model `surrogate-heuristic`, max depth 7, 6408 expansions).
+Route search engine: `offline-template-planner` (48 curated retro templates, stock model `surrogate-heuristic`, max depth 6, 3171 expansions).
 
 ## 3. Routes
 

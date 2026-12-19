@@ -6,7 +6,7 @@ target: 이마티닙  Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n
   engine rxn_yields                       SKIPPED: RXN_YIELDS_CHECKPOINT not set; no fine-tuned BERT checkpoint available
   engine DRFP                             available: Buchwald-Hartwig HTE (Dreher & Doyle) / FullCV_01 held-out: R2=0.9492 RMSE=6.216%
 planning routes with the offline template planner
-  2 route(s), 6408 expansions, solved=True
+  2 route(s), 3171 expansions, solved=True
 loading measured tool output from imatinib
   measured route: 2 steps from aizynthfinder 4.4.1
   engine AiZynthFinder                    available: 4.4.1 — conda aizynth-env, WSL Ubuntu, CPU; 경로 102종 중 86종 해결, 상위 경로 state score 0.994

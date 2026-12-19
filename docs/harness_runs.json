@@ -75,6 +75,38 @@
       "scaffold_ratio": 1.1,
       "check_numbers": "통과 (숫자·지시문 둘 다). 공주님이 WSL에서 따로 돌렸다",
       "_note": "종결어미 '다.'가 117개에서 1개로 줄어 writing_style.md의 명사형 규칙이 실제로 작동함을 보였다."
+    },
+    {
+      "harness": "opencode 2.6.1",
+      "model": "upstage/solar-pro4",
+      "run": 4,
+      "date": "2026-12-18",
+      "time": "12:06",
+      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "elapsed_text": "미확인",
+      "result": "성공 — 자리는 전부 채웠으나 자리 밖 생성 줄 5곳을 고쳤고 주장 4곳이 결과와 반대였다",
+      "placeholders_left": 0,
+      "_findings": [
+        "생성 줄 '모델 수율이 없다'를 '있다'로 두 곳 뒤집음",
+        "생성 줄 세 곳을 문체·용어만 고침 (DRFP이다→DRFP임 등)",
+        "'적용범위 안이라 수율을 비교할 수 없다'는 반대 주장 4곳"
+      ],
+      "_note": "이 회차가 check_generated.py와 check_claims.py를 만들게 했다. 숫자가 그대로라 check_numbers로는 잡히지 않았다."
+    },
+    {
+      "harness": "opencode 2.6.1",
+      "model": "upstage/solar-pro4",
+      "run": 5,
+      "date": "2026-12-18",
+      "time": "13:52",
+      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "elapsed_text": "미확인",
+      "result": "성공 — 세 검사 통과, 다만 힌트의 금지 문구를 문장으로 옮긴 곳이 세 군데 남았다",
+      "placeholders_left": 0,
+      "_findings": [
+        "8.5·8.1·8.2절에서 힌트의 '~하지 않음'을 본문 문장으로 옮겨 적음"
+      ],
+      "_note": "이 회차 뒤로 금지형 힌트를 writing_style.md 0-3절로 옮기고 slot()이 금지형 힌트를 거부하게 했다."
     }
   ],
   "_not_run": "pi, feynman 등 다른 하네스는 돌리지 않았고 추측으로 채우지 않았다.",

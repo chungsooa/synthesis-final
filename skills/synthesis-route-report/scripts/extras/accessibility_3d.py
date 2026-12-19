@@ -37,6 +37,10 @@ RDLogger.DisableLog("rdApp.*")
 N_CONFORMERS = 8
 RADIUS_A = 5.0
 
+# ASCII stems for the .sdf file names, so the files are easy to type and open
+# in a viewer on any locale.
+ROLE_SLUG = {"친핵체": "nucleophile", "친전자체": "electrophile"}
+
 # Reactive-site patterns, keyed by reaction class. The first matching atom of
 # each pattern is the atom that forms the new bond.
 NUCLEOPHILE_PATTERNS = {
@@ -226,20 +230,39 @@ def main() -> None:
                     if found is None:
                         continue
                     idx, matched_pattern = found
-                    slug = re.sub(r"[^A-Za-z0-9]", "_",
-                                  f"r{route['rank']}_s{step['index']}_{role}")[:48]
-                    sdf = os.path.join(outdir, f"{slug}.sdf")
-                    mol.SetProp("_Name", f"route{route['rank']} step{step['index']} {role}")
-                    mol.SetProp("reactive_atom_index", str(idx))
-                    writer = Chem.SDWriter(sdf)
-                    writer.write(mol)
-                    writer.close()
-
                     n = neighbours_within(mol, idx)
                     sasa, fraction = free_sasa_fraction(mol, idx)
                     ref = reference_sasa(matched_pattern)
                     relative = (round(sasa / ref, 3)
                                 if sasa is not None and ref not in (None, 0) else None)
+
+                    # The .sdf holds the very conformer the numbers above were
+                    # measured on, so a viewer (Jmol, Discovery Studio
+                    # Visualizer) shows the structure the table argues from and
+                    # not a fresh embedding.  The file name is ASCII: a Korean
+                    # role name came out of re.sub as `r1_s1______`.
+                    slug = re.sub(r"[^A-Za-z0-9]", "_",
+                                  f"route{route['rank']}_step{step['index']}_"
+                                  f"{ROLE_SLUG.get(role, role)}")[:48]
+                    sdf = os.path.join(outdir, f"{slug}.sdf")
+                    mol.SetProp("_Name", f"route{route['rank']} step{step['index']} {role}")
+                    # Both numberings: RDKit counts atoms from 0, while
+                    # Discovery Studio Visualizer and Jmol label them from 1.
+                    mol.SetProp("reactive_atom_index", str(idx))
+                    mol.SetProp("reactive_atom_number_1based", str(idx + 1))
+                    mol.SetProp("reactive_atom_element", mol.GetAtomWithIdx(idx).GetSymbol())
+                    mol.SetProp("reactive_atom_label",
+                                f"{mol.GetAtomWithIdx(idx).GetSymbol()}{idx + 1}")
+                    mol.SetProp("role", role)
+                    mol.SetProp("sasa_A2", "" if sasa is None else str(sasa))
+                    mol.SetProp("relative_accessibility",
+                                "" if relative is None else str(relative))
+                    mol.SetProp("conformer_method",
+                                "ETKDGv3 randomSeed=0xBEEF + MMFF (lowest of "
+                                f"{N_CONFORMERS})")
+                    writer = Chem.SDWriter(sdf)
+                    writer.write(mol)
+                    writer.close()
                     rows.append({
                         "route": route["rank"],
                         "step": step["index"],
@@ -281,8 +304,10 @@ def main() -> None:
                 "반응점 노출도가 크게 달라질 수 있다. 절대값보다 분자 간 비교로 읽어야 한다."
             ),
             "how_to_view": (
-                "Jmol로 .sdf를 열고 reactive_atom_index 번호의 원자를 spacefill로 표시하면 "
-                "가려진 정도를 눈으로 확인할 수 있다."
+                "각 .sdf는 표의 SASA를 잰 바로 그 입체배좌다. Jmol이나 Discovery Studio "
+                "Visualizer로 열고 reactive_atom_number_1based 번호의 원자를 spacefill로 "
+                "표시하면 가려진 정도를 눈으로 확인할 수 있다. 파일 안에 "
+                "reactive_atom_label(예: N6)과 conformer_method가 속성으로 들어 있다."
             ),
         }, fh, indent=2, ensure_ascii=False)
 
