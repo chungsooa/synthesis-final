@@ -107,6 +107,36 @@
         "8.5·8.1·8.2절에서 힌트의 '~하지 않음'을 본문 문장으로 옮겨 적음"
       ],
       "_note": "이 회차 뒤로 금지형 힌트를 writing_style.md 0-3절로 옮기고 slot()이 금지형 힌트를 거부하게 했다."
+    },
+    {
+      "harness": "Codex가 호출한 Upstage API",
+      "model": "upstage/solar-pro4",
+      "run": "비교",
+      "date": "2026-12-21",
+      "time": "01:41",
+      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "elapsed_text": "미확인",
+      "result": "성공 — 생성 줄 362개 전부 일치, 문장 7806자. 제출본 아님",
+      "placeholders_left": 0,
+      "generated_lines_matched": 362,
+      "prose_chars": 7806,
+      "is_submission": false,
+      "_note": "같은 뼈대를 하네스 없이 API 직접 호출로 채운 회차. 비교 결과는 compare_writers.py로 냈다."
+    },
+    {
+      "harness": "Codex",
+      "model": "미확인",
+      "run": "비교",
+      "date": "2026-12-21",
+      "time": "01:53",
+      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "elapsed_text": "미확인",
+      "result": "성공 — 생성 줄 362개 전부 일치, 문장 4168자. 제출본 아님",
+      "placeholders_left": 0,
+      "generated_lines_matched": 362,
+      "prose_chars": 4168,
+      "is_submission": false,
+      "_note": "세 번째 하네스. 표·그림·숫자는 다른 회차와 같고 문장 길이만 다르다. Codex가 쓴 모델 이름은 기록하지 않아 '미확인'이다."
     }
   ],
   "_not_run": "pi, feynman 등 다른 하네스는 돌리지 않았고 추측으로 채우지 않았다.",

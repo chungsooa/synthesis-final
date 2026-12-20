@@ -363,7 +363,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
     fig = [0]
     figures = figures or {}
     WIDTHS = {
-        "engine_status": "94%",
+        "engine_status": "84%",
         "yield_vs_literature": "64%",
         "applicability": "68%",
         "temperature_vs_phase": "66%",
@@ -576,7 +576,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
                    # The measured route's tree is the report's main structure
                    # figure and stays large; the two control routes are read
                    # for shape, not for reading every condition off the page.
-                   width="88%" if route.get("measured") else "60%")
+                   width="82%" if route.get("measured") else "58%")
         a(f"**출발물질 {len(route['starting_materials'])}종**: "
           + ", ".join(f"`{x}`" for x in route["starting_materials"]))
         a("")
@@ -966,7 +966,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
          "달라도 된다는 점을 쓸 것. 자리 표시가 HTML 주석이던 때 작성 모델이 그것을 "
          "지우지 못해 실패했고, 눈에 보이는 한 줄 형식으로 바꾼 뒤의 회차가 한 번에 "
          "통과했다는 것이 표가 보여주는 변화다. 어느 회차가 어느 형식이었는지는 "
-         "한 줄 형식을 처음 쓴 회차는 표에서 그 뒤에 처음 성공한 회차다.",
+         "한 줄 형식을 처음 쓴 회차는 표에서 그 뒤에 처음 성공한 회차다. "
+         + _harness_comparison_hint(),
          None),
     ]:
         a(f"### {title}")
@@ -1139,6 +1140,36 @@ def _install_deviations() -> list[str]:
             out.append(f"  {d['verified']}")
     out.append("")
     return out
+
+
+def _harness_comparison_hint() -> str:
+    """What the 8.5 slot can say about the runs that were compared line by line.
+
+    `compare_writers.py` checks one claim: the generated lines are identical
+    across harnesses and only the prose differs.  When the table holds runs
+    that were compared that way, the writer is given the figures so the
+    sentence rests on the comparison rather than on the table's wording.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "..", "..", "..", "docs", "harness_runs.json")
+    path = os.path.normpath(path)
+    if not os.path.exists(path):
+        return ""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            runs = json.load(fh).get("runs", [])
+    except (OSError, json.JSONDecodeError):
+        return ""
+    compared = [r for r in runs if r.get("generated_lines_matched")]
+    if len(compared) < 2:
+        return ""
+    bits = ", ".join(
+        f"{r.get('harness')} {r.get('prose_chars'):,}자" for r in compared
+        if r.get("prose_chars"))
+    n_lines = compared[0]["generated_lines_matched"]
+    return (f"서로 다른 하네스로 채운 결과물 {len(compared)}개를 뼈대와 한 줄씩 "
+            f"대조한 결과도 쓸 것: 생성 줄 {n_lines}개가 모두 같았고 문장 길이만 "
+            f"달랐다({bits}). 대조는 `compare_writers.py`가 했다.")
 
 
 def _harness_table() -> list[str]:
