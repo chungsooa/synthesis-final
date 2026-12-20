@@ -1,5 +1,5 @@
 {
-  "_what": "이 스킬을 서로 다른 하네스에서 돌린 기록. 공주님이 실행 로그에서 직접 센 값이다.",
+  "_what": "이 스킬을 서로 다른 하네스에서 돌린 기록. 제출자이 실행 로그에서 직접 센 값이다.",
   "_why": "보고서 8.5절의 표와 숫자가 어디서 왔는지 재확인할 수 있게 따로 둔다. 표는 이 파일에서 생성한다.",
   "runs": [
     {
@@ -17,7 +17,7 @@
       "model": "upstage/solar-pro4",
       "run": 1,
       "date": "2026-12-16",
-      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "machine": "개인 노트북 (WSL Ubuntu)",
       "elapsed_minutes": 1,
       "elapsed_seconds": 28,
       "elapsed_text": "1분 28초",
@@ -28,8 +28,8 @@
         "Write": 1
       },
       "reran_external_models": false,
-      "check_numbers": "Solar가 실행한 것이 아니라, 공주님이 그 뒤 WSL에서 따로 돌려 통과를 확인했다",
-      "_note": "1차 보고에서 Read 22로 세었던 것을 공주님이 로그를 다시 세어 20으로 정정했다 (2026-12-17)."
+      "check_numbers": "Solar가 실행한 것이 아니라, 제출자이 그 뒤 WSL에서 따로 돌려 통과를 확인했다",
+      "_note": "1차 보고에서 Read 22로 세었던 것을 제출자이 로그를 다시 세어 20으로 정정했다 (2026-12-17)."
     },
     {
       "harness": "opencode 2.6.1",
@@ -37,10 +37,10 @@
       "run": "—",
       "date": "2026-12-17",
       "time": "17:27",
-      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "machine": "개인 노트북 (WSL Ubuntu)",
       "result": "실패 — 옛 뼈대. check_numbers 2건(자료 미표기 1, 반올림 1)",
       "check_numbers": "불통과 2건",
-      "_note": "공주님이 회차로 세지 않은 실행이다.",
+      "_note": "제출자이 회차로 세지 않은 실행이다.",
       "_findings": [
         "자료 미표기 — 8.1절 문단이 EPI Suite 조회값을 두고 'Joback 기여도법/Stein-Brown 보정으로 추정'이라고 썼다",
         "출처 없음 — 6.2절에서 근거의 42.6~52.0 %를 '44–52 %'로 반올림해 근거 파일에 없는 숫자가 됐다"
@@ -53,7 +53,7 @@
       "run": 2,
       "date": "2026-12-18",
       "time": "01:17",
-      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "machine": "개인 노트북 (WSL Ubuntu)",
       "result": "실패 — 자리 표시 주석 28개를 지우지 않음",
       "placeholders_left": 28,
       "check_numbers": "불통과 (자리 표시 잔존)",
@@ -65,7 +65,7 @@
       "run": 3,
       "date": "2026-12-18",
       "time": "11:33",
-      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "machine": "개인 노트북 (WSL Ubuntu)",
       "elapsed_text": "미확인",
       "result": "성공 — 한 줄 자리 표시 형식에서 1회에 전부 치환",
       "placeholders_left": 0,
@@ -73,7 +73,7 @@
       "declarative_endings_before": 117,
       "report_bytes": 46823,
       "scaffold_ratio": 1.1,
-      "check_numbers": "통과 (숫자·지시문 둘 다). 공주님이 WSL에서 따로 돌렸다",
+      "check_numbers": "통과 (숫자·지시문 둘 다). 제출자이 WSL에서 따로 돌렸다",
       "_note": "종결어미 '다.'가 117개에서 1개로 줄어 writing_style.md의 명사형 규칙이 실제로 작동함을 보였다."
     },
     {
@@ -82,7 +82,7 @@
       "run": 4,
       "date": "2026-12-18",
       "time": "12:06",
-      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "machine": "개인 노트북 (WSL Ubuntu)",
       "elapsed_text": "미확인",
       "result": "성공 — 자리는 전부 채웠으나 자리 밖 생성 줄 5곳을 고쳤고 주장 4곳이 결과와 반대였다",
       "placeholders_left": 0,
@@ -99,7 +99,7 @@
       "run": 5,
       "date": "2026-12-18",
       "time": "13:52",
-      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "machine": "개인 노트북 (WSL Ubuntu)",
       "elapsed_text": "미확인",
       "result": "성공 — 세 검사 통과, 다만 힌트의 금지 문구를 문장으로 옮긴 곳이 세 군데 남았다",
       "placeholders_left": 0,
@@ -114,7 +114,7 @@
       "run": 6,
       "date": "2026-12-20",
       "time": "09:30",
-      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "machine": "개인 노트북 (WSL Ubuntu)",
       "elapsed_text": "미확인",
       "result": "성공 — 세 검사 통과, 다만 8.1절의 한글 수사와 8.3절의 조사가 표와 어긋났다",
       "placeholders_left": 0,
@@ -130,7 +130,7 @@
       "run": "비교",
       "date": "2026-12-21",
       "time": "01:41",
-      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "machine": "개인 노트북 (WSL Ubuntu)",
       "elapsed_text": "미확인",
       "result": "성공 — 생성 줄 362개 전부 일치, 문장 7806자. 제출본 아님",
       "placeholders_left": 0,
@@ -145,7 +145,7 @@
       "run": "비교",
       "date": "2026-12-21",
       "time": "01:53",
-      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "machine": "개인 노트북 (WSL Ubuntu)",
       "elapsed_text": "미확인",
       "result": "성공 — 생성 줄 362개 전부 일치, 문장 4168자. 제출본 아님",
       "placeholders_left": 0,
@@ -156,5 +156,5 @@
     }
   ],
   "_not_run": "pi, feynman 등 다른 하네스는 돌리지 않았고 추측으로 채우지 않았다.",
-  "_numbering": "회차는 공주님이 세는 기준을 따른다. 2026-12-17 17:27 실행은 회차로 세지 않아 '—'로 둔다."
+  "_numbering": "회차는 제출자이 세는 기준을 따른다. 2026-12-17 17:27 실행은 회차로 세지 않아 '—'로 둔다."
 }

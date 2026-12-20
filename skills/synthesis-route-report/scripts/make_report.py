@@ -528,7 +528,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         a(f"이번 실행에서는 {', '.join(used)} 모두 동작했다.")
     a("")
     for name, full in details:
-        a(f"- **{name}** 상태(공주님 노트북 기준): {_code_spans(full)}")
+        a(f"- **{name}** 상태(개인 노트북 기준): {_code_spans(full)}")
     if details:
         a("")
     s = results["search"]

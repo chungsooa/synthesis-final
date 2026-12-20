@@ -1,5 +1,5 @@
 {
-  "_source": "공주님이 집 노트북 WSL에서 직접 측정. 같은 Yield-BERT 체크포인트(buchwald_hartwig/FullCV_01_split_2768), 같은 반응 1건.",
+  "_source": "제출자이 집 노트북 WSL에서 직접 측정. 같은 Yield-BERT 체크포인트(buchwald_hartwig/FullCV_01_split_2768), 같은 반응 1건.",
   "model": "rxn_yields (Yield-BERT)",
   "checkpoint": "buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
   "reaction": "Buchwald-Hartwig HTE 격자 안의 반응 1건 (적용범위 내)",

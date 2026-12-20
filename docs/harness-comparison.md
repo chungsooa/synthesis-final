@@ -93,16 +93,16 @@ python3 skills/synthesis-route-report/scripts/run_pipeline.py \
 
 ### 3.3 opencode + upstage/solar-pro4 로 이 스킬 실행 — 실행함
 
-보고서 문장을 Solar Pro 4로 생성하는 경로다. 공주님의 노트북에서 돌렸다.
+보고서 문장을 Solar Pro 4로 생성하는 경로다. 개인 노트북에서 돌렸다.
 키는 환경변수로만 주었고 저장소에는 들어 있지 않다.
 
 | 회차 | 실행 일시 | 환경 | 소요 | 도구 호출 | 외부 모델 재실행 | check_numbers |
 |---|---|---|---|---|---|---|
-| 1차 | 2026-12-16 | 공주님 노트북 (opencode, `upstage/solar-pro4`) | 1분 28초 | Read 20 · Glob 3 · Write 1 (합 24) | 없음 | 실행 뒤 별도 통과 |
+| 1차 | 2026-12-16 | 개인 노트북 (opencode, `upstage/solar-pro4`) | 1분 28초 | Read 20 · Glob 3 · Write 1 (합 24) | 없음 | 실행 뒤 별도 통과 |
 | 2차 | 미실행 | | | | | |
 
 `check_numbers` 열의 "실행 뒤 별도 통과"는 Solar가 그 도구를 돌렸다는 뜻이 아니다.
-Solar는 문장만 써 넣었고, 공주님이 그 뒤에 WSL에서 `check_numbers.py`를 따로 돌려
+Solar는 문장만 써 넣었고, 제출자이 그 뒤에 WSL에서 `check_numbers.py`를 따로 돌려
 통과를 확인했다. 소요 1분 28초는 Solar 실행만의 시간이다.
 
 **외부 모델 재실행이 없다는 것이 핵심이다.** 경로·조건·수율·그림·숫자는 이미

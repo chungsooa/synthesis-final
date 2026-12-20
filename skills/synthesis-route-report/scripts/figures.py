@@ -748,7 +748,7 @@ def input_sensitivity(sens: dict, out: Path) -> dict:
             f"적용범위 안의 같은 반응 1건(실제 수율 {measured} %)을 네 가지 표기로 넣었을 때의 "
             f"Yield-BERT 예측값. 성분 순서만 바꾸면 {order[0]}~{order[1]} %p 움직이고, "
             f"Pd 전촉매 원자 표기만 바꾸면 {pd_eff[0]}~{pd_eff[1]} %p 움직인다. "
-            "출처: references/input_sensitivity.json (공주님 집 노트북 실측). "
+            "출처: references/input_sensitivity.json (개인 노트북 실측). "
             "반응 1건의 결과이므로 평균 효과나 어느 표기가 더 정확한지는 말할 수 없다."
         ),
     }

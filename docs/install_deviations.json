@@ -1,6 +1,6 @@
 {
   "_what": "공식 설치 방법과 다르게 설치·실행한 도구의 기록. 재현하는 사람이 같은 길을 갈 수 있도록 남긴다.",
-  "_source": "공주님이 집 노트북 WSL(Ubuntu)에서 실제로 밟은 절차 (2026-12-16).",
+  "_source": "제출자이 집 노트북 WSL(Ubuntu)에서 실제로 밟은 절차 (2026-12-16).",
   "deviations": [
     {
       "tool": "ASKCOSv2 context_recommender",
