@@ -371,6 +371,11 @@ def check_korean_counts(report: str, run_dir: str, results_path: str,
             want = steps.get(route)
             if want is None or _KO_NUMERALS[word] == want:
                 continue
+            # "에스터 아민화 한 단계와 방향족 친핵 치환 한 단계로 ... 2단계 경로임"
+            # 처럼 줄 안에서 단계를 하나씩 세어 보이는 문장은, 같은 줄이 숫자로
+            # 전체 단계 수를 바르게 밝히고 있으면 수가 맞는 것으로 본다.
+            if re.search(rf"{want}\s*단계", line):
+                continue
             out.append(f"{i}: 경로 {route}은 {want}단계인데 '{word} 단계'라고 썼다 "
                        f"— {line.strip()[:80]}")
     return out
