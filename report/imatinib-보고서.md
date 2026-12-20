@@ -546,7 +546,7 @@ pKa 판정 열에서 O–H 자리만 PM6로 계산할 수 있고, N–H만 있�
 
 ![그림 16. BIOVIA Discovery Studio Visualizer v25.1.0.24284로 연 `route1_step2_nucleophile.sdf`의 입체배좌](../runs/imatinib/figures/trimmed_dsv_route1_step2_nucleophile_N6.png){width=54%}
 
-*그림 16. BIOVIA Discovery Studio Visualizer v25.1.0.24284로 연 `route1_step2_nucleophile.sdf`의 입체배좌. 경로 1 2단계 친핵체이고, 표시한 원자는 N6이며 SASA 5.12 Å², 상대 노출도 1.123이다. 표시 방식: 분자 전체를 CPK(공간채움)로 표시하고 단색으로 칠한 뒤, 반응점 질소 N6만 초록색으로 구분했다. 초록색 질소가 2단계에서 피리미딘 C2를 공격하는 아닐린 질소이고, 분자 표면에 드러나 있다. 8.3절 표의 SASA를 잰 파일과 같은 파일이므로 표의 숫자와 같은 구조다. 출처: 직접 캡처, 선언은 `extra/dsv_captures.json`.*
+*그림 16. BIOVIA Discovery Studio Visualizer v25.1.0.24284로 연 `route1_step2_nucleophile.sdf`의 입체배좌. 경로 1 2단계 친핵체이고, 표시한 원자는 N6이며 SASA 5.12 Å², 상대 노출도 1.123이다. 표시 방식: 분자 전체를 CPK(공간채움)로 표시하고 노란색 단색으로 칠한 뒤, 반응점 질소 N6만 초록색으로 구분했다. 초록색 질소가 2단계에서 피리미딘 C2를 공격하는 아닐린 질소이고, 분자 표면에 드러나 있다. 8.3절 표의 SASA를 잰 파일과 같은 파일이므로 표의 숫자와 같은 구조다. 출처: 직접 캡처, 선언은 `extra/dsv_captures.json`.*
 
 ![그림 17. BIOVIA Discovery Studio Visualizer v25.1.0.24284로 연 `route1_step2_electrophile.sdf`의 입체배좌](../runs/imatinib/figures/trimmed_dsv_route1_step2_electrophile_C2.png){width=54%}
 
