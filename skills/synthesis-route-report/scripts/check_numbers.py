@@ -300,6 +300,102 @@ def check_instructions(report: str, generated: set[str] | None = None) -> list[s
     return bad
 
 
+_KO_NUMERALS = {"한": 1, "두": 2, "세": 3, "네": 4, "다섯": 5, "여섯": 6,
+                "일곱": 7, "여덟": 8, "아홉": 9, "열": 10}
+_KO_ALT = "|".join(sorted(_KO_NUMERALS, key=len, reverse=True))
+
+# "단계 2의 80.0 °C에서도 두 화학종의 녹는점보다" -- the step is named, so the
+# count is checkable against the table that step's rows came from.
+# A decimal point is part of a number ("80.0 °C"), so the window may cross it;
+# a sentence-ending period is where the subject can change, so it may not.
+_WITHIN = r"(?:[^.。\n]|\.(?=\d))"
+_KO_SPECIES_RE = re.compile(
+    rf"단계\s*(\d+){_WITHIN}{{0,60}}?({_KO_ALT})\s*(?:개의\s*)?화학종")
+_KO_STEP_RE = re.compile(
+    rf"경로\s*(\d+)\s*(?:은|는|이|가|의)?{_WITHIN}{{0,40}}?({_KO_ALT})\s*단계")
+
+
+def _species_per_step(run_dir: str) -> dict[int, int]:
+    """How many chemical species section 8.1's table lists for each step."""
+    path = os.path.join(run_dir, "episuite", "estimates.csv")
+    counts: dict[int, int] = {}
+    if not os.path.exists(path):
+        return counts
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                # Section 8.1 shows route 1 only.
+                if str(row.get("route", "")).strip() != "1":
+                    continue
+                step = int(str(row.get("step", "")).strip())
+                counts[step] = counts.get(step, 0) + 1
+    except (OSError, ValueError):
+        return {}
+    return counts
+
+
+def _steps_per_route(results_path: str) -> dict[int, int]:
+    try:
+        with open(results_path, encoding="utf-8") as fh:
+            results = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return {int(r["rank"]): len(r.get("steps", [])) for r in results.get("routes", [])}
+
+
+def check_korean_counts(report: str, run_dir: str, results_path: str,
+                        generated: set[str] | None = None) -> list[str]:
+    """Korean numerals ("두 화학종") counted against the tables.
+
+    `check()` only sees digits, so a sentence that says "두 화학종" where the
+    table has three rows passes every other check in this file.  That happened
+    in section 8.1 of the 6th run.  A numeral is only compared when the
+    sentence names which step or route it is talking about; an unanchored
+    numeral is left alone rather than guessed at.
+    """
+    species = _species_per_step(run_dir)
+    steps = _steps_per_route(results_path)
+    out: list[str] = []
+    for i, line in enumerate(report.splitlines(), 1):
+        if generated and line in generated:
+            continue
+        for m in _KO_SPECIES_RE.finditer(line):
+            step, word = int(m.group(1)), m.group(2)
+            want = species.get(step)
+            if want is None or _KO_NUMERALS[word] == want:
+                continue
+            out.append(f"{i}: 단계 {step}의 화학종은 표에 {want}종인데 "
+                       f"'{word} 화학종'이라고 썼다 — {line.strip()[:80]}")
+        for m in _KO_STEP_RE.finditer(line):
+            route, word = int(m.group(1)), m.group(2)
+            want = steps.get(route)
+            if want is None or _KO_NUMERALS[word] == want:
+                continue
+            out.append(f"{i}: 경로 {route}은 {want}단계인데 '{word} 단계'라고 썼다 "
+                       f"— {line.strip()[:80]}")
+    return out
+
+
+# 조사 '(으)로'는 앞 음절의 받침으로 갈린다.  숫자를 읽었을 때 받침이 ㅇ·ㅁ·ㄱ인
+# 0(영)·3(삼)·6(육)만 '으로'를 쓰고, 나머지는 받침이 없거나 ㄹ이라 '로'를 쓴다.
+_EUIRO_OK = {"0", "3", "6"}
+_PARTICLE_RE = re.compile(r"(\d)(?:\s*%)?\s*(으로)")
+
+
+def check_particles(report: str, generated: set[str] | None = None) -> list[str]:
+    """'0.971으로' -- the wrong form of the 로/으로 particle after a number."""
+    out: list[str] = []
+    for i, line in enumerate(report.splitlines(), 1):
+        if generated and line in generated:
+            continue
+        for m in _PARTICLE_RE.finditer(line):
+            if m.group(1) in _EUIRO_OK:
+                continue
+            out.append(f"{i}: 숫자 …{m.group(1)} 뒤에는 '로'를 쓴다 — "
+                       f"{line.strip()[:80]}")
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -325,7 +421,13 @@ def main() -> int:
     print()
 
     unsourced, metrics = check(args.report, known)
-    leaked = check_instructions(args.report, generated_set(args.scaffold))
+    generated = generated_set(args.scaffold)
+    leaked = check_instructions(args.report, generated)
+    with open(args.report, encoding="utf-8") as fh:
+        report_text = fh.read()
+    run_dir = os.path.dirname(os.path.abspath(args.results))
+    miscounts = check_korean_counts(report_text, run_dir, args.results, generated)
+    particles = check_particles(report_text, generated)
     check_draft_byline(args.report)
 
     if leaked:
@@ -352,7 +454,21 @@ def main() -> int:
               "아니면 문장에서 뺄 것.")
         print()
 
-    if not unsourced and not metrics and not leaked:
+    if miscounts:
+        print(f"[수사 불일치] 한글 수사가 표의 행 수와 다른 줄 {len(miscounts)}개:")
+        for item in miscounts:
+            print(f"  {item}")
+        print("  → 표에 적힌 수에 맞출 것. 자리 힌트가 단계별 화학종 수를 알려 준다.")
+        print()
+
+    if particles:
+        print(f"[조사] 숫자 뒤 '(으)로'가 어긋난 줄 {len(particles)}개:")
+        for item in particles:
+            print(f"  {item}")
+        print("  → 끝자리가 0·3·6일 때만 '으로'다. 나머지는 '로'.")
+        print()
+
+    if not unsourced and not metrics and not leaked and not miscounts and not particles:
         print("통과. 보고서의 모든 숫자가 근거 파일에서 확인되고, "
               "작성 지시문이 본문에 남아 있지 않다.")
         return 0

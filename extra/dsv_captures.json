@@ -15,7 +15,7 @@
       "file": "extra/dsv/dsv_route1_step2_nucleophile_N6.png",
       "sdf": "route1_step2_nucleophile.sdf",
       "program": "BIOVIA Discovery Studio Visualizer v25.1.0.24284",
-      "display": "분자 전체를 CPK(공간채움)로 표시하고 단색으로 칠한 뒤, 반응점 질소 N6만 초록색으로 구분했다.",
+      "display": "분자 전체를 CPK(공간채움)로 표시하고 노란색 단색으로 칠한 뒤, 반응점 질소 N6만 초록색으로 구분했다.",
       "note": "초록색 질소가 2단계에서 피리미딘 C2를 공격하는 아닐린 질소이고, 분자 표면에 드러나 있다.",
       "source": "직접 캡처"
     },

@@ -940,7 +940,8 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
         ("8.1 EPI Suite 끓는점·녹는점과 반응 온도",
          "위 표를 해설. 각 단계 온도에서 물질이 액체인지 고체인지, 날아갈 위험이 있는지. "
          + _episuite_provenance_hint(run_dir)
-         + " 해설에 쓰는 값은 위 표에 있는 것뿐이다.",
+         + " 해설에 쓰는 값은 위 표에 있는 것뿐이다."
+         + _species_count_hint(run_dir),
          os.path.join(run_dir, "episuite", "estimates.csv")),
         ("8.2 MOPAC 양자 계산",
          "위 표를 해설. pKa 판정 열의 뜻을 설명할 것: O–H 자리만 PM6로 계산하고 "
@@ -1451,6 +1452,33 @@ def _mopac_validation_table() -> list[str]:
                    f"{r['result_type']} | {r['method']} |")
     out += ["", f"판정 규칙: {v['rule']}", ""]
     return out
+
+
+def _species_count_hint(run_dir: str) -> str:
+    """Tell the writer how many species each step's table row set holds.
+
+    The 6th run wrote "두 화학종" where the table lists three, and a Korean
+    numeral carries no digit for `check_numbers.py` to verify.  The counts go
+    into the hint so the sentence can be written from the table rather than
+    from memory of it.
+    """
+    path = os.path.join(run_dir, "episuite", "estimates.csv")
+    if not os.path.exists(path):
+        return ""
+    counts: dict[str, int] = {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                if str(row.get("route", "")).strip() != "1":
+                    continue
+                step = str(row.get("step", "")).strip()
+                counts[step] = counts.get(step, 0) + 1
+    except OSError:
+        return ""
+    if not counts:
+        return ""
+    listed = ", ".join(f"단계 {k} {v}종" for k, v in sorted(counts.items()))
+    return f" 표의 단계별 화학종 수는 {listed}이고, 수를 셀 때 이 값을 쓴다."
 
 
 def _mopac_hint(run_dir: str) -> str:
