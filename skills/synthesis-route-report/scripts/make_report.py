@@ -117,6 +117,35 @@ def _repo_root() -> str:
                                          "..", "..", ".."))
 
 
+def _accessibility_value_hint(run_dir: str) -> str:
+    """The two values of section 8.3, with the particle already attached.
+
+    `(으)로` after a number depends on the last digit, and a writing model gets
+    it wrong often enough that `check_numbers.py` now checks it ("0.971으로"
+    came back twice).  Handing over the finished phrase removes the choice.
+    """
+    path = os.path.join(run_dir, "geometry", "accessibility.json")
+    if not os.path.exists(path):
+        return ""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            rows = json.load(fh).get("rows", [])
+    except (OSError, json.JSONDecodeError):
+        return ""
+    # 끝자리가 0·3·6이면 '으로', 아니면 '로'.
+    phrases = []
+    for r in rows:
+        if r.get("route") != 1 or r.get("relative_accessibility") is None:
+            continue
+        value = f"{r['relative_accessibility']}"
+        particle = "으로" if value[-1] in "036" else "로"
+        phrases.append(f"「{value}{particle}」")
+    if not phrases:
+        return ""
+    return ("값에 조사를 붙여 쓸 때는 " + ", ".join(phrases)
+            + " 형태를 그대로 쓴다. ")
+
+
 def _dsv_hint(run_dir: str) -> str:
     """What to say about the 3D-viewer captures, when there are any."""
     if not _dsv_figures(run_dir):
@@ -954,6 +983,7 @@ def render(results: dict[str, Any], out_path: str, run_dir: str,
          "하나만 본 결과라는 한계와, 이 지표가 무엇을 잡아내는지 확인한 대조군"
          "(아닐린, 2,6-다이메틸아닐린, 다이-tert-뷰틸 계열)의 결과를 함께 쓸 것. "
          "대조군 수치는 references/accessibility_validation.json에 있다. "
+         + _accessibility_value_hint(run_dir)
          + _dsv_hint(run_dir),
          os.path.join(run_dir, "geometry", "accessibility.csv")),
         ("8.4 원자매핑으로 본 단계별 신뢰도",
@@ -1543,10 +1573,19 @@ def _species_count_hint(run_dir: str) -> str:
         suffix = f"({', '.join(state)})" if state else ""
         parts.append(f"단계 {step} {n}종{suffix}")
     listed = ", ".join(parts)
+    # A Korean numeral carries no digit, so a writing model can get the count
+    # wrong without any check seeing it.  The phrase is handed over finished.
+    numerals = {1: "한", 2: "두", 3: "세", 4: "네", 5: "다섯", 6: "여섯"}
+    # "단계 2은"/"단계 2는" is one more particle to get wrong, so the list
+    # avoids the particle entirely.
+    spelled = ", ".join(
+        f"단계 {step} 「{numerals[counts[step]]} 화학종」"
+        for step in sorted(counts) if counts[step] in numerals)
+    spelled_text = f" 한글로 셀 때 쓰는 말은 {spelled}." if spelled else ""
     return (
         f" 표의 단계별 화학종 수와 상태는 {listed}이고, 수를 세거나"
         " 상태를 말할 때 이 값을 쓴다. 괄호 안이 반응 온도에서의 상태이며,"
-        " 반응 온도가 녹는점보다 낮은 것이 고체다."
+        f" 반응 온도가 녹는점보다 낮은 것이 고체다.{spelled_text}"
     )
 
 
