@@ -44,6 +44,13 @@ NUM_RE = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![0-9.])")
 # Lines that are structure, not claims.
 SKIP_LINE_RE = re.compile(r"^\s*(#{1,6}\s|!\[|\[|>|```|\|?\s*-{3,})")
 
+# The header's stamped lines carry a clock time, and a minute such as 02:49
+# is a number no evidence file can hold.  `stamp_writer.py` writes them, so
+# they are provenance about the run rather than a claim inside it.
+STAMPED_HEADER_RE = re.compile(
+    r"^\s*-\s*\*\*(문장 작성|파이프라인 실행 일시|실행 일시|보고서 생성 환경"
+    r"|도구 실행 환경)\*\*")
+
 # The generator's own prose slots: instructions to the writing model, not
 # claims in the finished report.
 SLOT_RE = re.compile(r"<!--\s*WRITE:|\*\*\[WRITE\s*\d+\]\*\*|\*\*\[작성 필요\]\*\*")
@@ -164,7 +171,7 @@ def check(report: str, known: set[str]) -> tuple[list[str], list[str]]:
             if METRIC_RE.search(line) and not any(w in para for w in DATASET_WORDS):
                 undocumented_metrics.append(f"{lineno}: {line.strip()}")
 
-            if SKIP_LINE_RE.match(line):
+            if SKIP_LINE_RE.match(line) or STAMPED_HEADER_RE.match(line):
                 continue
             # `...` spans hold paths, commands and copied error text.  The
             # numbers in them are quotations, not claims about chemistry.
