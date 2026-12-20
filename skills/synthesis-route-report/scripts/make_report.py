@@ -1466,6 +1466,9 @@ def _species_count_hint(run_dir: str) -> str:
     if not os.path.exists(path):
         return ""
     counts: dict[str, int] = {}
+    solid: dict[str, int] = {}
+    liquid: dict[str, int] = {}
+    above_bp: dict[str, int] = {}
     try:
         with open(path, encoding="utf-8") as fh:
             for row in csv.DictReader(fh):
@@ -1473,12 +1476,47 @@ def _species_count_hint(run_dir: str) -> str:
                     continue
                 step = str(row.get("step", "")).strip()
                 counts[step] = counts.get(step, 0) + 1
+                try:
+                    temp = float(row["step_temperature_c"])
+                    mp = float(row["mp_c"])
+                    bp = float(row["bp_c"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if temp < mp:
+                    solid[step] = solid.get(step, 0) + 1
+                elif temp >= bp:
+                    above_bp[step] = above_bp.get(step, 0) + 1
+                else:
+                    liquid[step] = liquid.get(step, 0) + 1
     except OSError:
         return ""
     if not counts:
         return ""
-    listed = ", ".join(f"단계 {k} {v}종" for k, v in sorted(counts.items()))
-    return f" 표의 단계별 화학종 수는 {listed}이고, 수를 셀 때 이 값을 쓴다."
+    parts = []
+    for step in sorted(counts):
+        n = counts[step]
+        state = []
+        if solid.get(step):
+            state.append(
+                "전부 고체" if solid[step] == n else f"{solid[step]}종 고체"
+            )
+        if liquid.get(step):
+            state.append(
+                "전부 액체" if liquid[step] == n else f"{liquid[step]}종 액체"
+            )
+        if above_bp.get(step):
+            state.append(
+                "전부 끓는점 위" if above_bp[step] == n
+                else f"{above_bp[step]}종 끓는점 위"
+            )
+        suffix = f"({', '.join(state)})" if state else ""
+        parts.append(f"단계 {step} {n}종{suffix}")
+    listed = ", ".join(parts)
+    return (
+        f" 표의 단계별 화학종 수와 상태는 {listed}이고, 수를 세거나"
+        " 상태를 말할 때 이 값을 쓴다. 괄호 안이 반응 온도에서의 상태이며,"
+        " 반응 온도가 녹는점보다 낮은 것이 고체다."
+    )
 
 
 def _mopac_hint(run_dir: str) -> str:
