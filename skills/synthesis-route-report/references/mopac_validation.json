@@ -30,7 +30,7 @@
       "molecule": "벤조카인",
       "site": "아민의 짝산 (N 자리)",
       "pka": 0.133,
-      "result_type": "탐색적 추정 — 보고서 본문에 쓰지 않음",
+      "result_type": "탐색적 추정 — 신뢰할 수 없음",
       "method": "PM6 EPS=78.4, 아닐린(pKa 4.60) 기준 상대 엔탈피 순환",
       "heat_of_formation_kcal": -86.87398,
       "computation_seconds": 1.078,
