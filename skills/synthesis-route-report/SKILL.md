@@ -446,6 +446,35 @@ libreoffice --headless --convert-to pdf --outdir . <물질slug>-보고서.docx
 `--reference-doc`을 빼면 여백과 글자 크기가 커져 20쪽을 넘는다.
 `--toc`는 쓰지 않는다. pandoc 목차는 Word가 열 때만 채워지고 PDF에는 빈 제목만 남는다.
 
+### 쪽수가 20을 넘었을 때
+
+작성 모델은 돌릴 때마다 문장 길이가 달라진다. 같은 뼈대라도 문장이 길게
+나온 회차는 21쪽이 될 수 있다. **변환한 뒤 반드시 쪽수를 센다.**
+
+```bash
+pdfinfo <물질slug>-보고서.pdf | grep Pages
+```
+
+21쪽 이상이면 **보고서 문장을 손으로 줄이지 않는다.** 뼈대의 그림 폭을
+줄이고 다시 변환한다. 그림 폭은 뼈대의 `{width=NN%}`에 있고, 이 줄은
+자리 표시 밖이라 작성 모델이 건드리지 않는다.
+
+```bash
+# 모든 그림을 한 번에 6 %p 줄인다
+python3 - <<'PY'
+import re, pathlib
+p = pathlib.Path("report/<물질slug>-보고서.md")
+s = p.read_text(encoding="utf-8")
+s = re.sub(r"width=(\d+)%", lambda m: f"width={max(40, int(m.group(1)) - 6)}%", s)
+p.write_text(s, encoding="utf-8")
+PY
+```
+
+줄인 뒤 다시 변환하고 쪽수를 센다. 20쪽이 될 때까지 6 %p씩 되풀이한다.
+폭을 40 % 아래로 내리지 않는다. 그 아래에서는 구조식의 원자 라벨이 뭉개진다.
+이 변경은 본문 문장을 건드리지 않으므로 `check_generated.py`가 보는
+생성 줄만 바뀐다. 그림 폭을 줄인 뼈대로 다시 돌릴 필요는 없다.
+
 PDF가 추가로 필요하면 `libreoffice --headless --convert-to pdf <파일>.docx`를 쓴다.
 
 이미지는 `runs/<물질slug>/` 기준 상대 경로로 참조한다.

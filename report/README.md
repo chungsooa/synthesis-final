@@ -26,8 +26,9 @@ opencode + `upstage/solar-pro4`로 1차 재생성을 돌렸고(Solar 실행 1분
 종결어미는 `references/writing_style.md`에, 나머지는 `make_report.py`와
 `imatinib/tool_status.json`에 들어갔다. 그러므로 **수정된 뼈대로 한 번 더 돌려야 한다.**
 
-저장소에 들어 있는 `imatinib-보고서.md`는 Claude가 쓴 초안이다. 쪽수와 변환을
-확인하려고 두었을 뿐 제출본이 아니며, 첫 쪽의 '문장 작성' 줄이 그 사실을 밝힌다.
+저장소에 들어 있는 `imatinib-보고서.md`는 제출본이며, 문장은 Solar Pro 4가
+썼다. 어느 하네스에서 돌린 회차인지는 첫 쪽의 '문장 작성' 줄에 적혀 있고,
+회차별 기록은 보고서 8.5절 표에 있다.
 
 재생성은 둘 중 하나로 한다. 노트북의 opencode에 Solar가 설정되어 있으면 그쪽이
 하네스 비교에도 쓰이므로 낫다. API로 직접 돌리려면 아래 한 줄이면 된다.
