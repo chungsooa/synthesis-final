@@ -109,6 +109,22 @@
       "_note": "이 회차 뒤로 금지형 힌트를 writing_style.md 0-3절로 옮기고 slot()이 금지형 힌트를 거부하게 했다."
     },
     {
+      "harness": "opencode 2.6.1",
+      "model": "upstage/solar-pro4",
+      "run": 6,
+      "date": "2026-12-20",
+      "time": "09:30",
+      "machine": "공주님 노트북 (WSL Ubuntu)",
+      "elapsed_text": "미확인",
+      "result": "성공 — 세 검사 통과, 다만 8.1절의 한글 수사와 8.3절의 조사가 표와 어긋났다",
+      "placeholders_left": 0,
+      "_findings": [
+        "8.1절에서 표의 단계 2 행이 3종인데 '두 화학종'으로 썼다",
+        "8.3절에서 '0.971으로'라고 썼다 (끝자리 1은 '로')"
+      ],
+      "_note": "숫자가 아니라 한글 수사와 조사여서 그 때의 check_numbers는 통과했다. 이 회차가 수사·조사 검사를 만들게 했다."
+    },
+    {
       "harness": "Codex가 호출한 Upstage API",
       "model": "upstage/solar-pro4",
       "run": "비교",

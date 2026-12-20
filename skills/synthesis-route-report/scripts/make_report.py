@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import re
@@ -1683,10 +1684,21 @@ def _benchmark_table(models_dir: str | None) -> list[str]:
     return out
 
 
+WIDTH_DELTA = 0          # percentage points added to every figure width
+WIDTH_FLOOR = 40         # below this the atom labels in a scheme go to mush
+
+
 def _write(lines: list[str], out_path: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+    text = "\n".join(lines) + "\n"
+    if WIDTH_DELTA:
+        text = re.sub(
+            r"width=(\d+)%",
+            lambda m: "width=%d%%" % max(WIDTH_FLOOR,
+                                         min(100, int(m.group(1)) + WIDTH_DELTA)),
+            text)
     with open(out_path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
+        fh.write(text)
 
 
 def main() -> None:
@@ -1696,9 +1708,14 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--figures", help="figures.py manifest (figures.json)")
     ap.add_argument("--models", help="directory holding the trained yield models")
+    ap.add_argument("--width-delta", type=int, default=0,
+                    help="그림 폭을 한꺼번에 N %%p 옮긴다 (쪽수가 20을 넘으면 -6). "
+                         f"{WIDTH_FLOOR} %% 아래로는 내려가지 않는다")
     ap.add_argument("--writer", default="초안 (Claude) — Solar Pro 4 재생성 전",
                     help="문장을 쓴 모델 이름. 표지에 그대로 적힌다")
     args = ap.parse_args()
+    global WIDTH_DELTA
+    WIDTH_DELTA = args.width_delta
     with open(args.results, encoding="utf-8") as fh:
         results = json.load(fh)
     figures = None
@@ -1715,9 +1732,19 @@ def main() -> None:
         models_dir = guess if os.path.isdir(guess) else None
     run_dir = os.path.dirname(os.path.abspath(args.results))
     path = render(results, args.out, run_dir, figures, models_dir, args.writer)
-    n_slots = len(re.findall(r"^> \*\*\[WRITE \d+\]\*\*",
-                             open(path, encoding="utf-8").read(), re.M))
+    text = open(path, encoding="utf-8").read()
+    n_slots = len(re.findall(r"^> \*\*\[WRITE \d+\]\*\*", text, re.M))
+    # Fingerprint of the scaffold as generated.  check_generated.py compares the
+    # scaffold against this before it compares the report against the scaffold:
+    # a writing model that edits the scaffold itself (Solar 7th run rewrote a
+    # MOPAC table cell there to match its report) would otherwise pass unseen.
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    with open(path + ".sha256", "w", encoding="utf-8") as fh:
+        fh.write(digest + "\n")
     print(f"wrote {path} with {n_slots} prose slots to fill")
+    print(f"wrote {path}.sha256 (뼈대가 그 뒤로 바뀌었는지 확인하는 지문)")
+    if WIDTH_DELTA:
+        print(f"그림 폭을 모두 {WIDTH_DELTA:+d} %p 옮겼다 (최소 {WIDTH_FLOOR} %)")
 
 
 if __name__ == "__main__":

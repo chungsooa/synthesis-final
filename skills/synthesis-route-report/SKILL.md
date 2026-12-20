@@ -347,6 +347,13 @@ python3 scripts/check_generated.py --scaffold report/<물질slug>-보고서.scaf
 "통과. 생성된 줄이 모두 그대로 있다."가 나와야 한다. 걸리면 `--fix`로 뼈대의
 줄을 되돌린다. 보고서를 손으로 고치지 않는다.
 
+**뼈대도 고치지 않는다.** 7차 실행에서 작성 모델이 8.2절 MOPAC 표의 한 칸을
+뼈대 쪽에서 옛 문구로 되돌려 자기 보고서와 맞춰 놓은 적이 있다. 기준이 되는
+파일을 고치면 대조는 아무것도 확인하지 못한다. 그래서 `make_report.py`는 뼈대와
+함께 `<뼈대>.sha256`을 쓰고, `check_generated.py`는 보고서를 보기 전에 뼈대가 그
+지문과 같은지부터 확인한다. 다르면 대조하지 않고 실패한다. 작성 모델이 쓰는 파일은
+보고서 하나뿐이고, 뼈대·근거 파일·스킬은 읽기만 한다.
+
 **실행 결과와 반대로 쓰지 않는다.** 4차 실행은 "적용범위 **안**이라 모델 수율을
 비교할 수 없다"고 썼다. 사실은 적용범위 밖이라 모델 수율이 아예 없는 것이고,
 원인과 결과가 뒤집혔다. 숫자도 생성 줄도 건드리지 않아 앞의 두 검사는 통과한다.
@@ -455,25 +462,24 @@ libreoffice --headless --convert-to pdf --outdir . <물질slug>-보고서.docx
 pdfinfo <물질slug>-보고서.pdf | grep Pages
 ```
 
-21쪽 이상이면 **보고서 문장을 손으로 줄이지 않는다.** 뼈대의 그림 폭을
-줄이고 다시 변환한다. 그림 폭은 뼈대의 `{width=NN%}`에 있고, 이 줄은
-자리 표시 밖이라 작성 모델이 건드리지 않는다.
+21쪽 이상이면 **보고서 문장을 손으로 줄이지 않는다.** 그림 폭을 줄인다.
+폭은 `make_report.py`가 찍는 값이므로 보고서가 아니라 **뼈대를 다시 만들어서**
+줄이고, 보고서의 폭 줄은 `check_generated.py --fix`로 맞춘다. 보고서를 직접 고치면
+뼈대와 어긋나 그 검사가 실패한다.
 
 ```bash
-# 모든 그림을 한 번에 6 %p 줄인다
-python3 - <<'PY'
-import re, pathlib
-p = pathlib.Path("report/<물질slug>-보고서.md")
-s = p.read_text(encoding="utf-8")
-s = re.sub(r"width=(\d+)%", lambda m: f"width={max(40, int(m.group(1)) - 6)}%", s)
-p.write_text(s, encoding="utf-8")
-PY
+# 그림 폭을 모두 2 %p 줄인 뼈대를 다시 만든다
+python3 $S/make_report.py --results $R/results.json \
+  --figures $R/figures/figures.json --models models --width-delta -2 \
+  --out report/<물질slug>-보고서.scaffold.md
+# 보고서의 폭 줄만 그 값으로 맞춘다 (문장은 건드리지 않는다)
+python3 $S/check_generated.py --scaffold report/<물질slug>-보고서.scaffold.md \
+  --report report/<물질slug>-보고서.md --fix
 ```
 
-줄인 뒤 다시 변환하고 쪽수를 센다. 20쪽이 될 때까지 6 %p씩 되풀이한다.
-폭을 40 % 아래로 내리지 않는다. 그 아래에서는 구조식의 원자 라벨이 뭉개진다.
-이 변경은 본문 문장을 건드리지 않으므로 `check_generated.py`가 보는
-생성 줄만 바뀐다. 그림 폭을 줄인 뼈대로 다시 돌릴 필요는 없다.
+줄인 뒤 다시 변환하고 쪽수를 센다. 20쪽이 될 때까지 2 %p씩 키워 가며 되풀이한다.
+작은 값부터 시도해 **그림을 가능한 한 크게 둔다.** 폭은 40 % 아래로 내려가지 않는다
+(그 아래에서는 구조식의 원자 라벨이 뭉개진다). 문장을 다시 생성할 필요는 없다.
 
 PDF가 추가로 필요하면 `libreoffice --headless --convert-to pdf <파일>.docx`를 쓴다.
 

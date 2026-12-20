@@ -29,6 +29,11 @@ python3 scripts/check_generated.py --scaffold report/<물질slug>-보고서.scaf
   --report report/<물질slug>-보고서.md
 ```
 
+**뼈대 파일 자체도 고치지 않는다.** 7차 실행은 뼈대의 MOPAC 표 한 칸을 옛 문구로
+되돌려 보고서와 "통일"했다. 뼈대가 대조의 기준이므로 그것을 고치면 검사가 통과해도
+아무것도 확인되지 않는다. `make_report.py`가 함께 쓰는 `<뼈대>.sha256`을
+`check_generated.py`가 먼저 확인한다. 쓸 수 있는 파일은 보고서뿐이다.
+
 ## 0-2. 힌트의 말을 본문에 옮기지 않는다
 
 자리 표시 줄의 힌트는 **무엇을 쓸지 일러주는 말이지 보고서 문장이 아니다.**
