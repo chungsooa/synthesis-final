@@ -1,0 +1,124 @@
+{
+  "_about": "Literature isolated yields for imatinib and for the reaction classes this skill predicts. Every entry carries its source. Entries whose `target` is 'imatinib' are step-matched to the predicted routes; entries whose `target` is 'class' are generic class references. Nothing in this file is a model output.",
+  "_citations": {
+    "deadman2013": "Deadman, B. J.; Hopkin, M. D.; Baxendale, I. R.; Ley, S. V. The synthesis of Bcr-Abl inhibiting anticancer pharmaceutical agents imatinib, nilotinib and dasatinib. Org. Biomol. Chem. 2013, 11, 1766-1800. DOI: 10.1039/c2ob27003j",
+    "zimmermann1996": "Zimmermann, J. et al. Phenylamino-pyrimidine (PAP) derivatives: a new class of potent and highly selective PDGF-receptor autophosphorylation inhibitors. Bioorg. Med. Chem. Lett. 1996, 6, 1221-1226 (original Novartis route; yields as tabulated in Deadman 2013).",
+    "schwaller2021": "Schwaller, P.; Vaucher, A. C.; Laino, T.; Reymond, J.-L. Prediction of chemical reaction yields using deep learning. Mach. Learn.: Sci. Technol. 2021, 2, 015016. DOI: 10.1088/2632-2153/abc81d",
+    "probst2022": "Probst, D.; Schwaller, P.; Reymond, J.-L. Reaction classification and yield prediction using the differential reaction fingerprint DRFP. Digital Discovery 2022, 1, 91-97. DOI: 10.1039/D1DD00006C",
+    "dreher2018": "Ahneman, D. T.; Estrada, J. G.; Gao, S.; Dreher, S. D.; Doyle, A. G. Predicting reaction performance in C-N cross-coupling using machine learning. Science 2018, 360, 186-190. DOI: 10.1126/science.aar5169"
+  },
+  "steps": [
+    {
+      "target": "imatinib",
+      "rxn_class": "n_alkylation",
+      "description": "4-(chloromethyl)benzoyl / benzyl mesylate + N-methylpiperazine",
+      "yield_percent": 85,
+      "source_key": "deadman2013",
+      "source_detail": "Tianjin Weijie route: mesylation of the benzylic alcohol then displacement with N-methylpiperazine, 85%.",
+      "note": "문헌은 메실레이트를 이탈기로 쓴다. 이 보고서의 경로는 벤질 브로마이드를 제안했다. 이탈기가 달라 직접 비교는 근사치다."
+    },
+    {
+      "target": "imatinib",
+      "rxn_class": "amide_coupling",
+      "description": "4-((4-methylpiperazin-1-yl)methyl)benzoic acid + N-(2-methyl-5-aminophenyl) aniline",
+      "yield_percent": 87,
+      "yield_range_percent": [
+        87,
+        93
+      ],
+      "source_key": "deadman2013",
+      "source_detail": "CDI 매개 아마이드 결합 87% (Ivanov and Shishkov). 우로늄염(HATU/HBTU/HCTU/TBTU) 사용 시 93% 초과로 보고됨.",
+      "note": "이 보고서의 경로가 받은 조건(HATU/DIPEA/DMF)은 문헌의 우로늄염 조건과 같은 계열이다."
+    },
+    {
+      "target": "imatinib",
+      "rxn_class": "snar",
+      "description": "2-chloro-4-(pyridin-3-yl)pyrimidine + 아릴 아민 (C-N 결합 형성, 최종 단계)",
+      "yield_percent": 84,
+      "source_key": "deadman2013",
+      "source_detail": "Buchwald 2-pot 합성의 최종 커플링 84% (BrettPhos Pd 전촉매). 같은 결합을 흐름 반응으로 만든 Cambridge 경로는 69%, Novartis Buchwald-Hartwig 경로는 72%(리뷰에서 수치 의문 제기).",
+      "note": "문헌은 이 결합을 Pd 촉매 Buchwald-Hartwig로 만든다. 이 보고서의 경로는 촉매 없는 SNAr로 제안했다. 2-클로로피리미딘은 SNAr도 가능하나 문헌 수율과는 기구가 다르다."
+    },
+    {
+      "target": "imatinib",
+      "rxn_class": "nitro_reduction",
+      "description": "나이트로기 환원으로 아릴 아민 생성",
+      "yield_percent": 81,
+      "yield_range_percent": [
+        40,
+        98
+      ],
+      "source_key": "deadman2013",
+      "source_detail": "Zimmermann 원 경로 Pd/C 40-45%; Cipla SnCl2 65-70%; Szakacs SnCl2·2H2O/진한 HCl 실온 30분 81%; 아황산수소나트륨 81%; NaBH4/CoCl2 71.8%; 하이드라진/Pd-C 98%.",
+      "note": "조건에 따라 40-98%로 폭이 매우 크다. 대표값으로 81%를 쓴다."
+    },
+    {
+      "target": "imatinib",
+      "rxn_class": "buchwald_hartwig",
+      "description": "아릴 할라이드 + 아민, Pd 촉매 C-N 커플링 (최종 단계)",
+      "yield_percent": 84,
+      "yield_range_percent": [
+        69,
+        84
+      ],
+      "source_key": "deadman2013",
+      "source_detail": "Buchwald 2-pot 최종 커플링 84%; Cambridge 흐름 합성 최종 단계 69% (BrettPhos Pd 전촉매, 150 C, 30분, 250 psi).",
+      "note": null
+    },
+    {
+      "target": "imatinib",
+      "rxn_class": "pyrimidine_condensation",
+      "description": "구아니딘 염 + 에논의 피리미딘 고리 형성",
+      "yield_percent": 41,
+      "yield_range_percent": [
+        20,
+        48
+      ],
+      "source_key": "deadman2013",
+      "source_detail": "Natco: n-BuOH로 용매를 바꿔 구아니디늄염 형성 수율 20-25%에서 41%로 개선. catch-react-release 모놀리스 흐름 경로의 아미노피리미딘 48%.",
+      "note": "이 경로의 수율 병목이다."
+    }
+  ],
+  "model_benchmarks": [
+    {
+      "model": "DRFP + XGBoost",
+      "dataset": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+      "split": "FullCV_01 held-out 1187건",
+      "metric": "R2",
+      "value": 0.9492,
+      "rmse": 6.216,
+      "mae": 4.15,
+      "source": "이 과제에서 직접 학습·평가. 원 논문 참조값 R2 0.954 (probst2022).",
+      "kind": "measured_here"
+    },
+    {
+      "model": "Yield-BERT (rxn_yields)",
+      "dataset": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+      "split": "FullCV_01 held-out 1187건 (동일 split)",
+      "metric": "R2",
+      "value": 0.9483,
+      "rmse": 6.27,
+      "mae": 4.207,
+      "source": "공개 체크포인트를 이 과제에서 재평가. 체크포인트 자체 기록값 R2 0.9485 (schwaller2021).",
+      "kind": "measured_here"
+    },
+    {
+      "model": "DRFP + RandomForest",
+      "dataset": "AstraZeneca ELN 실험 기록",
+      "split": "held-out",
+      "metric": "R2",
+      "value": 0.2315,
+      "mae": 20.8,
+      "baseline_mae": 26.36,
+      "source": "수업 자료 기준값.",
+      "kind": "course_material"
+    }
+  ],
+  "_citations_short": {
+    "deadman2013": "Deadman et al. 2013",
+    "zimmermann1996": "Zimmermann et al. 1996",
+    "schwaller2021": "Schwaller et al. 2021",
+    "probst2022": "Probst et al. 2022",
+    "dreher2018": "Dreher & Doyle 2018"
+  }
+}

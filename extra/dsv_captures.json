@@ -1,0 +1,31 @@
+{
+  "_what": "Discovery Studio Visualizer(또는 Jmol)로 8.3절의 .sdf를 열어 캡처한 화면을 보고서에 싣기 위한 선언 파일이다.",
+  "_why": "캡처 자체에는 어느 구조인지가 적혀 있지 않다. 여기서 .sdf 이름으로 묶어 두면 캡션을 코드가 만들고, 표의 SASA와 같은 입체배좌임을 보증할 수 있다.",
+  "_how": "runs/<물질slug>/geometry/ 의 .sdf를 열고 reactive_atom_label 원자를 표시한 화면을 extra/dsv/ 에 넣은 뒤, 아래 captures 배열에 한 줄 추가한다. 파일이 없으면 그 항목은 그냥 빠진다.",
+  "_example": {
+    "file": "extra/dsv/route1_step2_nucleophile.png",
+    "sdf": "route1_step2_nucleophile.sdf",
+    "program": "Discovery Studio Visualizer 2024",
+    "display": "반응점 질소만 spacefill, 나머지는 stick",
+    "note": "표시한 질소가 2단계에서 피리미딘 C2를 공격하는 자리다.",
+    "source": "직접 캡처"
+  },
+  "captures": [
+    {
+      "file": "extra/dsv/dsv_route1_step2_nucleophile_N6.png",
+      "sdf": "route1_step2_nucleophile.sdf",
+      "program": "BIOVIA Discovery Studio Visualizer v25.1.0.24284",
+      "display": "분자 전체를 CPK(공간채움)로 표시하고 노란색 단색으로 칠한 뒤, 반응점 질소 N6만 초록색으로 구분했다.",
+      "note": "초록색 질소가 2단계에서 피리미딘 C2를 공격하는 아닐린 질소이고, 분자 표면에 드러나 있다.",
+      "source": "직접 캡처"
+    },
+    {
+      "file": "extra/dsv/dsv_route1_step2_electrophile_C2.png",
+      "sdf": "route1_step2_electrophile.sdf",
+      "program": "BIOVIA Discovery Studio Visualizer v25.1.0.24284",
+      "display": "분자 전체를 CPK(공간채움)로 표시하고 원소별 색을 유지한 채, 반응점 탄소 C2만 자홍색으로 구분했다.",
+      "note": "자홍색 C2가 2단계 SNAr에서 치환되는 탄소이고, 바로 옆 초록색이 이탈기 염소, 양옆 파란색이 피리미딘 고리 질소다.",
+      "source": "직접 캡처"
+    }
+  ]
+}

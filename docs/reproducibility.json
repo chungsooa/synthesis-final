@@ -1,0 +1,32 @@
+{
+  "_about": "같은 입력으로 파이프라인을 두 번 돌려 출력이 같은지 확인한 기록. 보고서 8.4절과 docs/harness-comparison.md의 근거다.",
+  "date": "2026-12-15",
+  "command": "run_pipeline.py --smiles \"Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1\" --name 이마티닙 --max-depth 7 --max-routes 3 --max-expansions 30000",
+  "comparison": {
+    "results_json_chars": 33521,
+    "results_json_identical_after_path_normalisation": true,
+    "excluded_fields": [
+      "generated_at",
+      "runtime_seconds",
+      "출력 경로"
+    ],
+    "route_tree_png_bytes_identical": true,
+    "target_png_bytes_identical": true,
+    "run1_seconds": 85.0,
+    "run2_seconds": 87.9,
+    "expansions": 6408
+  },
+  "why": "난수를 쓰는 자리가 없고 3D 좌표 생성도 고정 시드를 쓴다. 따라서 하네스를 바꿔도 보고서의 숫자와 그림은 바뀌지 않는다.",
+  "known_pitfalls": [
+    {
+      "what": "Yield-BERT 토크나이저 불일치",
+      "wrong_r2": 0.8613,
+      "corrected_r2": 0.9483,
+      "checkpoint_recorded_r2": 0.9485,
+      "dataset": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+      "split": "FullCV_01 held-out 1187건",
+      "cause": "체크포인트 어휘사전은 '>>'를 한 토큰으로 갖는데 직접 쓴 SMILES 정규식이 '>'와 '>'로 쪼갰다. 반응물·생성물 경계에 [UNK] 두 개가 생겼다.",
+      "fix": "정규식을 '>>?'로 수정"
+    }
+  ]
+}

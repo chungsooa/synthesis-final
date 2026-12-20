@@ -1,0 +1,25 @@
+{
+  "_what": "공식 설치 방법과 다르게 설치·실행한 도구의 기록. 재현하는 사람이 같은 길을 갈 수 있도록 남긴다.",
+  "_source": "공주님이 집 노트북 WSL(Ubuntu)에서 실제로 밟은 절차 (2026-12-16).",
+  "deviations": [
+    {
+      "tool": "ASKCOSv2 context_recommender",
+      "official": "ASKCOSv2는 Docker 이미지로 배포된다. 공식 안내는 전체 스택을 docker compose로 올리는 방법이다.",
+      "used": "Docker 없이 WSL에서 context_recommender 서비스만 conda 환경에 직접 설치하고 uvicorn으로 띄웠다.",
+      "why": "필요한 것은 조건 추천 엔드포인트 하나뿐이고, 노트북 WSL에서 전체 스택을 올리는 것보다 가볍다.",
+      "steps": [
+        "conda 환경 `context-env`를 만들고 저장소의 의존성을 설치한다",
+        "`scripts/download_trained_models.sh`로 학습 가중치를 내려받는다",
+        "`uvicorn app.main:app --port 9901`로 서비스를 띄운다",
+        "`ASKCOS_CONTEXT_URL=http://127.0.0.1:9901`을 주고 파이프라인을 돌린다"
+      ],
+      "endpoint": "POST /api/v2/condition/FP",
+      "caveats": [
+        "온도 단위가 켈빈이다",
+        "성분 양(amt)에는 단위가 없다",
+        "시간과 분위기는 이 모형이 내지 않는다"
+      ],
+      "verified": "이 경로로 이마티닙 2단계의 조건 추천을 실제로 받았다. 원본 출력은 imatinib/raw/askcos_raw.json."
+    }
+  ]
+}

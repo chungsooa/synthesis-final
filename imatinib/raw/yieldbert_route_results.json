@@ -1,0 +1,39 @@
+{
+  "model": "Yield-BERT Buchwald-Hartwig FullCV_01 checkpoint epoch-10",
+  "checkpoint": "/home/chung/rxn_yields/trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
+  "train_mean_percent": 32.70961316731369,
+  "train_std_percent": 27.162499161167496,
+  "results": [
+    {
+      "forward_step": 1,
+      "reaction_smiles": "Cc1ccc(N)cc1N.COC(=O)c1ccc(CN2CCN(C)CC2)cc1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+      "model_input": "Cc1ccc(N)cc1N.COC(=O)c1ccc(CN2CCN(C)CC2)cc1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+      "applicable_as_yield_prediction": false,
+      "reasons": [
+        "반응군 불일치: 아릴 할라이드 + N-H 아민 C-N 커플링이 아님",
+        "성분 구성 불일치: 학습 자료의 Ligand에 해당하는 성분 없음",
+        "성분 구성 불일치: 학습 자료의 Additive에 해당하는 성분 없음",
+        "성분 구성 불일치: 학습 자료의 Base에 해당하는 성분 없음",
+        "성분 구성 불일치: 학습 자료의 Aryl halide에 해당하는 성분 없음",
+        "성분 구성 불일치: 학습 자료의 아민(4-메틸아닐린)이 아님",
+        "성분 구성 불일치: Pd 전구체 없음"
+      ],
+      "raw_diagnostic_percent_not_a_yield": 48.71855926513672
+    },
+    {
+      "forward_step": 2,
+      "reaction_smiles": "Clc1nccc(-c2cccnc2)n1.Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+      "model_input": "Clc1nccc(-c2cccnc2)n1.Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+      "applicable_as_yield_prediction": false,
+      "reasons": [
+        "성분 구성 불일치: 학습 자료의 Ligand에 해당하는 성분 없음",
+        "성분 구성 불일치: 학습 자료의 Additive에 해당하는 성분 없음",
+        "성분 구성 불일치: 학습 자료의 Base에 해당하는 성분 없음",
+        "성분 구성 불일치: 학습 자료의 Aryl halide에 해당하는 성분 없음",
+        "성분 구성 불일치: 학습 자료의 아민(4-메틸아닐린)이 아님",
+        "성분 구성 불일치: Pd 전구체 없음"
+      ],
+      "raw_diagnostic_percent_not_a_yield": 40.623905181884766
+    }
+  ]
+}

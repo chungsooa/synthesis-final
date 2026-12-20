@@ -1,0 +1,8 @@
+name,smiles,status,heat_of_formation_kcal,homo_ev,lumo_ev,dipole_debye,pka_verdict
+"이마티닙","Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1","완료","85.15559","-8.451","-0.711","6.44","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"
+"route1_sm1","COC(=O)c1ccc(CN2CCN(C)CC2)cc1","완료","-59.04889","-8.583","-0.531","2.058","해당 없음 — 산성 O–H도 N–H도 없음"
+"route1_sm2","Cc1ccc(N)cc1N","완료","10.02122","-7.989","0.652","2.708","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"
+"route1_sm3","Clc1nccc(-c2cccnc2)n1","완료","75.70444","-10.109","-1.444","4.855","해당 없음 — 산성 O–H도 N–H도 없음"
+"route2_sm1","CN1CCNCC1","완료","-0.13904","-8.744","2.618","2.747","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"
+"route2_sm4","O=C(O)c1ccc(CBr)cc1","완료","-69.48654","-10.131","-1.232","2.613","O–H 1자리에 대해 PM6 pKa 계산 가능"
+"route3_sm2","Cc1ccc(N)cc1NC(=O)OC(C)(C)C","완료","-103.79923","-8.191","0.321","2.168","계산 불가 — N–H 자리만 있음. PM6로 N–H pKa를 내지 않는다"

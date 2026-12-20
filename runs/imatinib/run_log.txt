@@ -1,0 +1,19 @@
+target: 이마티닙  Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1
+  engine AiZynthFinder                    SKIPPED: package not installed (pip install aizynthfinder[all])
+  engine SynthEx                          SKIPPED: package not installed (see references/models.md)
+  engine ASKCOSv2 context_recommender     SKIPPED: ASKCOS_CONTEXT_URL not set; start the context_recommender container
+  engine Parrot                           SKIPPED: PARROT_DIR not set; clone wangxr0526/Parrot and download its checkpoints
+  engine rxn_yields                       SKIPPED: RXN_YIELDS_CHECKPOINT not set; no fine-tuned BERT checkpoint available
+  engine DRFP                             available: Buchwald-Hartwig HTE (Dreher & Doyle) / FullCV_01 held-out: R2=0.9492 RMSE=6.216%
+planning routes with the offline template planner
+  2 route(s), 3171 expansions, solved=True
+loading measured tool output from imatinib
+  measured route: 2 steps from aizynthfinder 4.4.1
+  engine AiZynthFinder                    available: 4.4.1 — conda aizynth-env, WSL Ubuntu, CPU; 경로 102종 중 86종 해결, 상위 경로 state score 0.994
+  engine ASKCOS context_recommender       available: POST /api/v2/condition/FP, 단계별 상위 3건 저장 (온도 K → °C 변환)
+  engine Parrot                           available: config_inference_use_uspto.yaml, CPU 추론, 단계별 top-15 저장 (온도 미출력)
+  engine rxn_yields (Yield-BERT)          available: buchwald_hartwig/FullCV_01_split_2768 체크포인트, 두 단계 모두 적용범위 밖 판정
+  engine SynthEx                          SKIPPED: 설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음
+  engine DRFP                             available: Buchwald-Hartwig HTE (Dreher & Doyle) / FullCV_01 held-out: R2=0.9492 RMSE=6.216%
+  route 2: 3 steps, estimating yields
+  route 3: 4 steps, estimating yields

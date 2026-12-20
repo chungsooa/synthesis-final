@@ -1,0 +1,1389 @@
+{
+  "name": "이마티닙",
+  "target": {
+    "input_smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+    "smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+    "formula": "C29H31N7O",
+    "mw": 493.62,
+    "exact_mass": 493.259,
+    "clogp": 4.59,
+    "tpsa": 86.3,
+    "hbd": 2,
+    "hba": 7,
+    "rotatable_bonds": 7,
+    "rings": 5,
+    "aromatic_rings": 4,
+    "heavy_atoms": 37,
+    "stereocentres": 0,
+    "inchikey": "KTUFNOKKBVMGRW-UHFFFAOYSA-N"
+  },
+  "generated_at": "2026-12-19T19:46:37Z",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39"
+  },
+  "engines": [
+    {
+      "name": "AiZynthFinder",
+      "role": "합성 경로",
+      "github": "https://github.com/MolecularAI/aizynthfinder",
+      "available": true,
+      "detail": "4.4.1 — conda aizynth-env, WSL Ubuntu, CPU; 경로 102종 중 86종 해결, 상위 경로 state score 0.994"
+    },
+    {
+      "name": "ASKCOS context_recommender",
+      "role": "반응 조건",
+      "github": "https://gitlab.com/mlpds_mit/askcosv2/context_recommender",
+      "available": true,
+      "detail": "POST /api/v2/condition/FP, 단계별 상위 3건 저장 (온도 K → °C 변환)"
+    },
+    {
+      "name": "Parrot",
+      "role": "반응 조건",
+      "github": "https://github.com/wangxr0526/Parrot",
+      "available": true,
+      "detail": "config_inference_use_uspto.yaml, CPU 추론, 단계별 top-15 저장 (온도 미출력)"
+    },
+    {
+      "name": "rxn_yields (Yield-BERT)",
+      "role": "산출율",
+      "github": "https://github.com/rxn4chemistry/rxn_yields",
+      "available": true,
+      "detail": "buchwald_hartwig/FullCV_01_split_2768 체크포인트, 두 단계 모두 적용범위 밖 판정"
+    },
+    {
+      "name": "SynthEx",
+      "role": "복잡한 표적에 대한 에이전트형 경로 탐색",
+      "github": "https://github.com/schwallergroup/synthex/tree/submission",
+      "available": false,
+      "detail": "설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음"
+    },
+    {
+      "name": "DRFP",
+      "github": "https://github.com/reymond-group/drfp",
+      "role": "differential reaction fingerprint + gradient boosting yield model",
+      "available": true,
+      "detail": "Buchwald-Hartwig HTE (Dreher & Doyle) / FullCV_01 held-out: R2=0.9492 RMSE=6.216%"
+    }
+  ],
+  "search": {
+    "engine": "offline-template-planner",
+    "stock_model": "surrogate-heuristic",
+    "n_templates": 48,
+    "max_depth": 6,
+    "expansions": 3171,
+    "search_exhausted": true,
+    "solved": true
+  },
+  "measured_search": {
+    "engine": "aizynthfinder",
+    "version": "4.4.1",
+    "command": "aizynthcli --config ~/aizynth_data/config.yml --smiles \"Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1\"",
+    "environment": "conda aizynth-env, WSL Ubuntu, CPU",
+    "stock": "ZINC (aizynthfinder 공개 자료)",
+    "from_raw_file": {
+      "trees_saved": 8,
+      "all_trees_solved": true,
+      "top_state_score": 0.994039853898894,
+      "top_route_n_reactions": 2,
+      "top_route_n_precursors": 3,
+      "top_route_n_precursors_in_stock": 3,
+      "top_route_created_at_iteration": 10
+    },
+    "from_run_log": {
+      "n_routes": 102,
+      "n_solved_routes": 86,
+      "is_solved": true,
+      "top_route_n_steps": 2
+    },
+    "run_log_disagrees_with_raw_file": {}
+  },
+  "routes": [
+    {
+      "rank": 1,
+      "measured": true,
+      "provenance": {
+        "engine": "aizynthfinder",
+        "version": "4.4.1",
+        "command": "aizynthcli --config ~/aizynth_data/config.yml --smiles \"Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1\"",
+        "environment": "conda aizynth-env, WSL Ubuntu, CPU",
+        "stock": "ZINC (aizynthfinder 공개 자료)",
+        "from_raw_file": {
+          "trees_saved": 8,
+          "all_trees_solved": true,
+          "top_state_score": 0.994039853898894,
+          "top_route_n_reactions": 2,
+          "top_route_n_precursors": 3,
+          "top_route_n_precursors_in_stock": 3,
+          "top_route_created_at_iteration": 10
+        },
+        "from_run_log": {
+          "n_routes": 102,
+          "n_solved_routes": 86,
+          "is_solved": true,
+          "top_route_n_steps": 2
+        },
+        "run_log_disagrees_with_raw_file": {}
+      },
+      "n_steps": 2,
+      "search_score": 0.994039853898894,
+      "mean_template_reliability": null,
+      "starting_materials": [
+        "COC(=O)c1ccc(CN2CCN(C)CC2)cc1",
+        "Cc1ccc(N)cc1N",
+        "Clc1nccc(-c2cccnc2)n1"
+      ],
+      "steps": [
+        {
+          "index": 1,
+          "reaction_smiles": "Cc1ccc(N)cc1N.COC(=O)c1ccc(CN2CCN(C)CC2)cc1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+          "product": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+          "reactants": [
+            "Cc1ccc(N)cc1N",
+            "COC(=O)c1ccc(CN2CCN(C)CC2)cc1"
+          ],
+          "template_name": "에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드)",
+          "rxn_class": "aminolysis",
+          "class_label_source": "이 스킬이 변환을 읽고 붙인 분류. AiZynthFinder 자체 분류기는 '0.0 Unrecognized'를 돌려주었다.",
+          "template_reliability": null,
+          "policy_probability": 0.6080999970436096,
+          "aizynth_reaction_class": "0.0 Unrecognized",
+          "reactants_in_stock": {
+            "Cc1ccc(N)cc1N": true,
+            "COC(=O)c1ccc(CN2CCN(C)CC2)cc1": true
+          },
+          "note": "메틸 에스터와 아릴 아민이 아마이드로 합쳐진다. 전형적인 에스터 아민화이다.",
+          "refs": "Deadman et al., Org. Biomol. Chem. 2013, 11, 1766"
+        },
+        {
+          "index": 2,
+          "reaction_smiles": "Clc1nccc(-c2cccnc2)n1.Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+          "product": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+          "reactants": [
+            "Clc1nccc(-c2cccnc2)n1",
+            "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N"
+          ],
+          "template_name": "방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘)",
+          "rxn_class": "snar",
+          "class_label_source": "이 스킬이 변환을 읽고 붙인 분류. AiZynthFinder 자체 분류기는 '0.0 Unrecognized'를 돌려주었다.",
+          "template_reliability": null,
+          "policy_probability": 0.0006000000284984708,
+          "aizynth_reaction_class": "0.0 Unrecognized",
+          "reactants_in_stock": {
+            "Clc1nccc(-c2cccnc2)n1": true,
+            "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N": false
+          },
+          "note": "2-클로로피리미딘의 2번 자리는 고리 질소 두 개로 활성화되어 있어 팔라듐 없이도 아릴아민이 치환한다.",
+          "refs": "Deadman et al., Org. Biomol. Chem. 2013, 11, 1766"
+        }
+      ],
+      "conditions": [
+        {
+          "step_index": 1,
+          "source": "ASKCOS context_recommender v2 + Parrot (USPTO 모형) — 집 노트북 WSL 실측 출력",
+          "askcos": {
+            "endpoint": "POST /api/v2/condition/FP",
+            "note": "온도는 K로 나와 °C로 바꾼 값이다. 성분 양(amt)은 단위 없는 상대값이라 옮기지 않았다. 시간·분위기는 이 모형이 내지 않는다.",
+            "rows": [
+              {
+                "rank": 1,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "-",
+                "solvent": "메탄올",
+                "temperature_c": 48.0,
+                "temperature_k_raw": 321.11,
+                "time_h": "미확인",
+                "atmosphere": "미확인",
+                "score": 0.0363
+              },
+              {
+                "rank": 2,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "-",
+                "solvent": "THF",
+                "temperature_c": 38.1,
+                "temperature_k_raw": 311.26,
+                "time_h": "미확인",
+                "atmosphere": "미확인",
+                "score": 0.0331
+              },
+              {
+                "rank": 3,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "-",
+                "solvent": "메탄올 + THF",
+                "temperature_c": 31.4,
+                "temperature_k_raw": 304.56,
+                "time_h": "미확인",
+                "atmosphere": "미확인",
+                "score": 0.0168
+              }
+            ]
+          },
+          "parrot": {
+            "command": "python inference.py --config_path configs/config_inference_use_uspto.yaml --gpu -1",
+            "note": "이 모형은 온도를 내지 않는다. 염기 전용 열이 없어 염기 역할 시약도 reagent 열에 들어온다.",
+            "rows": [
+              {
+                "rank": 1,
+                "reagent": "트라이메틸알루미늄",
+                "catalyst": "-",
+                "base": "-",
+                "solvent": "톨루엔",
+                "temperature_c": "미출력",
+                "time_h": "미출력",
+                "atmosphere": "미확인",
+                "score": -0.8668
+              },
+              {
+                "rank": 2,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "-",
+                "solvent": "메탄올",
+                "temperature_c": "미출력",
+                "time_h": "미출력",
+                "atmosphere": "미확인",
+                "score": -2.92
+              },
+              {
+                "rank": 3,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "소듐 메톡사이드",
+                "solvent": "메탄올",
+                "temperature_c": "미출력",
+                "time_h": "미출력",
+                "atmosphere": "미확인",
+                "score": -3.3073
+              }
+            ]
+          },
+          "notes": [],
+          "alerts": []
+        },
+        {
+          "step_index": 2,
+          "source": "ASKCOS context_recommender v2 + Parrot (USPTO 모형) — 집 노트북 WSL 실측 출력",
+          "askcos": {
+            "endpoint": "POST /api/v2/condition/FP",
+            "note": "온도는 K로 나와 °C로 바꾼 값이다. 성분 양(amt)은 단위 없는 상대값이라 옮기지 않았다. 시간·분위기는 이 모형이 내지 않는다.",
+            "rows": [
+              {
+                "rank": 1,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "-",
+                "solvent": "2-프로판올",
+                "temperature_c": 80.0,
+                "temperature_k_raw": 353.16,
+                "time_h": "미확인",
+                "atmosphere": "미확인",
+                "score": 0.1415
+              },
+              {
+                "rank": 2,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "-",
+                "solvent": "1-뷰탄올",
+                "temperature_c": 98.3,
+                "temperature_k_raw": 371.42,
+                "time_h": "미확인",
+                "atmosphere": "미확인",
+                "score": 0.1151
+              },
+              {
+                "rank": 3,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "-",
+                "solvent": "염산 + 2-프로판올",
+                "temperature_c": 80.0,
+                "temperature_k_raw": 353.19,
+                "time_h": "미확인",
+                "atmosphere": "미확인",
+                "score": 0.0288
+              }
+            ]
+          },
+          "parrot": {
+            "command": "python inference.py --config_path configs/config_inference_use_uspto.yaml --gpu -1",
+            "note": "이 모형은 온도를 내지 않는다. 염기 전용 열이 없어 염기 역할 시약도 reagent 열에 들어온다.",
+            "rows": [
+              {
+                "rank": 1,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "DIPEA",
+                "solvent": "DMF",
+                "temperature_c": "미출력",
+                "time_h": "미출력",
+                "atmosphere": "미확인",
+                "score": -2.7801
+              },
+              {
+                "rank": 2,
+                "reagent": "p-톨루엔설폰산 + 물",
+                "catalyst": "-",
+                "base": "-",
+                "solvent": "1,4-다이옥세인",
+                "temperature_c": "미출력",
+                "time_h": "미출력",
+                "atmosphere": "미확인",
+                "score": -3.0747
+              },
+              {
+                "rank": 3,
+                "reagent": "-",
+                "catalyst": "-",
+                "base": "탄산 포타슘",
+                "solvent": "DMF",
+                "temperature_c": "미출력",
+                "time_h": "미출력",
+                "atmosphere": "미확인",
+                "score": -3.5809
+              }
+            ]
+          },
+          "notes": [],
+          "alerts": []
+        }
+      ],
+      "yields": {
+        "per_step": [
+          {
+            "headline_percent": 67,
+            "headline_source": "reaction-class prior",
+            "estimates": [
+              {
+                "source": "rxn_yields (Yield-BERT) — 집 노트북 실측",
+                "checkpoint": "/home/chung/rxn_yields/trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
+                "value_percent": null,
+                "raw_value_percent": 48.71855926513672,
+                "raw_value_percent_rounded": 48.7,
+                "not_predicted": true,
+                "comment": "적용범위 밖이라 수율로 읽지 않는다. 괄호 안 값은 모형이 내놓은 원시 출력일 뿐 수율이 아니다.",
+                "penalties": [
+                  "반응군 불일치: 아릴 할라이드 + N-H 아민 C-N 커플링이 아님",
+                  "성분 구성 불일치: 학습 자료의 Ligand에 해당하는 성분 없음",
+                  "성분 구성 불일치: 학습 자료의 Additive에 해당하는 성분 없음",
+                  "성분 구성 불일치: 학습 자료의 Base에 해당하는 성분 없음",
+                  "성분 구성 불일치: 학습 자료의 Aryl halide에 해당하는 성분 없음",
+                  "성분 구성 불일치: 학습 자료의 아민(4-메틸아닐린)이 아님",
+                  "성분 구성 불일치: Pd 전구체 없음"
+                ]
+              },
+              {
+                "source": "drfp-xgboost (Buchwald-Hartwig HTE grid)",
+                "value_percent": null,
+                "not_predicted": true,
+                "applicability": {
+                  "in_domain": false,
+                  "component_check": {
+                    "checked": true,
+                    "in_domain": false,
+                    "n_components": 2,
+                    "unknown_components": [
+                      "Cc1ccc(N)cc1N",
+                      "COC(=O)c1ccc(CN2CCN(C)CC2)cc1"
+                    ],
+                    "reason": "반응물 성분 2개 중 2개가 학습 그리드 어휘에 없다"
+                  },
+                  "nearest_training_tanimoto": 0.085,
+                  "tanimoto_threshold": 0.4,
+                  "explanation": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Cc1ccc(N)cc1N`, `COC(=O)c1ccc(CN2CCN(C)CC2)cc1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+                },
+                "nearest_training_tanimoto": 0.085,
+                "in_applicability_domain": false,
+                "training_data": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+                "training_split": "FullCV_01",
+                "model_test_r2": 0.9492,
+                "model_test_rmse": 6.216,
+                "comment": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Cc1ccc(N)cc1N`, `COC(=O)c1ccc(CN2CCN(C)CC2)cc1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+              },
+              {
+                "source": "reaction-class prior",
+                "value_percent": 67,
+                "range_percent": [
+                  45,
+                  83
+                ],
+                "class_typical_percent": 72,
+                "penalties": [
+                  "-5 pp: second free aniline NH2: competing acylation / N-arylation"
+                ],
+                "comment": "Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation."
+              }
+            ]
+          },
+          {
+            "headline_percent": 70,
+            "headline_source": "reaction-class prior",
+            "estimates": [
+              {
+                "source": "rxn_yields (Yield-BERT) — 집 노트북 실측",
+                "checkpoint": "/home/chung/rxn_yields/trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
+                "value_percent": null,
+                "raw_value_percent": 40.623905181884766,
+                "raw_value_percent_rounded": 40.6,
+                "not_predicted": true,
+                "comment": "적용범위 밖이라 수율로 읽지 않는다. 괄호 안 값은 모형이 내놓은 원시 출력일 뿐 수율이 아니다.",
+                "penalties": [
+                  "성분 구성 불일치: 학습 자료의 Ligand에 해당하는 성분 없음",
+                  "성분 구성 불일치: 학습 자료의 Additive에 해당하는 성분 없음",
+                  "성분 구성 불일치: 학습 자료의 Base에 해당하는 성분 없음",
+                  "성분 구성 불일치: 학습 자료의 Aryl halide에 해당하는 성분 없음",
+                  "성분 구성 불일치: 학습 자료의 아민(4-메틸아닐린)이 아님",
+                  "성분 구성 불일치: Pd 전구체 없음"
+                ]
+              },
+              {
+                "source": "drfp-xgboost (Buchwald-Hartwig HTE grid)",
+                "value_percent": null,
+                "not_predicted": true,
+                "applicability": {
+                  "in_domain": false,
+                  "component_check": {
+                    "checked": true,
+                    "in_domain": false,
+                    "n_components": 2,
+                    "unknown_components": [
+                      "Clc1nccc(-c2cccnc2)n1",
+                      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N"
+                    ],
+                    "reason": "반응물 성분 2개 중 2개가 학습 그리드 어휘에 없다"
+                  },
+                  "nearest_training_tanimoto": 0.06,
+                  "tanimoto_threshold": 0.4,
+                  "explanation": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Clc1nccc(-c2cccnc2)n1`, `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+                },
+                "nearest_training_tanimoto": 0.06,
+                "in_applicability_domain": false,
+                "training_data": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+                "training_split": "FullCV_01",
+                "model_test_r2": 0.9492,
+                "model_test_rmse": 6.216,
+                "comment": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Clc1nccc(-c2cccnc2)n1`, `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+              },
+              {
+                "source": "reaction-class prior",
+                "value_percent": 70,
+                "range_percent": [
+                  45,
+                  87
+                ],
+                "class_typical_percent": 75,
+                "penalties": [
+                  "-5 pp: second free aniline NH2: competing acylation / N-arylation"
+                ],
+                "comment": "Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation."
+              }
+            ]
+          }
+        ],
+        "overall_percent": null,
+        "overall_not_computed_reason": "2단계 중 2단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.",
+        "comment": "2단계 중 2단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다."
+      },
+      "figures": {
+        "steps": [
+          {
+            "path": "runs/imatinib/route_measured/schemes/step_01.png",
+            "caption": "Step 1: 에스터 아민화 (메틸 에스터 + 방향족 1차 아민 → 아마이드) - 메탄올, 48.0 °C - predicted yield 예측하지 못함"
+          },
+          {
+            "path": "runs/imatinib/route_measured/schemes/step_02.png",
+            "caption": "Step 2: 방향족 친핵 치환 (2-클로로피리미딘 + 아릴아민 → 2-아릴아미노피리미딘) - 2-프로판올, 80.0 °C - predicted yield 예측하지 못함"
+          }
+        ],
+        "structures": {
+          "target": "runs/imatinib/route_measured/structures/target.png",
+          "starting_materials": "runs/imatinib/route_measured/structures/starting_materials.png"
+        },
+        "target_properties": {
+          "smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+          "formula": "C29H31N7O",
+          "mw": 493.62,
+          "exact_mass": 493.259,
+          "clogp": 4.59,
+          "tpsa": 86.3,
+          "hbd": 2,
+          "hba": 7,
+          "rotatable_bonds": 7,
+          "rings": 5,
+          "aromatic_rings": 4,
+          "heavy_atoms": 37,
+          "stereocentres": 0,
+          "inchikey": "KTUFNOKKBVMGRW-UHFFFAOYSA-N"
+        },
+        "overview": "runs/imatinib/route_measured/schemes/route_overview.png",
+        "tree": "runs/imatinib/route_measured/schemes/route_tree.png"
+      }
+    },
+    {
+      "rank": 2,
+      "measured": false,
+      "n_steps": 3,
+      "search_score": 2.1,
+      "mean_template_reliability": 0.833,
+      "starting_materials": [
+        "CN1CCNCC1",
+        "Cc1ccc(N)cc1N",
+        "Clc1nccc(-c2cccnc2)n1",
+        "O=C(O)c1ccc(CBr)cc1"
+      ],
+      "steps": [
+        {
+          "index": 1,
+          "reaction_smiles": "CN1CCNCC1.O=C(O)c1ccc(CBr)cc1>>CN1CCN(Cc2ccc(C(=O)O)cc2)CC1",
+          "product": "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1",
+          "reactants": [
+            "CN1CCNCC1",
+            "O=C(O)c1ccc(CBr)cc1"
+          ],
+          "template_name": "N-alkylation (amine + alkyl halide)",
+          "rxn_class": "n_alkylation",
+          "template_reliability": 0.7,
+          "note": "Cheap but over-alkylation and quaternisation are common failure modes.",
+          "refs": "Salvatore et al., Tetrahedron 2001, 57, 7785"
+        },
+        {
+          "index": 2,
+          "reaction_smiles": "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1.Cc1ccc(N)cc1N>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+          "product": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+          "reactants": [
+            "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1",
+            "Cc1ccc(N)cc1N"
+          ],
+          "template_name": "Amide coupling (acid + amine)",
+          "rxn_class": "amide_coupling",
+          "template_reliability": 0.92,
+          "note": "Highest-frequency disconnection in medicinal chemistry; robust with HATU/EDC.",
+          "refs": "Brown & Bostrom, J. Med. Chem. 2016, 59, 4443"
+        },
+        {
+          "index": 3,
+          "reaction_smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N.Clc1nccc(-c2cccnc2)n1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+          "product": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+          "reactants": [
+            "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+            "Clc1nccc(-c2cccnc2)n1"
+          ],
+          "template_name": "SNAr on chloropyrimidine / chloroazine",
+          "rxn_class": "snar",
+          "template_reliability": 0.88,
+          "note": "Ring nitrogen activates C2/C4; the workhorse step of 2-anilinopyrimidine kinase inhibitors.",
+          "refs": "Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187"
+        }
+      ],
+      "conditions": [
+        {
+          "source": "knowledge-base",
+          "rxn_class": "n_alkylation",
+          "conditions": [
+            {
+              "reagent": "alkyl halide (1.1 eq)",
+              "catalyst": "-",
+              "base": "K2CO3 (2 eq)",
+              "solvent": "MeCN or DMF",
+              "temperature_c": "50-80",
+              "time_h": "4-16",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Mild inorganic base; KI (0.1 eq) accelerates chlorides through Finkelstein exchange."
+            },
+            {
+              "reagent": "alkyl halide (1.05 eq)",
+              "catalyst": "-",
+              "base": "NaH (1.2 eq)",
+              "solvent": "DMF or THF",
+              "temperature_c": "0 to 25",
+              "time_h": "1-6",
+              "atmosphere": "N2",
+              "workup": "",
+              "rationale": "For azole and amide N-H, where carbonate is not basic enough."
+            }
+          ],
+          "notes": [
+            "Over-alkylation to the tertiary amine or quaternary salt is the main failure mode; use the amine in excess or go through reductive amination instead."
+          ],
+          "alerts": [
+            "Free carboxylic acid: it will consume amine base and can poison Pd."
+          ],
+          "covered": true,
+          "step_index": 1
+        },
+        {
+          "source": "knowledge-base",
+          "rxn_class": "amide_coupling",
+          "conditions": [
+            {
+              "reagent": "HATU (1.1 eq), DIPEA (3 eq)",
+              "catalyst": "-",
+              "base": "DIPEA",
+              "solvent": "DMF",
+              "temperature_c": "20-25",
+              "time_h": "2-16",
+              "atmosphere": "air",
+              "workup": "aqueous NaHCO3 wash, then silica or reverse-phase",
+              "rationale": "Uronium activation is fast and epimerisation-poor; the standard first choice."
+            },
+            {
+              "reagent": "EDC.HCl (1.2 eq), HOBt (1.2 eq)",
+              "catalyst": "-",
+              "base": "Et3N (2 eq)",
+              "solvent": "DCM or DMF",
+              "temperature_c": "0 to 25",
+              "time_h": "4-18",
+              "atmosphere": "air",
+              "workup": "dilute HCl wash removes the urea by-product",
+              "rationale": "Cheaper than HATU and the water-soluble urea simplifies work-up; preferred on scale."
+            },
+            {
+              "reagent": "T3P (50% in EtOAc, 1.5 eq)",
+              "catalyst": "-",
+              "base": "pyridine (3 eq)",
+              "solvent": "EtOAc",
+              "temperature_c": "20-60",
+              "time_h": "1-6",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Best option when the amine is poorly nucleophilic or the acid is hindered."
+            }
+          ],
+          "notes": [
+            "With more than one free NH2 the acylation is not chemoselective; protect the less reactive nitrogen or run the coupling before the amine is unmasked."
+          ],
+          "alerts": [
+            "Free carboxylic acid: it will consume amine base and can poison Pd.",
+            "Free aniline NH2: competes in acylations and coordinates Pd."
+          ],
+          "covered": true,
+          "step_index": 2
+        },
+        {
+          "source": "knowledge-base",
+          "rxn_class": "snar",
+          "conditions": [
+            {
+              "reagent": "-",
+              "catalyst": "-",
+              "base": "DIPEA (2 eq)",
+              "solvent": "n-BuOH or i-PrOH",
+              "temperature_c": "80-110",
+              "time_h": "4-24",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Protic solvents stabilise the Meisenheimer intermediate; alcohols are the usual choice."
+            },
+            {
+              "reagent": "-",
+              "catalyst": "-",
+              "base": "K2CO3 (2 eq)",
+              "solvent": "DMF or NMP",
+              "temperature_c": "80-120",
+              "time_h": "2-16",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Dipolar aprotic alternative; faster but harder to remove."
+            },
+            {
+              "reagent": "cat. HCl or TsOH (0.1 eq)",
+              "catalyst": "-",
+              "base": "-",
+              "solvent": "n-BuOH",
+              "temperature_c": "100-120",
+              "time_h": "6-24",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Acid catalysis helps when the azine is only weakly activated."
+            }
+          ],
+          "notes": [
+            "Fluoride beats chloride as the leaving group here, because addition and not C-X cleavage is rate-determining.",
+            "On a dichloroazine the 4-position reacts before the 2-position; running the reaction cold preserves the second chloride for a later step."
+          ],
+          "alerts": [
+            "Free aniline NH2: competes in acylations and coordinates Pd.",
+            "Aryl halide: can be hydrodehalogenated under hydrogenation."
+          ],
+          "covered": true,
+          "step_index": 3
+        }
+      ],
+      "yields": {
+        "per_step": [
+          {
+            "headline_percent": 70,
+            "headline_source": "reaction-class prior",
+            "estimates": [
+              {
+                "source": "drfp-xgboost (Buchwald-Hartwig HTE grid)",
+                "value_percent": null,
+                "not_predicted": true,
+                "applicability": {
+                  "in_domain": false,
+                  "component_check": {
+                    "checked": true,
+                    "in_domain": false,
+                    "n_components": 2,
+                    "unknown_components": [
+                      "CN1CCNCC1",
+                      "O=C(O)c1ccc(CBr)cc1"
+                    ],
+                    "reason": "반응물 성분 2개 중 2개가 학습 그리드 어휘에 없다"
+                  },
+                  "nearest_training_tanimoto": 0.034,
+                  "tanimoto_threshold": 0.4,
+                  "explanation": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `CN1CCNCC1`, `O=C(O)c1ccc(CBr)cc1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+                },
+                "nearest_training_tanimoto": 0.034,
+                "in_applicability_domain": false,
+                "training_data": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+                "training_split": "FullCV_01",
+                "model_test_r2": 0.9492,
+                "model_test_rmse": 6.216,
+                "comment": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `CN1CCNCC1`, `O=C(O)c1ccc(CBr)cc1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+              },
+              {
+                "source": "reaction-class prior",
+                "value_percent": 70,
+                "range_percent": [
+                  45,
+                  90
+                ],
+                "class_typical_percent": 70,
+                "penalties": [],
+                "comment": "Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation."
+              }
+            ]
+          },
+          {
+            "headline_percent": 80,
+            "headline_source": "reaction-class prior",
+            "estimates": [
+              {
+                "source": "drfp-xgboost (Buchwald-Hartwig HTE grid)",
+                "value_percent": null,
+                "not_predicted": true,
+                "applicability": {
+                  "in_domain": false,
+                  "component_check": {
+                    "checked": true,
+                    "in_domain": false,
+                    "n_components": 2,
+                    "unknown_components": [
+                      "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1",
+                      "Cc1ccc(N)cc1N"
+                    ],
+                    "reason": "반응물 성분 2개 중 2개가 학습 그리드 어휘에 없다"
+                  },
+                  "nearest_training_tanimoto": 0.052,
+                  "tanimoto_threshold": 0.4,
+                  "explanation": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `CN1CCN(Cc2ccc(C(=O)O)cc2)CC1`, `Cc1ccc(N)cc1N`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+                },
+                "nearest_training_tanimoto": 0.052,
+                "in_applicability_domain": false,
+                "training_data": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+                "training_split": "FullCV_01",
+                "model_test_r2": 0.9492,
+                "model_test_rmse": 6.216,
+                "comment": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `CN1CCN(Cc2ccc(C(=O)O)cc2)CC1`, `Cc1ccc(N)cc1N`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+              },
+              {
+                "source": "reaction-class prior",
+                "value_percent": 80,
+                "range_percent": [
+                  65,
+                  90
+                ],
+                "class_typical_percent": 85,
+                "penalties": [
+                  "-5 pp: second free aniline NH2: competing acylation / N-arylation"
+                ],
+                "comment": "Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation."
+              }
+            ]
+          },
+          {
+            "headline_percent": 70,
+            "headline_source": "reaction-class prior",
+            "estimates": [
+              {
+                "source": "drfp-xgboost (Buchwald-Hartwig HTE grid)",
+                "value_percent": null,
+                "not_predicted": true,
+                "applicability": {
+                  "in_domain": false,
+                  "component_check": {
+                    "checked": true,
+                    "in_domain": false,
+                    "n_components": 2,
+                    "unknown_components": [
+                      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+                      "Clc1nccc(-c2cccnc2)n1"
+                    ],
+                    "reason": "반응물 성분 2개 중 2개가 학습 그리드 어휘에 없다"
+                  },
+                  "nearest_training_tanimoto": 0.06,
+                  "tanimoto_threshold": 0.4,
+                  "explanation": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`, `Clc1nccc(-c2cccnc2)n1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+                },
+                "nearest_training_tanimoto": 0.06,
+                "in_applicability_domain": false,
+                "training_data": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+                "training_split": "FullCV_01",
+                "model_test_r2": 0.9492,
+                "model_test_rmse": 6.216,
+                "comment": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`, `Clc1nccc(-c2cccnc2)n1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+              },
+              {
+                "source": "reaction-class prior",
+                "value_percent": 70,
+                "range_percent": [
+                  45,
+                  87
+                ],
+                "class_typical_percent": 75,
+                "penalties": [
+                  "-5 pp: second free aniline NH2: competing acylation / N-arylation"
+                ],
+                "comment": "Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation."
+              }
+            ]
+          }
+        ],
+        "overall_percent": null,
+        "overall_not_computed_reason": "3단계 중 3단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.",
+        "comment": "3단계 중 3단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다."
+      },
+      "figures": {
+        "steps": [
+          {
+            "path": "runs/imatinib/route_2/schemes/step_01.png",
+            "caption": "Step 1: N-alkylation (amine + alkyl halide) - alkyl halide (1.1 eq), K2CO3 (2 eq), MeCN or DMF, 50-80 °C, 4-16 h - predicted yield 예측하지 못함"
+          },
+          {
+            "path": "runs/imatinib/route_2/schemes/step_02.png",
+            "caption": "Step 2: Amide coupling (acid + amine) - HATU (1.1 eq), DIPEA (3 eq), DIPEA, DMF, 20-25 °C, 2-16 h - predicted yield 예측하지 못함"
+          },
+          {
+            "path": "runs/imatinib/route_2/schemes/step_03.png",
+            "caption": "Step 3: SNAr on chloropyrimidine / chloroazine - DIPEA (2 eq), n-BuOH or i-PrOH, 80-110 °C, 4-24 h - predicted yield 예측하지 못함"
+          }
+        ],
+        "structures": {
+          "target": "runs/imatinib/route_2/structures/target.png",
+          "starting_materials": "runs/imatinib/route_2/structures/starting_materials.png"
+        },
+        "target_properties": {
+          "smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+          "formula": "C29H31N7O",
+          "mw": 493.62,
+          "exact_mass": 493.259,
+          "clogp": 4.59,
+          "tpsa": 86.3,
+          "hbd": 2,
+          "hba": 7,
+          "rotatable_bonds": 7,
+          "rings": 5,
+          "aromatic_rings": 4,
+          "heavy_atoms": 37,
+          "stereocentres": 0,
+          "inchikey": "KTUFNOKKBVMGRW-UHFFFAOYSA-N"
+        },
+        "overview": "runs/imatinib/route_2/schemes/route_overview.png",
+        "tree": "runs/imatinib/route_2/schemes/route_tree.png"
+      }
+    },
+    {
+      "rank": 3,
+      "measured": false,
+      "n_steps": 4,
+      "search_score": 2.49,
+      "mean_template_reliability": 0.86,
+      "starting_materials": [
+        "CN1CCNCC1",
+        "Cc1ccc(N)cc1NC(=O)OC(C)(C)C",
+        "Clc1nccc(-c2cccnc2)n1",
+        "O=C(O)c1ccc(CBr)cc1"
+      ],
+      "steps": [
+        {
+          "index": 1,
+          "reaction_smiles": "CN1CCNCC1.O=C(O)c1ccc(CBr)cc1>>CN1CCN(Cc2ccc(C(=O)O)cc2)CC1",
+          "product": "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1",
+          "reactants": [
+            "CN1CCNCC1",
+            "O=C(O)c1ccc(CBr)cc1"
+          ],
+          "template_name": "N-alkylation (amine + alkyl halide)",
+          "rxn_class": "n_alkylation",
+          "template_reliability": 0.7,
+          "note": "Cheap but over-alkylation and quaternisation are common failure modes.",
+          "refs": "Salvatore et al., Tetrahedron 2001, 57, 7785"
+        },
+        {
+          "index": 2,
+          "reaction_smiles": "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1.Cc1ccc(N)cc1NC(=O)OC(C)(C)C>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1NC(=O)OC(C)(C)C",
+          "product": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1NC(=O)OC(C)(C)C",
+          "reactants": [
+            "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1",
+            "Cc1ccc(N)cc1NC(=O)OC(C)(C)C"
+          ],
+          "template_name": "Amide coupling (acid + amine)",
+          "rxn_class": "amide_coupling",
+          "template_reliability": 0.92,
+          "note": "Highest-frequency disconnection in medicinal chemistry; robust with HATU/EDC.",
+          "refs": "Brown & Bostrom, J. Med. Chem. 2016, 59, 4443"
+        },
+        {
+          "index": 3,
+          "reaction_smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1NC(=O)OC(C)(C)C>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+          "product": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+          "reactants": [
+            "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1NC(=O)OC(C)(C)C"
+          ],
+          "template_name": "Boc deprotection (retro: install Boc)",
+          "rxn_class": "deprotection",
+          "template_reliability": 0.94,
+          "note": "TFA/DCM or HCl/dioxane; essentially quantitative.",
+          "refs": "Greene & Wuts, Protective Groups in Organic Synthesis, 5th ed."
+        },
+        {
+          "index": 4,
+          "reaction_smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N.Clc1nccc(-c2cccnc2)n1>>Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+          "product": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+          "reactants": [
+            "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+            "Clc1nccc(-c2cccnc2)n1"
+          ],
+          "template_name": "SNAr on chloropyrimidine / chloroazine",
+          "rxn_class": "snar",
+          "template_reliability": 0.88,
+          "note": "Ring nitrogen activates C2/C4; the workhorse step of 2-anilinopyrimidine kinase inhibitors.",
+          "refs": "Zimmermann et al., Bioorg. Med. Chem. Lett. 1997, 7, 187"
+        }
+      ],
+      "conditions": [
+        {
+          "source": "knowledge-base",
+          "rxn_class": "n_alkylation",
+          "conditions": [
+            {
+              "reagent": "alkyl halide (1.1 eq)",
+              "catalyst": "-",
+              "base": "K2CO3 (2 eq)",
+              "solvent": "MeCN or DMF",
+              "temperature_c": "50-80",
+              "time_h": "4-16",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Mild inorganic base; KI (0.1 eq) accelerates chlorides through Finkelstein exchange."
+            },
+            {
+              "reagent": "alkyl halide (1.05 eq)",
+              "catalyst": "-",
+              "base": "NaH (1.2 eq)",
+              "solvent": "DMF or THF",
+              "temperature_c": "0 to 25",
+              "time_h": "1-6",
+              "atmosphere": "N2",
+              "workup": "",
+              "rationale": "For azole and amide N-H, where carbonate is not basic enough."
+            }
+          ],
+          "notes": [
+            "Over-alkylation to the tertiary amine or quaternary salt is the main failure mode; use the amine in excess or go through reductive amination instead."
+          ],
+          "alerts": [
+            "Free carboxylic acid: it will consume amine base and can poison Pd."
+          ],
+          "covered": true,
+          "step_index": 1
+        },
+        {
+          "source": "knowledge-base",
+          "rxn_class": "amide_coupling",
+          "conditions": [
+            {
+              "reagent": "HATU (1.1 eq), DIPEA (3 eq)",
+              "catalyst": "-",
+              "base": "DIPEA",
+              "solvent": "DMF",
+              "temperature_c": "20-25",
+              "time_h": "2-16",
+              "atmosphere": "air",
+              "workup": "aqueous NaHCO3 wash, then silica or reverse-phase",
+              "rationale": "Uronium activation is fast and epimerisation-poor; the standard first choice."
+            },
+            {
+              "reagent": "EDC.HCl (1.2 eq), HOBt (1.2 eq)",
+              "catalyst": "-",
+              "base": "Et3N (2 eq)",
+              "solvent": "DCM or DMF",
+              "temperature_c": "0 to 25",
+              "time_h": "4-18",
+              "atmosphere": "air",
+              "workup": "dilute HCl wash removes the urea by-product",
+              "rationale": "Cheaper than HATU and the water-soluble urea simplifies work-up; preferred on scale."
+            },
+            {
+              "reagent": "T3P (50% in EtOAc, 1.5 eq)",
+              "catalyst": "-",
+              "base": "pyridine (3 eq)",
+              "solvent": "EtOAc",
+              "temperature_c": "20-60",
+              "time_h": "1-6",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Best option when the amine is poorly nucleophilic or the acid is hindered."
+            }
+          ],
+          "notes": [
+            "With more than one free NH2 the acylation is not chemoselective; protect the less reactive nitrogen or run the coupling before the amine is unmasked."
+          ],
+          "alerts": [
+            "Free carboxylic acid: it will consume amine base and can poison Pd.",
+            "Free aniline NH2: competes in acylations and coordinates Pd."
+          ],
+          "covered": true,
+          "step_index": 2
+        },
+        {
+          "source": "knowledge-base",
+          "rxn_class": "deprotection",
+          "conditions": [
+            {
+              "reagent": "TFA (20-50% v/v)",
+              "catalyst": "-",
+              "base": "-",
+              "solvent": "DCM",
+              "temperature_c": "0 to 25",
+              "time_h": "0.5-3",
+              "atmosphere": "air",
+              "workup": "concentrate, then free-base with aq. NaHCO3",
+              "rationale": "Boc removal; scavenger (TIPS, 2.5%) if the cation can alkylate the substrate."
+            },
+            {
+              "reagent": "HCl (4 M in dioxane, 5 eq)",
+              "catalyst": "-",
+              "base": "-",
+              "solvent": "dioxane or EtOAc",
+              "temperature_c": "0 to 25",
+              "time_h": "1-4",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Gives the hydrochloride salt directly, often easier to isolate."
+            },
+            {
+              "reagent": "BBr3 (3 eq)",
+              "catalyst": "-",
+              "base": "-",
+              "solvent": "DCM",
+              "temperature_c": "-78 to 25",
+              "time_h": "2-12",
+              "atmosphere": "N2",
+              "workup": "",
+              "rationale": "Aryl methyl ether cleavage; strongly Lewis acidic, quench cold."
+            }
+          ],
+          "notes": [],
+          "alerts": [
+            "Free aniline NH2: competes in acylations and coordinates Pd."
+          ],
+          "covered": true,
+          "step_index": 3
+        },
+        {
+          "source": "knowledge-base",
+          "rxn_class": "snar",
+          "conditions": [
+            {
+              "reagent": "-",
+              "catalyst": "-",
+              "base": "DIPEA (2 eq)",
+              "solvent": "n-BuOH or i-PrOH",
+              "temperature_c": "80-110",
+              "time_h": "4-24",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Protic solvents stabilise the Meisenheimer intermediate; alcohols are the usual choice."
+            },
+            {
+              "reagent": "-",
+              "catalyst": "-",
+              "base": "K2CO3 (2 eq)",
+              "solvent": "DMF or NMP",
+              "temperature_c": "80-120",
+              "time_h": "2-16",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Dipolar aprotic alternative; faster but harder to remove."
+            },
+            {
+              "reagent": "cat. HCl or TsOH (0.1 eq)",
+              "catalyst": "-",
+              "base": "-",
+              "solvent": "n-BuOH",
+              "temperature_c": "100-120",
+              "time_h": "6-24",
+              "atmosphere": "air",
+              "workup": "",
+              "rationale": "Acid catalysis helps when the azine is only weakly activated."
+            }
+          ],
+          "notes": [
+            "Fluoride beats chloride as the leaving group here, because addition and not C-X cleavage is rate-determining.",
+            "On a dichloroazine the 4-position reacts before the 2-position; running the reaction cold preserves the second chloride for a later step."
+          ],
+          "alerts": [
+            "Free aniline NH2: competes in acylations and coordinates Pd.",
+            "Aryl halide: can be hydrodehalogenated under hydrogenation."
+          ],
+          "covered": true,
+          "step_index": 4
+        }
+      ],
+      "yields": {
+        "per_step": [
+          {
+            "headline_percent": 70,
+            "headline_source": "reaction-class prior",
+            "estimates": [
+              {
+                "source": "drfp-xgboost (Buchwald-Hartwig HTE grid)",
+                "value_percent": null,
+                "not_predicted": true,
+                "applicability": {
+                  "in_domain": false,
+                  "component_check": {
+                    "checked": true,
+                    "in_domain": false,
+                    "n_components": 2,
+                    "unknown_components": [
+                      "CN1CCNCC1",
+                      "O=C(O)c1ccc(CBr)cc1"
+                    ],
+                    "reason": "반응물 성분 2개 중 2개가 학습 그리드 어휘에 없다"
+                  },
+                  "nearest_training_tanimoto": 0.034,
+                  "tanimoto_threshold": 0.4,
+                  "explanation": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `CN1CCNCC1`, `O=C(O)c1ccc(CBr)cc1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+                },
+                "nearest_training_tanimoto": 0.034,
+                "in_applicability_domain": false,
+                "training_data": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+                "training_split": "FullCV_01",
+                "model_test_r2": 0.9492,
+                "model_test_rmse": 6.216,
+                "comment": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `CN1CCNCC1`, `O=C(O)c1ccc(CBr)cc1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+              },
+              {
+                "source": "reaction-class prior",
+                "value_percent": 70,
+                "range_percent": [
+                  45,
+                  90
+                ],
+                "class_typical_percent": 70,
+                "penalties": [],
+                "comment": "Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation."
+              }
+            ]
+          },
+          {
+            "headline_percent": 80,
+            "headline_source": "reaction-class prior",
+            "estimates": [
+              {
+                "source": "drfp-xgboost (Buchwald-Hartwig HTE grid)",
+                "value_percent": null,
+                "not_predicted": true,
+                "applicability": {
+                  "in_domain": false,
+                  "component_check": {
+                    "checked": true,
+                    "in_domain": false,
+                    "n_components": 2,
+                    "unknown_components": [
+                      "CN1CCN(Cc2ccc(C(=O)O)cc2)CC1",
+                      "Cc1ccc(N)cc1NC(=O)OC(C)(C)C"
+                    ],
+                    "reason": "반응물 성분 2개 중 2개가 학습 그리드 어휘에 없다"
+                  },
+                  "nearest_training_tanimoto": 0.059,
+                  "tanimoto_threshold": 0.4,
+                  "explanation": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `CN1CCN(Cc2ccc(C(=O)O)cc2)CC1`, `Cc1ccc(N)cc1NC(=O)OC(C)(C)C`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+                },
+                "nearest_training_tanimoto": 0.059,
+                "in_applicability_domain": false,
+                "training_data": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+                "training_split": "FullCV_01",
+                "model_test_r2": 0.9492,
+                "model_test_rmse": 6.216,
+                "comment": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `CN1CCN(Cc2ccc(C(=O)O)cc2)CC1`, `Cc1ccc(N)cc1NC(=O)OC(C)(C)C`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+              },
+              {
+                "source": "reaction-class prior",
+                "value_percent": 80,
+                "range_percent": [
+                  65,
+                  90
+                ],
+                "class_typical_percent": 85,
+                "penalties": [
+                  "-5 pp: second free aniline NH2: competing acylation / N-arylation"
+                ],
+                "comment": "Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation."
+              }
+            ]
+          },
+          {
+            "headline_percent": 87,
+            "headline_source": "reaction-class prior",
+            "estimates": [
+              {
+                "source": "drfp-xgboost (Buchwald-Hartwig HTE grid)",
+                "value_percent": null,
+                "not_predicted": true,
+                "applicability": {
+                  "in_domain": false,
+                  "component_check": {
+                    "checked": true,
+                    "in_domain": false,
+                    "n_components": 1,
+                    "unknown_components": [
+                      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1NC(=O)OC(C)(C)C"
+                    ],
+                    "reason": "반응물 성분 1개 중 1개가 학습 그리드 어휘에 없다"
+                  },
+                  "nearest_training_tanimoto": 0.059,
+                  "tanimoto_threshold": 0.4,
+                  "explanation": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1NC(=O)OC(C)(C)C`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+                },
+                "nearest_training_tanimoto": 0.059,
+                "in_applicability_domain": false,
+                "training_data": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+                "training_split": "FullCV_01",
+                "model_test_r2": 0.9492,
+                "model_test_rmse": 6.216,
+                "comment": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1NC(=O)OC(C)(C)C`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+              },
+              {
+                "source": "reaction-class prior",
+                "value_percent": 87,
+                "range_percent": [
+                  75,
+                  94
+                ],
+                "class_typical_percent": 92,
+                "penalties": [
+                  "-5 pp: second free aniline NH2: competing acylation / N-arylation"
+                ],
+                "comment": "Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation."
+              }
+            ]
+          },
+          {
+            "headline_percent": 70,
+            "headline_source": "reaction-class prior",
+            "estimates": [
+              {
+                "source": "drfp-xgboost (Buchwald-Hartwig HTE grid)",
+                "value_percent": null,
+                "not_predicted": true,
+                "applicability": {
+                  "in_domain": false,
+                  "component_check": {
+                    "checked": true,
+                    "in_domain": false,
+                    "n_components": 2,
+                    "unknown_components": [
+                      "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N",
+                      "Clc1nccc(-c2cccnc2)n1"
+                    ],
+                    "reason": "반응물 성분 2개 중 2개가 학습 그리드 어휘에 없다"
+                  },
+                  "nearest_training_tanimoto": 0.06,
+                  "tanimoto_threshold": 0.4,
+                  "explanation": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`, `Clc1nccc(-c2cccnc2)n1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+                },
+                "nearest_training_tanimoto": 0.06,
+                "in_applicability_domain": false,
+                "training_data": "Buchwald-Hartwig HTE (Dreher & Doyle)",
+                "training_split": "FullCV_01",
+                "model_test_r2": 0.9492,
+                "model_test_rmse": 6.216,
+                "comment": "적용범위 밖 — 예측하지 못함. 학습 그리드에 없는 성분이 있다: `Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1N`, `Clc1nccc(-c2cccnc2)n1`. 반응 종류가 같아도 할라이드·리간드·염기·첨가제 구성이 다르면 이 모델의 출력은 외삽이다."
+              },
+              {
+                "source": "reaction-class prior",
+                "value_percent": 70,
+                "range_percent": [
+                  45,
+                  87
+                ],
+                "class_typical_percent": 75,
+                "penalties": [
+                  "-5 pp: second free aniline NH2: competing acylation / N-arylation"
+                ],
+                "comment": "Literature-typical isolated yield for this transformation class, adjusted for the functional groups present. It is a prior, not a prediction from the substrate's structure, and should be read as an order-of-magnitude expectation."
+              }
+            ]
+          }
+        ],
+        "overall_percent": null,
+        "overall_not_computed_reason": "4단계 중 4단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다.",
+        "comment": "4단계 중 4단계가 적용범위 밖이라 모델 수율이 없다. 반응군 전형값을 곱해 전체 수율을 만들지 않는다."
+      },
+      "figures": {
+        "steps": [
+          {
+            "path": "runs/imatinib/route_3/schemes/step_01.png",
+            "caption": "Step 1: N-alkylation (amine + alkyl halide) - alkyl halide (1.1 eq), K2CO3 (2 eq), MeCN or DMF, 50-80 °C, 4-16 h - predicted yield 예측하지 못함"
+          },
+          {
+            "path": "runs/imatinib/route_3/schemes/step_02.png",
+            "caption": "Step 2: Amide coupling (acid + amine) - HATU (1.1 eq), DIPEA (3 eq), DIPEA, DMF, 20-25 °C, 2-16 h - predicted yield 예측하지 못함"
+          },
+          {
+            "path": "runs/imatinib/route_3/schemes/step_03.png",
+            "caption": "Step 3: Boc deprotection (retro: install Boc) - TFA (20-50% v/v), DCM, 0 to 25 °C, 0.5-3 h - predicted yield 예측하지 못함"
+          },
+          {
+            "path": "runs/imatinib/route_3/schemes/step_04.png",
+            "caption": "Step 4: SNAr on chloropyrimidine / chloroazine - DIPEA (2 eq), n-BuOH or i-PrOH, 80-110 °C, 4-24 h - predicted yield 예측하지 못함"
+          }
+        ],
+        "structures": {
+          "target": "runs/imatinib/route_3/structures/target.png",
+          "starting_materials": "runs/imatinib/route_3/structures/starting_materials.png"
+        },
+        "target_properties": {
+          "smiles": "Cc1ccc(NC(=O)c2ccc(CN3CCN(C)CC3)cc2)cc1Nc1nccc(-c2cccnc2)n1",
+          "formula": "C29H31N7O",
+          "mw": 493.62,
+          "exact_mass": 493.259,
+          "clogp": 4.59,
+          "tpsa": 86.3,
+          "hbd": 2,
+          "hba": 7,
+          "rotatable_bonds": 7,
+          "rings": 5,
+          "aromatic_rings": 4,
+          "heavy_atoms": 37,
+          "stereocentres": 0,
+          "inchikey": "KTUFNOKKBVMGRW-UHFFFAOYSA-N"
+        },
+        "overview": "runs/imatinib/route_3/schemes/route_overview.png",
+        "tree": "runs/imatinib/route_3/schemes/route_tree.png"
+      }
+    }
+  ],
+  "runtime_seconds": 47.2
+}

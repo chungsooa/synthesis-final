@@ -1,0 +1,14 @@
+{
+  "_source": "공주님이 집 노트북 WSL(Ubuntu)에서 실제로 확인한 각 도구의 실행 상태. 작업 컨테이너의 설치 여부가 아니라 이 기록이 보고서의 기준이다.",
+  "_date": "2026-12-16",
+  "tools": [
+    {
+      "name": "SynthEx",
+      "role": "복잡한 표적에 대한 에이전트형 경로 탐색",
+      "github": "https://github.com/schwallergroup/synthex/tree/submission",
+      "ran_on_target": false,
+      "status_ko": "설치됨(uv sync --python 3.11 --frozen), 오프라인 데모 PASS(저장된 응답 재생이며 실제 LLM 실행이 아님), 실제 목표 분자 실행은 미수행 — 코드에 Gemini 클라이언트만 있고 Solar 어댑터와 Gemini 키가 없음",
+      "short_ko": "설치됨 · 데모 PASS(재생) · 목표 분자 미수행"
+    }
+  ]
+}
